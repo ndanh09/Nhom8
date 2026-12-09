@@ -1,0 +1,2 @@
+modeldao.MaVanChuyenDAO
+modeldao.MaVanChuyenDAO$DonDung

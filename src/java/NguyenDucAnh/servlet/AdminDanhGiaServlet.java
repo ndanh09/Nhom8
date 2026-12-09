@@ -32,7 +32,7 @@ public class AdminDanhGiaServlet extends HttpServlet {
 
     /**
      * Cho phép ADMIN và QUANLY (quản lý sản phẩm) vào khu quản lý đánh giá. Chưa đăng nhập -> trang
-     * đăng nhập; vai trò khác (DOANHTHU) -> về trang chủ của vai trò đó. Kiểm tra ở phía server.
+     * đăng nhập; vai trò khác -> về trang chủ của vai trò đó. Kiểm tra ở phía server.
      */
     private static boolean kiemTraQuyen(HttpServletRequest request, HttpServletResponse response)
             throws IOException {
@@ -99,6 +99,7 @@ public class AdminDanhGiaServlet extends HttpServlet {
             return;
         }
         request.setCharacterEncoding("UTF-8");
+        request.setAttribute("csrfToken", util.CsrfToken.getOrCreate(request));
 
         if ("chitiet".equals(trim(request.getParameter("action")))) {
             hienChiTiet(request, response);
@@ -175,6 +176,10 @@ public class AdminDanhGiaServlet extends HttpServlet {
             return;
         }
         request.setCharacterEncoding("UTF-8");
+        if (!util.CsrfToken.isValid(request)) {
+            response.sendError(HttpServletResponse.SC_FORBIDDEN, "Yêu cầu không hợp lệ.");
+            return;
+        }
 
         String action = trim(request.getParameter("action"));
         int id = -1;

@@ -12,11 +12,14 @@ import modeldao.*;
 import model.dangkytaikhoan;
 import model.quantrivien;
 import util.AdminGuard;
+import util.PasswordHash;
 import model.NhanVienBanHang;
+import model.CaLam;
 
 @WebServlet(name = "dangnhap", urlPatterns = {"/dangnhapsvl"})
 public class dangnhap extends HttpServlet {
 NhanVienBanHangDAO nhanVienDAO = new NhanVienBanHangDAO();
+    CaLamDAO caLamDAO = new CaLamDAO();
     private static final String DA_KHOA = "Đã khóa";
 
     dangnhapdao dangnhapdao = new dangnhapdao();
@@ -47,8 +50,37 @@ NhanVienBanHangDAO nhanVienDAO = new NhanVienBanHangDAO();
         request.changeSessionId();
         session.removeAttribute("isAdmin");
         session.removeAttribute(AdminGuard.VAI_TRO);
+        // Mật khẩu chỉ dùng để so khớp lúc đăng nhập, không giữ lại trong session (Trang cá nhân / popup avatar
+        // đọc đối tượng "user" này nên tuyệt đối không được mang theo mật khẩu).
+        user.setMatkhau(null);
         session.setAttribute("email", user.getEmail());
         session.setAttribute("user", user);
+    }
+
+    private static String tien(long v) {
+        return String.format("%,d", v).replace(',', '.') + "đ";
+    }
+
+    // Chấm công khi nhân viên đăng nhập. Lỗi ở đây KHÔNG được làm hỏng việc đăng nhập.
+    private void chamCongNhanVien(HttpSession session, String email) {
+        try {
+            CaLam ca = caLamDAO.chamCongKhiDangNhap(email);
+            if (ca == null) {
+                return;
+            }
+            String gioCa = ca.getBatDauStr() + " - " + ca.getKetThucStr();
+            if (ca.getPhutmuon() <= 0) {
+                session.setAttribute("success", "Đã chấm công ca " + gioCa + ": đúng giờ.");
+            } else if (ca.getTienphat() > 0) {
+                session.setAttribute("error", "Đã chấm công ca " + gioCa + ". Bạn đi muộn " + ca.getPhutmuon()
+                        + " phút nên bị phạt " + tien(ca.getTienphat()) + " (trừ vào lương tháng).");
+            } else {
+                session.setAttribute("success", "Đã chấm công ca " + gioCa + ". Bạn đi muộn " + ca.getPhutmuon()
+                        + " phút (dưới 30 phút nên chưa bị phạt).");
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 
     private void baoLoi(HttpServletRequest request, HttpServletResponse response, String loi)
@@ -109,9 +141,12 @@ NhanVienBanHangDAO nhanVienDAO = new NhanVienBanHangDAO();
             boolean isFixedUser = ("khanh123@gmail.com".equals(email) && "123".equals(matkhau))
                     || ("danh123@gmail.com".equals(email) && "123".equals(matkhau));
             if (isFixedUser) {
-                dangkytaikhoan fixedUser = new dangkytaikhoan();
-                fixedUser.setEmail(email);
-                fixedUser.setMatkhau(matkhau);
+                // Nạp họ tên / sđt / địa chỉ / avatar từ bảng dangky (nếu có dòng) để popup avatar có đủ dữ liệu.
+                dangkytaikhoan fixedUser = dangnhapdao.findByEmail(email);
+                if (fixedUser == null) {
+                    fixedUser = new dangkytaikhoan();
+                    fixedUser.setEmail(email);
+                }
                 batDauPhienKhach(request, fixedUser);
                 response.sendRedirect(request.getContextPath() + "/nguoidungservlet");
             } else {
@@ -142,6 +177,9 @@ if (nhanVien != null) {
         session.setAttribute("isAdmin", true);
         session.setAttribute(AdminGuard.VAI_TRO, AdminGuard.QUANLY);
 
+        // Chấm công theo ca do admin chia: đăng nhập muộn đủ 30 phút bị phạt 50.000đ (trừ vào lương tháng).
+        chamCongNhanVien(session, nhanVien.getEmail());
+
         response.sendRedirect(
             request.getContextPath() + "/nguoibanservlet"
         );
@@ -162,11 +200,13 @@ if (userByEmail == null) {
 }
 
 if (DA_KHOA.equals(userByEmail.getTrangthai())) {
-    baoLoi(request, response, "Tài khoản đã bị khóa");
+    // Khóa do đủ 3 lần cảnh cáo (báo cáo đánh giá vi phạm) thì nói rõ lý do; khóa thủ công vẫn giữ câu cũ.
+    String lyDoKhoa = new TaiKhoanViPhamDAO().layThongBaoDangNhapBiKhoa(userByEmail.getEmail());
+    baoLoi(request, response, lyDoKhoa != null ? lyDoKhoa : "Tài khoản đã bị khóa");
     return;
 }
 
-if (khopMatKhau(userByEmail.getMatkhau(), matkhau)) {
+if (PasswordHash.matches(matkhau, userByEmail.getMatkhau())) {
     batDauPhienKhach(request, userByEmail);
     response.sendRedirect(request.getContextPath() + "/nguoidungservlet");
 } else {

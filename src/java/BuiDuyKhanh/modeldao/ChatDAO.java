@@ -110,6 +110,52 @@ public class ChatDAO {
         return ds;
     }
 
+    /**
+     * Tìm TẤT CẢ tài khoản khách hàng có trong hệ thống (bảng dangky) theo tên / email / số điện thoại,
+     * để CSKH chủ động nhắn tin cho bất kỳ ai (không cần khách nhắn trước). Mỗi phần tử: {email, hoten, sodienthoai}.
+     */
+    public static List<String[]> timTaiKhoan(String keyword) throws SQLException {
+        boolean loc = keyword != null && !keyword.trim().isEmpty();
+        String sql = "SELECT TOP 40 email, hoten, sodienthoai FROM dangky"
+                + (loc ? " WHERE email LIKE ? OR hoten LIKE ? OR sodienthoai LIKE ?" : "")
+                + " ORDER BY hoten, email";
+        List<String[]> ds = new ArrayList<String[]>();
+        try (Connection c = conn(); PreparedStatement ps = c.prepareStatement(sql)) {
+            if (loc) {
+                String kw = "%" + keyword.trim() + "%";
+                ps.setString(1, kw);
+                ps.setString(2, kw);
+                ps.setString(3, kw);
+            }
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) ds.add(new String[]{rs.getString(1), rs.getString(2), rs.getString(3)});
+            }
+        }
+        return ds;
+    }
+
+    /**
+     * CSKH chủ động mở cuộc trò chuyện với 1 tài khoản có trong hệ thống. Chưa có thì tạo mới (khóa = email viết thường,
+     * giống khách tự nhắn nên khách thấy tin ở khung chat của mình) và TẮT chatbot để chỉ nhân viên trả lời.
+     * Trả về mã cuộc trò chuyện, hoặc 0 nếu email không phải tài khoản trong hệ thống.
+     */
+    public static int moChoTaiKhoan(String email) throws SQLException {
+        if (email == null || email.trim().isEmpty()) return 0;
+        String em = email.trim();
+        try (Connection c = conn(); PreparedStatement ps = c.prepareStatement("SELECT email FROM dangky WHERE email = ?")) {
+            ps.setString(1, em);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (!rs.next()) return 0;
+                em = rs.getString(1).trim();
+            }
+        }
+        String khoa = em.toLowerCase();
+        boolean daCo = theoKhoa(khoa) != null;
+        ChatHoiThoai h = layHoacTao(khoa, em, "Khách hàng");
+        if (!daCo) datBot(h.getId(), false);
+        return h.getId();
+    }
+
     public static void datBot(int id, boolean bat) throws SQLException {
         capNhat("UPDATE chat_hoithoai SET bot_bat = ? WHERE id = ?", bat ? 1 : 0, id);
     }

@@ -1,8 +1,6 @@
 /* ===== LODI AUTHENTIC STORE - đen sang trọng + vàng gold + ngà sáng ===== */
 /* Font được host sẵn trong thư mục fonts/ (xem fonts.css) để không bị lỗi chữ tiếng Việt */
 :root{
-  --font-body:"Inter","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
-  --font-head:"Playfair Display",Georgia,"Times New Roman",serif;
   --ink:#0d0d0e;          /* đen than (header / footer) */
   --ink2:#17171a;
   --gold:#c9a24b;         /* vàng gold chủ đạo */
@@ -267,3 +265,4 @@ nav a.active{color:var(--gold);border-bottom-color:var(--gold)}
 .cart-empty .big{font-size:46px;line-height:1;margin-bottom:12px}
 .cart-empty h3{margin-bottom:6px;color:var(--ink)}
 .cart-empty p{color:var(--muted);margin-bottom:20px}
+.pi-img{width:72px;height:72px;flex:0 0 72px;object-fit:cover;border-radius:6px;border:1px solid var(--line);background:#f3f0e8}

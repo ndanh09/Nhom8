@@ -10,13 +10,22 @@
 <title>Đơn hàng - LODI AUTHENTIC STORE</title>
 <link rel="icon" type="image/png" href="${pageContext.request.contextPath}/image/favicon.png">
 <link rel="stylesheet" href="${pageContext.request.contextPath}/css/fonts.css">
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/lodi-inan.css">
 <link rel="stylesheet" href="${pageContext.request.contextPath}/css/lodi.css">
 <link rel="stylesheet" href="${pageContext.request.contextPath}/css/lodi-extra.css">
+<style>
+  .btn.mini.review-done { background: transparent; border: 1px solid #9a9a9a; color: #858585; }
+  .btn.mini.return-order { background: transparent; border: 1px solid #e46b45; color: #d95732; }
+</style>
 </head>
 <body>
 <jsp:include page="_lodi_header.jsp"><jsp:param name="active" value="donhang"/></jsp:include>
 <main class="container">
   <h2 class="section-title">Đơn hàng của bạn<small>TRẠNG THÁI ĐƠN HÀNG</small></h2>
+  <p style="margin:-8px 0 14px 18px;">
+    <a href="${pageContext.request.contextPath}/xuatlichsudonhang" class="btn mini ghost" style="margin:0">Xuất lịch sử Excel</a>
+    <a href="${pageContext.request.contextPath}/khieunaiservlet" class="btn mini ghost" style="margin:0 0 0 8px">Khiếu nại của tôi</a>
+  </p>
   <c:if test="${not empty message}">
     <div class="alert success" style="display:flex"><span class="ico">&#10003;</span><div>${message}</div></div>
     <% session.removeAttribute("message"); %>
@@ -44,10 +53,16 @@
           <c:forEach var="order" items="${grp.dong}" varStatus="st">
             <tr class="order-row" data-name="${not empty order.tensanpham ? order.tensanpham : order.masanpham}">
               <c:if test="${st.first}">
-                <td rowspan="${grp.soDong + 1}" style="vertical-align:top;">
+                <td rowspan="${grp.soDong + (empty grp.quaTang ? 1 : 2)}" style="vertical-align:top;">
                   <b class="gold">#ORD-${grp.maHienThi}</b>
                   <div style="margin-top:8px;">
                     <a href="${pageContext.request.contextPath}/hoadonservlet?madonhang=${grp.madonhang}" class="btn mini dark">Xem hóa đơn</a>
+                    <%-- Khiếu nại: chỉ đơn có sản phẩm đang giao / đã giao / đã nhận --%>
+                    <c:set var="coTheKhieuNai" value="false"/>
+                    <c:forEach var="dk" items="${grp.dong}"><c:if test="${dk.tinhtrang == 1 || dk.tinhtrang == 2 || dk.tinhtrang == 4}"><c:set var="coTheKhieuNai" value="true"/></c:if></c:forEach>
+                    <c:if test="${grp.madonhang > 0 && coTheKhieuNai}">
+                      <a href="${pageContext.request.contextPath}/khieunaiservlet?madonhang=${grp.madonhang}" class="btn mini ghost" style="margin-top:6px">Khiếu nại</a>
+                    </c:if>
                   </div>
                 </td>
               </c:if>
@@ -56,6 +71,8 @@
                   <c:when test="${not empty order.tensanpham}">${order.tensanpham}</c:when>
                   <c:otherwise>${order.masanpham}</c:otherwise>
                 </c:choose>
+<c:set var="inItem" value="${order}"/><c:set var="showTienDoIn" value="true"/>
+<%@ include file="_inan_dong.jspf" %>
               </td>
               <td>${order.kichco}</td>
               <td>${order.soluong}</td>
@@ -63,6 +80,7 @@
               <td>
                 <c:choose>
                   <c:when test="${order.tinhtrang == 0}"><span class="badge status-pending">Chờ xác nhận</span></c:when>
+                  <c:when test="${order.tinhtrang == 5}"><span class="badge status-confirmed">Đã xác nhận</span></c:when>
                   <c:when test="${order.tinhtrang == 1}"><span class="badge status-shipping">Đang giao</span></c:when>
                   <c:when test="${order.tinhtrang == 4}"><span class="badge status-delivered">Đã giao - chờ bạn xác nhận</span></c:when>
                   <c:when test="${order.tinhtrang == 2}"><span class="badge status-completed">Đã nhận</span></c:when>
@@ -70,7 +88,7 @@
                 </c:choose>
               </td>
               <c:if test="${st.first}">
-                <td rowspan="${grp.soDong + 1}" style="vertical-align:top;">
+                <td rowspan="${grp.soDong + (empty grp.quaTang ? 1 : 2)}" style="vertical-align:top;">
                   <fmt:formatDate value="${grp.ngaymua}" pattern="dd/MM/yyyy HH:mm"/>
                 </td>
               </c:if>
@@ -78,7 +96,7 @@
                 <c:if test="${order.donhangKhoa}">
                   <span class="badge status-cancelled">Đơn đang bị khóa</span>
                 </c:if>
-                <c:if test="${!order.donhangKhoa && (order.tinhtrang == 0 || order.tinhtrang == 1)}">
+                <c:if test="${!order.donhangKhoa && (order.tinhtrang == 0 || order.tinhtrang == 5 || order.tinhtrang == 1)}">
                   <form action="${pageContext.request.contextPath}/trangthaiservlet" method="POST" style="margin: 0;" onsubmit="return handleCancelOrder(event);">
                     <input type="hidden" name="action" value="cancel" />
                     <input type="hidden" name="matrangthai" value="${order.matrangthai}" />
@@ -93,13 +111,28 @@
                   </form>
                 </c:if>
                 <c:if test="${!order.donhangKhoa && order.tinhtrang == 2}">
-                  <form action="${pageContext.request.contextPath}/trangthaiservlet" method="POST" style="margin: 0;" onsubmit="return confirm('Xác nhận hoàn trả sản phẩm này? Số lượng sản phẩm sẽ được cập nhật lại như trước khi mua.');">
-                    <input type="hidden" name="action" value="hoantra" />
-                    <input type="hidden" name="matrangthai" value="${order.matrangthai}" />
-                    <button type="submit" class="btn mini ghost">Hoàn trả hàng</button>
-                  </form>
+                  <%-- Hoàn trả KHÔNG còn tự động: khách gửi yêu cầu, nhân viên duyệt / từ chối ở trang Đổi trả hàng. Kho chỉ thay đổi khi nhân viên duyệt. --%>
+                  <a href="${pageContext.request.contextPath}/doitraservlet" class="btn mini return-order" style="display:inline-block;vertical-align:middle;">Yêu cầu hoàn trả</a>
+                  <%-- Áo thiết kế màu riêng (order.coMau) KHÔNG có nút Đánh giá / Viết đánh giá. Mỗi lần mua (đơn + sản phẩm) được đánh giá riêng: gửi kèm mã đơn (dữ liệu cũ chưa có madonhang thì dùng -matrangthai) --%>
+                  <c:if test="${!order.coMau}"><a href="${pageContext.request.contextPath}/danhgia?madonhang=${order.madonhang > 0 ? order.madonhang : -order.matrangthai}&amp;ma=${order.masanpham}" class="btn mini" style="margin-top:6px;display:inline-block;">&#9733; Đánh giá</a></c:if>
+                </c:if>
+                <c:if test="${order.tinhtrang == 2 && order.daDanhGia && !order.coMau}">
+                  <span class="btn mini review-done" aria-disabled="true" style="margin:0 0 6px; vertical-align:middle; cursor:default;">Đã đánh giá đơn hàng</span>
+                </c:if>
+                <c:if test="${order.tinhtrang == 2 && !order.daDanhGia && !order.coMau}">
+                  <c:url var="reviewProductUrl" value="/chitietsanpham">
+                    <c:param name="ma" value="${order.masanpham}" />
+                    <c:param name="madonhang" value="${order.madonhang}" />
+                  </c:url>
+                  <a href="${reviewProductUrl}#danhgia" class="btn mini" style="margin:0 0 6px; vertical-align:middle;">Viết đánh giá</a>
                 </c:if>
               </td>
+            </tr>
+          </c:forEach>
+          <c:forEach var="quaTang" items="${grp.quaTang}">
+            <tr class="gift-row" style="background:#fff9e8;color:#76580f">
+              <td class="pname"><i class="fa-solid fa-gift"></i> Quà tặng kèm: <b><c:out value="${quaTang}"/></b></td>
+              <td>—</td><td>1</td><td class="gold"><b>Miễn phí</b></td><td><span class="badge status-confirmed">Tặng kèm</span></td><td>—</td>
             </tr>
           </c:forEach>
           <tr class="order-total">
@@ -121,6 +154,10 @@
 
 <jsp:include page="_lodi_footer.jsp"/>
 <div class="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})">&#8593;</div>
+<c:if test="${not empty sessionScope.dgThanks}">
+  <script type="text/javascript">window.alert('Cảm ơn đã đánh giá!');</script>
+  <c:remove var="dgThanks" scope="session"/>
+</c:if>
 <script>
             window.addEventListener("scroll", function () {
                 const btn = document.querySelector(".back-top");

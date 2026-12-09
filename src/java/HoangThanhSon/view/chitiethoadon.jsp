@@ -8,6 +8,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Chi tiết sản phẩm - Hóa Đơn #ORD-${donHang.madonhang}</title>
         <link rel="stylesheet" href="${pageContext.request.contextPath}/css/fonts.css">
+        <link rel="stylesheet" href="${pageContext.request.contextPath}/css/lodi-inan.css">
 <link rel="icon" type="image/png" href="${pageContext.request.contextPath}/image/favicon.png">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 <style>
@@ -15,7 +16,7 @@
                 margin:0;
                 padding:0;
                 box-sizing:border-box;
-                font-family:'Inter',sans-serif;
+                font-family:var(--font-body);
             }
             body {
                 background:#f6f3ec;
@@ -32,7 +33,7 @@
             }
             .header .role-title {
                 color:#ead594;
-                font-family:'Playfair Display', serif;
+                font-family:var(--font-head);
                 font-size:21px;
                 font-weight:700;
                 text-transform:uppercase;
@@ -82,7 +83,7 @@
                 max-width:110px;
             }
             .invoice-top .store-name {
-                font-family:'Playfair Display', serif;
+                font-family:var(--font-head);
                 color:#8a6a1c;
                 font-size:22px;
                 font-weight:700;
@@ -92,7 +93,7 @@
                 text-align:right;
             }
             .invoice-title h2 {
-                font-family:'Playfair Display', serif;
+                font-family:var(--font-head);
                 color:#8a6a1c;
                 font-size:26px;
                 text-transform:uppercase;
@@ -219,13 +220,13 @@
             .detail-grid { display:flex; gap:28px; margin-bottom:28px; flex-wrap:wrap; }
             .detail-img { width:220px; height:220px; object-fit:cover; border-radius:12px; border:1px solid rgba(156,127,67,0.4); background:#f2efe4; }
             .detail-info { flex:1; min-width:260px; }
-            .detail-info h3 { font-family:'Playfair Display',serif; color:#1c1b18; font-size:22px; margin-bottom:6px; }
+            .detail-info h3 { font-family:var(--font-head); color:#1c1b18; font-size:22px; margin-bottom:6px; }
             .kv { display:flex; justify-content:space-between; gap:16px; padding:9px 0; border-bottom:1px dashed rgba(156,127,67,0.3); font-size:13.5px; color:#3a372f; }
             .kv span:last-child { color:#1c1b18; font-weight:600; text-align:right; }
             .kv.total span:last-child { color:#8a6a1c; font-size:16px; }
             .badge { display:inline-block; padding:4px 12px; border-radius:20px; font-size:11.5px; font-weight:700; text-transform:uppercase; }
             .st-0 { background:#fdecc8; color:#8a5a00; } .st-1 { background:#d9e8fb; color:#1f5fa8; }
-            .st-4 { background:#e1d9f7; color:#4b2f9a; } .st-2 { background:#d4efdc; color:#1f6b3a; }
+            .st-4 { background:#e1d9f7; color:#4b2f9a; } .st-2 { background:#d4efdc; color:#1f6b3a; } .st-5 { background:#d7f0ec; color:#0f5b52; }
             .st-3 { background:#f8d7d4; color:#b3261e; }
             .steps { display:flex; justify-content:space-between; margin:6px 0 30px; position:relative; }
             .steps::before { content:""; position:absolute; top:15px; left:8%; right:8%; height:2px; background:#e1d6b8; }
@@ -268,9 +269,12 @@
                     <img class="detail-img" src="${pageContext.request.contextPath}/image/${not empty sp.hinhanh ? sp.hinhanh : 'default-prod.png'}" alt="${sp.tensanpham}" onerror="this.style.display='none'">
                     <div class="detail-info">
                         <h3>${not empty sp.tensanpham ? sp.tensanpham : sp.masanpham}</h3>
+<c:set var="inItem" value="${sp}"/><c:set var="showTienDoIn" value="true"/>
+<%@ include file="_inan_dong.jspf" %>
                         <div style="margin-bottom:10px;">
                             <c:choose>
                                 <c:when test="${sp.tinhtrang == 0}"><span class="badge st-0">Chờ xác nhận</span></c:when>
+                                <c:when test="${sp.tinhtrang == 5}"><span class="badge st-5">Đã xác nhận</span></c:when>
                                 <c:when test="${sp.tinhtrang == 1}"><span class="badge st-1">Đang giao</span></c:when>
                                 <c:when test="${sp.tinhtrang == 4}"><span class="badge st-4">Đã giao - chờ khách xác nhận</span></c:when>
                                 <c:when test="${sp.tinhtrang == 2}"><span class="badge st-2">Đã nhận</span></c:when>
@@ -288,6 +292,9 @@
                         <c:if test="${donHang.sotiengiam > 0}">
                             <div class="kv"><span>Mã giảm giá của hóa đơn</span><span>${donHang.magiamgia} (giá trên đã tính giảm)</span></div>
                         </c:if>
+                        <c:if test="${donHang.tiengiamvc > 0}">
+                            <div class="kv"><span>Mã giảm giá vận chuyển</span><span><c:out value="${donHang.magiamgiavc}"/> (giảm <fmt:formatNumber value="${donHang.tiengiamvc}" type="number" groupingUsed="true"/>đ phí vận chuyển của hóa đơn)</span></div>
+                        </c:if>
                     </div>
                 </div>
 
@@ -298,9 +305,10 @@
                     <c:otherwise>
                         <div class="steps">
                             <div class="step done"><i>1</i>Đặt hàng</div>
-                            <div class="step ${sp.tinhtrang == 1 || sp.tinhtrang == 4 || sp.tinhtrang == 2 ? 'done' : ''}"><i>2</i>Đang giao</div>
-                            <div class="step ${sp.tinhtrang == 4 || sp.tinhtrang == 2 ? 'done' : ''}"><i>3</i>Đã giao</div>
-                            <div class="step ${sp.tinhtrang == 2 ? 'done' : ''}"><i>4</i>Khách đã nhận</div>
+                            <div class="step ${sp.tinhtrang == 5 || sp.tinhtrang == 1 || sp.tinhtrang == 4 || sp.tinhtrang == 2 ? 'done' : ''}"><i>2</i>Đã xác nhận</div>
+                            <div class="step ${sp.tinhtrang == 1 || sp.tinhtrang == 4 || sp.tinhtrang == 2 ? 'done' : ''}"><i>3</i>Đang giao</div>
+                            <div class="step ${sp.tinhtrang == 4 || sp.tinhtrang == 2 ? 'done' : ''}"><i>4</i>Đã giao</div>
+                            <div class="step ${sp.tinhtrang == 2 ? 'done' : ''}"><i>5</i>Khách đã nhận</div>
                         </div>
                     </c:otherwise>
                 </c:choose>
@@ -318,15 +326,14 @@
                     <div class="info-block">
                         <h4>Giao hàng &amp; thanh toán</h4>
                         <p>Phương thức: <strong>${donHang.phuongthucthanhtoan}</strong></p>
-                        <c:choose>
-                            <c:when test="${vanChuyen != null}">
-                                <p>Người vận chuyển: <strong>${vanChuyen.hoten}</strong></p>
-                                <p>SĐT vận chuyển: ${vanChuyen.sodienthoai}</p>
-                            </c:when>
-                            <c:otherwise>
-                                <p>Người vận chuyển: <strong>Chưa có người nhận đơn</strong></p>
-                            </c:otherwise>
-                        </c:choose>
+                        <c:if test="${not empty vanDon and vanDon.trangthai != 'HUY'}">
+                            <%-- VẬN ĐƠN (Bùi Duy Khánh) --%>
+                            <p>Đơn vị vận chuyển: <strong><c:out value="${vanDon.donvivanchuyen}"/></strong></p>
+                            <p>Mã vận đơn: <strong><c:out value="${vanDon.mavandon}"/></strong></p>
+                            <c:if test="${not empty vanDon.magiaohang}"><p>Mã tra cứu của hãng: <strong><c:out value="${vanDon.magiaohang}"/></strong></p></c:if>
+                            <p>Tình trạng vận chuyển: <strong><c:out value="${vanDon.trangThaiText}"/></strong></p>
+                            <c:if test="${not empty vanDon.ngaydukien}"><p>Dự kiến giao: <strong>${vanDon.ngayDuKienText}</strong></p></c:if>
+                        </c:if>
                     </div>
                 </div>
 

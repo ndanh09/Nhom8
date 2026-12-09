@@ -17,7 +17,7 @@ public class DoanhThuDAO {
 
         String sql = "SELECT "
                 + "CAST(ngaymua AS DATE) AS NgayBan, "
-                + "COUNT(matrangthai) AS TongSoDonHang, "
+                + "COUNT(DISTINCT madonhang) AS TongSoDonHang, "
                 + "SUM(soluong) AS TongSoLuongBan, "
                 + "SUM(soluong * giaban) AS TongDoanhThuNgay "
                 + "FROM trangthai "
@@ -56,7 +56,7 @@ public class DoanhThuDAO {
 
         String sql = "SELECT "
                 + "CAST(ngaymua AS DATE) AS NgayBan, "
-                + "COUNT(matrangthai) AS TongSoDonHang, "
+                + "COUNT(DISTINCT madonhang) AS TongSoDonHang, "
                 + "SUM(soluong) AS TongSoLuongBan, "
                 + "SUM(soluong * giaban) AS TongDoanhThuNgay "
                 + "FROM trangthai "

@@ -1,0 +1,15 @@
+/* Hiệu ứng thẻ sản phẩm cho trang chủ và danh sách sản phẩm. */
+.card.product-card {
+  transition: transform .22s ease, box-shadow .22s ease;
+}
+
+.card.product-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 14px 28px rgba(36, 28, 10, .18);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card.product-card {
+    transition: none;
+  }
+}

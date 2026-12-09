@@ -19,7 +19,7 @@
                 margin:0;
                 padding:0;
                 box-sizing:border-box;
-                font-family:'Inter', sans-serif;
+                font-family:var(--font-body);
             }
             body {
                 background:#e7e2d2;
@@ -61,7 +61,7 @@
                 border-bottom:2px solid #8a6a1c;
             }
             .top-header .header-title {
-                font-family:'Playfair Display', serif;
+                font-family:var(--font-head);
                 font-size:22px;
                 font-weight:700;
                 color:#ead594;
@@ -203,7 +203,7 @@
             .main-container-box h2 {
                 text-align:left;
                 color:#1c1b18;
-                font-family:'Playfair Display', serif;
+                font-family:var(--font-head);
                 font-size:32px;
                 font-weight:700;
                 letter-spacing:1px;
@@ -318,7 +318,7 @@
             }
             .chart-container h3 {
                 color:#8a6a1c;
-                font-family:'Playfair Display', serif;
+                font-family:var(--font-head);
                 font-size:20px;
                 font-weight:600;
                 letter-spacing:1px;
@@ -457,29 +457,7 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
         </div>
 
         <div class="wrapper">
-            <div class="sidebar">
-                <div class="sidebar-logo">
-                    <img src="${pageContext.request.contextPath}/image/logo.png" alt="Logo">
-                </div>
-                <ul>                   
-                    <c:if test="${sessionScope.vaiTro == 'ADMIN'}"><li><a href="${pageContext.request.contextPath}/qtv"><i class="fa-solid fa-user-shield icon"></i><span>Quản trị viên</span></a></li></c:if>
-                    <c:if test="${sessionScope.vaiTro == 'ADMIN'}"><li><a href="${pageContext.request.contextPath}/quanlyyeuthichtaikhoan"><i class="fa-solid fa-heart-circle-check icon"></i><span>Yêu thích theo tài khoản</span></a></li></c:if>
-                    <c:if test="${sessionScope.vaiTro == 'QUANLY'}"><li><a href="${pageContext.request.contextPath}/nguoibanservlet"><i class="fa-solid fa-user-tag icon"></i><span>Quản lý sản phẩm</span></a></li></c:if>
-                    <c:if test="${sessionScope.vaiTro == 'QUANLY'}"><li><a href="${pageContext.request.contextPath}/quanlytopyeuthich"><i class="fa-solid fa-heart icon"></i><span>Top sản phẩm yêu thích</span></a></li></c:if>
-                    <c:if test="${sessionScope.vaiTro == 'QUANLY'}"><li><a href="${pageContext.request.contextPath}/quanlykhachhangservlet"><i class="fa-solid fa-users icon"></i><span>Quản lý đơn hàng</span></a></li></c:if>
-                    <c:if test="${sessionScope.vaiTro == 'QUANLY'}"><li><a href="${pageContext.request.contextPath}/quanlykhohangservlet"><i class="fa-solid fa-warehouse icon"></i><span>Quản lý kho hàng</span></a></li></c:if>
-                    <c:if test="${sessionScope.vaiTro == 'QUANLY'}"><li><a href="${pageContext.request.contextPath}/phieugiamgiaservlet"><i class="fa-solid fa-ticket icon"></i><span>Quản lý mã giảm giá</span></a></li></c:if>
-                    <c:if test="${sessionScope.vaiTro == 'DOANHTHU'}"><li class="active"><a href="${pageContext.request.contextPath}/doanhthuservlet"><i class="fa-solid fa-chart-line icon"></i><span>Quản lý doanh thu</span></a></li></c:if>
-                    <c:if test="${sessionScope.vaiTro == 'QUANLY'}"><li><a href="${pageContext.request.contextPath}/capnhattrangthaiservlet"><i class="fa-solid fa-box-open icon"></i><span>Cập nhật trạng thái đơn hàng</span></a></li></c:if>
-                    <c:if test="${sessionScope.vaiTro == 'QUANLY'}"><li><a href="${pageContext.request.contextPath}/quanlyhoadonservlet"><i class="fa-solid fa-file-invoice icon"></i><span>Quản lý hóa đơn</span></a></li></c:if>
-                    <c:if test="${sessionScope.vaiTro == 'ADMIN'}"><li><a href="${pageContext.request.contextPath}/quanlyvanchuyenadmin"><i class="fa-solid fa-truck-fast icon"></i><span>Quản lý vận chuyển</span></a></li></c:if>
-                    <c:if test="${sessionScope.vaiTro == 'ADMIN'}"><li><a href="${pageContext.request.contextPath}/quanlynhanvienbanhang"><i class="fa-solid fa-user-tie icon"></i><span>Quản lý nhân viên bán hàng</span></a></li></c:if>
-                    <c:if test="${sessionScope.vaiTro == 'ADMIN'}"><li><a href="${pageContext.request.contextPath}/luongvanchuyenadmin"><i class="fa-solid fa-sack-dollar icon"></i><span>Quản lý nhân sự và lương</span></a></li></c:if>
-                    <c:if test="${sessionScope.vaiTro == 'ADMIN'}"><li><a href="${pageContext.request.contextPath}/quanlybanner"><i class="fa-solid fa-images icon"></i><span>Quản lý banner</span></a></li></c:if>
-                    <c:if test="${sessionScope.vaiTro == 'DOANHTHU'}"><li><a href="${pageContext.request.contextPath}/quanlytrochuyen"><i class="fa-solid fa-comments icon"></i><span>Quản lý trò chuyện</span></a></li></c:if>
-                    <li><a href="${pageContext.request.contextPath}/dangxuatservlet?admin=1"><i class="fa-solid fa-right-from-bracket icon"></i><span>Đăng xuất</span></a></li>
-                </ul>
-            </div>
+            <jsp:include page="_admin_sidebar.jsp"><jsp:param name="active" value="doanhthu"/></jsp:include>
 
             <div class="content">               
                 <div class="main-container-box">                  
@@ -491,11 +469,11 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
                             <div class="form-grid">
                                 <div class="form-group">
                                     <label>Từ ngày:</label>
-                                    <input type="date" name="tuNgay" value="${param.tuNgay}">
+                                    <input type="date" name="tuNgay" value="<c:out value='${param.tuNgay}'/>">
                                 </div>
                                 <div class="form-group">
                                     <label>Đến ngày:</label>
-                                    <input type="date" name="denNgay" value="${param.denNgay}">
+                                    <input type="date" name="denNgay" value="<c:out value='${param.denNgay}'/>">
                                 </div>
                             </div>
                             <div class="btn-group">
@@ -629,6 +607,7 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
                 goldGradient.addColorStop(0, 'rgba(201,162,75,0.35)');
                 goldGradient.addColorStop(1, 'rgba(201,162,75,0)');
 
+                Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
                 new Chart(ctx, {
                     type: 'line',
                     data: {

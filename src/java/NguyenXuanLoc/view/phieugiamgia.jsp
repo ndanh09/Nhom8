@@ -13,7 +13,7 @@
 <link rel="icon" type="image/png" href="${pageContext.request.contextPath}/image/favicon.png">
         
         <style>
-            * { margin:0; padding:0; box-sizing:border-box; font-family:'Inter', sans-serif; }
+            * { margin:0; padding:0; box-sizing:border-box; font-family:var(--font-body); }
             html { scroll-behavior:smooth; }
             body { background:#e7e2d2; color:#1c1b18; display:flex; flex-direction:column; min-height:100vh; position:relative; -webkit-font-smoothing:antialiased; }
             
@@ -21,7 +21,7 @@
 
             /* HEADER */
             .page-header { height:70px; display:flex; justify-content:space-between; align-items:center; padding:0 35px; background:linear-gradient(135deg, #f6edcf 0%, #c9a24b 50%, #8a6a1c 100%); border-bottom:2px solid #8a6a1c; box-shadow:0 4px 25px rgba(40,30,0,0.14); position:fixed; top:0; left:0; width:100%; z-index:1000; }
-            .page-header h1 { margin:0; font-family:'Playfair Display', serif; font-size:22px; font-weight:700; color:#111; letter-spacing:2px; text-transform:uppercase; text-shadow:0 1px 1px rgba(255,255,255,0.4); }
+            .page-header h1 { margin:0; font-family:var(--font-head); font-size:22px; font-weight:700; color:#111; letter-spacing:2px; text-transform:uppercase; text-shadow:0 1px 1px rgba(255,255,255,0.4); }
             .header-admin { display:flex; align-items:center; gap:8px; background:rgba(15, 15, 15, 0.85); padding:8px 18px; border-radius:20px; color:#c9a24b; font-size:13px; font-weight:600; text-transform:uppercase; border:1px solid rgba(201,162,75,0.4); box-shadow:inset 0 1px 3px rgba(0,0,0,0.5); }
             .header-admin i { color:#c9a24b; font-size:15px; }
 
@@ -46,7 +46,7 @@
 
             /* CONTAINER & CONTENT */
             .container { margin-left:275px; width:calc(100% - 275px); padding:40px 45px; position:relative; z-index:2; margin-top:70px; max-width:none !important; }
-            .container h1 { font-family:'Playfair Display', serif; font-size:32px; letter-spacing:1px; text-transform:uppercase; color:#1c1b18; font-weight:700; margin-bottom:10px; background:none; -webkit-background-clip:text; -webkit-text-fill-color:#0d0d0e; }
+            .container h1 { font-family:var(--font-head); font-size:32px; letter-spacing:1px; text-transform:uppercase; color:#1c1b18; font-weight:700; margin-bottom:10px; background:none; -webkit-background-clip:text; -webkit-text-fill-color:#0d0d0e; }
             .title-line { height:2px; background:linear-gradient(90deg, #c9a24b, transparent); margin-bottom:30px; }
 
             /* FORM STYLING */
@@ -107,30 +107,7 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
             </div>
         </div>
 
-        <div class="sidebar">
-            <div class="sidebar-logo">
-                <img src="${pageContext.request.contextPath}/image/logo.png" alt="Logo">
-            </div>
-            <ul>
-                <c:if test="${sessionScope.vaiTro == 'ADMIN'}"><li><a href="${pageContext.request.contextPath}/qtv"><i class="fa-solid fa-user-shield icon"></i><span>Quản trị viên</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'ADMIN'}"><li><a href="${pageContext.request.contextPath}/quanlyyeuthichtaikhoan"><i class="fa-solid fa-heart-circle-check icon"></i><span>Yêu thích theo tài khoản</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'QUANLY'}"><li><a href="${pageContext.request.contextPath}/nguoibanservlet"><i class="fa-solid fa-user-tag icon"></i><span>Quản lý sản phẩm</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'QUANLY'}"><li><a href="${pageContext.request.contextPath}/quanlytopyeuthich"><i class="fa-solid fa-heart icon"></i><span>Top sản phẩm yêu thích</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'QUANLY'}"><li><a href="${pageContext.request.contextPath}/quanlykhachhangservlet"><i class="fa-solid fa-users icon"></i><span>Quản lý đơn hàng</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'QUANLY'}"><li><a href="${pageContext.request.contextPath}/quanlykhohangservlet"><i class="fa-solid fa-warehouse icon"></i><span>Quản lý kho hàng</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'QUANLY'}"><li class="active"><a href="${pageContext.request.contextPath}/phieugiamgiaservlet"><i class="fa-solid fa-ticket icon"></i><span>Quản lý mã giảm giá</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'DOANHTHU'}"><li><a href="${pageContext.request.contextPath}/doanhthuservlet"><i class="fa-solid fa-chart-line icon"></i><span>Quản lý doanh thu</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'QUANLY'}"><li><a href="${pageContext.request.contextPath}/capnhattrangthaiservlet"><i class="fa-solid fa-box-open icon"></i><span>Cập nhật trạng thái đơn hàng</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'QUANLY'}"><li><a href="${pageContext.request.contextPath}/quanlyhoadonservlet"><i class="fa-solid fa-file-invoice icon"></i><span>Quản lý hóa đơn</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'ADMIN'}"><li><a href="${pageContext.request.contextPath}/quanlyvanchuyenadmin"><i class="fa-solid fa-truck-fast icon"></i><span>Quản lý vận chuyển</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'ADMIN'}"><li><a href="${pageContext.request.contextPath}/quanlynhanvienbanhang"><i class="fa-solid fa-user-tie icon"></i><span>Quản lý nhân viên bán hàng</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'ADMIN'}"><li><a href="${pageContext.request.contextPath}/luongvanchuyenadmin"><i class="fa-solid fa-sack-dollar icon"></i><span>Quản lý nhân sự và lương</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'ADMIN'}"><li><a href="${pageContext.request.contextPath}/quanlybanner"><i class="fa-solid fa-images icon"></i><span>Quản lý banner</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'ADMIN' || sessionScope.vaiTro == 'QUANLY'}"><li><a href="${pageContext.request.contextPath}/quanlydanhgia"><i class="fa-solid fa-star icon"></i><span>Quản lý đánh giá</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'DOANHTHU'}"><li><a href="${pageContext.request.contextPath}/quanlytrochuyen"><i class="fa-solid fa-comments icon"></i><span>Quản lý trò chuyện</span></a></li></c:if>
-                <li><a href="${pageContext.request.contextPath}/dangxuatservlet?admin=1"><i class="fa-solid fa-right-from-bracket icon"></i><span>Đăng xuất</span></a></li>
-            </ul>
-        </div>
+        <jsp:include page="_admin_sidebar.jsp"><jsp:param name="active" value="magiamgia"/></jsp:include>
 
         <div class="container">
             <h1>Mã giảm giá</h1>
@@ -303,4 +280,4 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
             capNhatDonViGiam();
         </script>
     </body>
-</html>
+</html>

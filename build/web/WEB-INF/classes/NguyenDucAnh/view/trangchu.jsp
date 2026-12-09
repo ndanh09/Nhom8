@@ -1,5 +1,5 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"
-    import="java.util.*, model.nguoidung, modeldao.nguoidungdao, model.Banner, modeldao.BannerDAO, model.SanPhamYeuThich, modeldao.YeuThichDAO"%>
+    import="java.util.*, model.nguoidung, modeldao.nguoidungdao, model.Banner, modeldao.BannerDAO, model.SanPhamYeuThich, modeldao.YeuThichDAO, model.FlashSale, modeldao.FlashSaleDAO"%>
 <%@taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core"%>
 <%@taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt"%>
 <%@taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions"%>
@@ -36,6 +36,29 @@
     }
     request.setAttribute("listNoiBat", __listNoiBat);
 
+    // FLASH SALE: chương trình đang chạy + sản phẩm đang giảm giá (giá sau giảm đã được nguoidungdao áp dụng ở server).
+    FlashSale __flashCT = new FlashSaleDAO().layChuongTrinhNoiBat();
+    ArrayList<nguoidung> __flashSp = new ArrayList<nguoidung>();
+    if (__flashCT != null) {
+        for (nguoidung __sp : __unique.values()) {
+            if (__sp.isFlash() && "1".equals(__sp.getTrangthai()) && __sp.getSoluongsanpham() > 0) {
+                __flashSp.add(__sp);
+            }
+        }
+        java.util.Collections.sort(__flashSp, new java.util.Comparator<nguoidung>() {
+            public int compare(nguoidung a, nguoidung b) { return b.getPhantramflash() - a.getPhantramflash(); }
+        });
+    }
+    int __flashTong = __flashSp.size();
+    int __flashMax = __flashTong > 0 ? __flashSp.get(0).getPhantramflash() : 0;
+    if (__flashSp.size() > 8) {
+        __flashSp = new ArrayList<nguoidung>(__flashSp.subList(0, 8));
+    }
+    request.setAttribute("flashCT", __flashCT);
+    request.setAttribute("listFlash", __flashSp);
+    request.setAttribute("flashTong", __flashTong);
+    request.setAttribute("flashMax", __flashMax);
+
     // Banner trang chủ do admin quản lý (menu "Quản lý banner"). null = lỗi DB (vd: chưa chạy
     // migration_banner.sql) -> bên dưới dùng lại bộ banner mặc định cũ để trang không bị trống.
     ArrayList<Banner> __banner = new BannerDAO().getBannerHienThi(Banner.TRANG_CHU);
@@ -57,10 +80,23 @@
 <link rel="stylesheet" href="${pageContext.request.contextPath}/css/fonts.css">
 <link rel="stylesheet" href="${pageContext.request.contextPath}/css/lodi.css">
 <link rel="stylesheet" href="${pageContext.request.contextPath}/css/lodi-extra.css">
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/product-card-hover.css">
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/lodi-flashsale.css">
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/lodi-baidang.css">
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/lodi-video.css">
 </head>
 <body>
 <jsp:include page="_lodi_header.jsp"><jsp:param name="active" value="home"/></jsp:include>
 <main class="container">
+  <%-- THÔNG BÁO FLASH SALE: hiện ngay đầu trang chủ khi có chương trình đang chạy; bấm vào để xem sản phẩm đang được trợ giá --%>
+  <c:if test="${not empty flashCT}">
+    <a class="flash-banner" href="${pageContext.request.contextPath}/flashsale?ma=${flashCT.maflash}">
+      <span class="fb-ico">&#9889;</span>
+      <span class="fb-text"><b>FLASH SALE ĐANG DIỄN RA</b> &mdash; <c:out value="${flashCT.tenchuongtrinh}"/> &middot; giảm đến ${flashMax > flashCT.phantram ? flashMax : flashCT.phantram}%</span>
+      <span class="fb-count" data-giay="${flashCT.conLaiGiay}">Kết thúc sau <b class="fb-h">00</b>:<b class="fb-m">00</b>:<b class="fb-s">00</b></span>
+      <span class="fb-go">Xem sản phẩm &rarr;</span>
+    </a>
+  </c:if>
   <!-- ===== BANNER SLIDESHOW: dữ liệu từ bảng banner (admin: Quản lý banner), hiệu ứng ở js/lodi-slideshow.js ===== -->
   <c:choose>
   <c:when test="${not bannerLoi}">
@@ -121,29 +157,73 @@
 
   <div class="chips"><a href="${pageContext.request.contextPath}/nguoidungservlet">Premier League</a><a href="${pageContext.request.contextPath}/nguoidungservlet">La Liga</a><a href="${pageContext.request.contextPath}/nguoidungservlet">Serie A</a><a href="${pageContext.request.contextPath}/nguoidungservlet">Bundesliga</a><a href="${pageContext.request.contextPath}/nguoidungservlet">Ligue 1</a></div>
 
+  <%-- ===== FLASH SALE: chương trình đang chạy (admin: Quản lý Flash Sale). Giá hiển thị là giá thật, giỏ hàng + thanh toán tính đúng giá này ===== --%>
+  <c:if test="${not empty flashCT and not empty listFlash}">
+    <section class="flash-section" id="flashsale">
+      <div class="flash-head">
+        <div class="flash-title"><a href="${pageContext.request.contextPath}/flashsale?ma=${flashCT.maflash}">&#9889; FLASH SALE</a>
+          <small><c:out value="${flashCT.tenchuongtrinh}"/> &middot; giảm đến ${flashMax}%<c:if test="${not empty flashCT.mota}"> &middot; <c:out value="${flashCT.mota}"/></c:if></small>
+        </div>
+        <div class="flash-count" data-giay="${flashCT.conLaiGiay}">Kết thúc sau <b id="fcH">00</b>:<b id="fcM">00</b>:<b id="fcS">00</b></div>
+      </div>
+      <div class="grid">
+        <c:forEach var="sp" items="${listFlash}">
+          <div class="card">
+            <a href="${pageContext.request.contextPath}/chitietsanpham?ma=${sp.masanpham}" class="thumb">
+              <span class="tag" style="background:#b3261e;color:#fff">-${sp.phantramflash}%</span>
+              <img src="${pageContext.request.contextPath}/image/${not empty sp.hinhanh ? sp.hinhanh : 'default-prod.png'}" alt="${fn:escapeXml(sp.tensanpham)}">
+            </a>
+            <button type="button" class="fav-btn" data-masanpham="${sp.masanpham}" aria-label="Yêu thích" title="Thêm vào danh sách yêu thích">&#9829;</button>
+            <div class="info">
+              <h3><a href="${pageContext.request.contextPath}/chitietsanpham?ma=${sp.masanpham}">${sp.tensanpham}</a></h3>
+              <div class="sub">${not empty sp.danhmuc ? sp.danhmuc : 'Authentic'} · 2026-27</div>
+              <div class="price ${sp.flash ? 'is-flash' : ''}"><fmt:formatNumber value="${sp.giasanpham}" type="number" groupingUsed="true"/>đ<c:if test="${sp.flash}"><span class="old-price"><fmt:formatNumber value="${sp.giagoc}" type="number" groupingUsed="true"/>đ</span><span class="flash-pill">-${sp.phantramflash}%</span></c:if></div>
+              <c:if test="${sp.conlaiflash >= 0}"><div class="flash-left">Chỉ còn ${sp.conlaiflash} suất</div></c:if>
+              <div class="actions">
+                <button type="button" class="btn add-to-cart-btn"
+                        data-masanpham="${sp.masanpham}"
+                        data-gia="${sp.giasanpham}"
+                        data-kichco="${sp.kichco}"
+                        data-trangthai="">Thêm vào giỏ</button>
+                <a href="${pageContext.request.contextPath}/chitietsanpham?ma=${sp.masanpham}" class="btn dark">Chi tiết</a>
+              </div>
+            </div>
+          </div>
+        </c:forEach>
+      </div>
+      <div class="flash-more"><a href="${pageContext.request.contextPath}/flashsale?ma=${flashCT.maflash}" class="btn">Xem tất cả sản phẩm Flash Sale<c:if test="${flashTong > 0}"> (${flashTong})</c:if></a></div>
+    </section>
+  </c:if>
+
   <%-- ===== TOP ÁO YÊU THÍCH: xếp hạng theo lượt yêu thích, quản lý ghim/ẩn ở menu "Top sản phẩm yêu thích" (luồng sản phẩm) ===== --%>
   <c:if test="${not empty listTopYT}">
     <span id="topyeuthich"></span>
-    <h2 class="section-title">Top áo yêu thích<small>ĐƯỢC KHÁCH HÀNG YÊU THÍCH NHẤT</small></h2>
+    <h2 class="section-title">Top áo yêu thích<small>ĐƯỢC KHÁCH HÀNG CHẤM 5 SAO NHIỀU NHẤT</small></h2>
     <div class="grid">
       <c:forEach var="t" items="${listTopYT}" varStatus="st">
-        <div class="card ${t.trangthai=='0'?'disabled-card':''}">
-          <a href="${pageContext.request.contextPath}/chitietsanpham?ma=${t.masanpham}" class="thumb">
+        <div class="card product-card ${t.trangthai=='0'?'disabled-card':''}">
+          <a href="${pageContext.request.contextPath}/chitietsanpham?ma=${fn:escapeXml(t.masanpham)}" class="thumb">
             <span class="rank-badge ${t.hang == 1 ? 'top1' : ''}">#${t.hang}</span>
-            <img src="${pageContext.request.contextPath}/image/${not empty t.hinhanh ? t.hinhanh : 'default-prod.png'}" alt="${fn:escapeXml(t.tensanpham)}">
+            <img src="${pageContext.request.contextPath}/image/${fn:escapeXml(not empty t.hinhanh ? t.hinhanh : 'default-prod.png')}" alt="${fn:escapeXml(t.tensanpham)}">
           </a>
-          <button type="button" class="fav-btn" data-masanpham="${t.masanpham}" aria-label="Yêu thích" title="Thêm vào danh sách yêu thích">&#9829;</button>
+          <button type="button" class="fav-btn" data-masanpham="${fn:escapeXml(t.masanpham)}" aria-label="Yêu thích" title="Thêm vào danh sách yêu thích">&#9829;</button>
           <div class="info">
-            <h3><a href="${pageContext.request.contextPath}/chitietsanpham?ma=${t.masanpham}">${t.tensanpham}</a></h3>
-            <div class="sub">${not empty t.danhmuc ? t.danhmuc : 'Authentic'} · 2026-27</div>
-            <div class="price"><fmt:formatNumber value="${t.giasanpham}" type="number" groupingUsed="true"/>đ</div>
+            <h3><a href="${pageContext.request.contextPath}/chitietsanpham?ma=${fn:escapeXml(t.masanpham)}"><c:out value="${t.tensanpham}"/></a></h3>
+            <div class="sub"><c:out value="${not empty t.danhmuc ? t.danhmuc : 'Authentic'}"/> · 2026-27</div>
+            <div class="price ${t.flash ? 'is-flash' : ''}"><fmt:formatNumber value="${t.giasanpham}" type="number" groupingUsed="true"/>đ<c:if test="${t.flash}"><span class="old-price"><fmt:formatNumber value="${t.giagoc}" type="number" groupingUsed="true"/>đ</span><span class="flash-pill">-${t.phantramflash}%</span></c:if></div>
+            <div class="rate">
+              <c:choose>
+                <c:when test="${t.soDanhGia > 0}"><span class="stars" style="--p:${t.phanTramSao}%">&#9733;&#9733;&#9733;&#9733;&#9733;</span> <b>${t.diemText}</b> <span>(${t.so5Sao} lượt 5 sao)</span></c:when>
+                <c:otherwise><span>Chưa có đánh giá</span></c:otherwise>
+              </c:choose>
+            </div>
             <div class="love">&#9829; <span class="fav-count">${t.soluotyeuthich}</span> lượt yêu thích</div>
             <c:choose>
               <c:when test="${t.tongsoluong > 0 and t.trangthai == '1'}"><span class="stock in">Còn hàng</span></c:when>
               <c:otherwise><span class="stock out">Hết hàng</span></c:otherwise>
             </c:choose>
             <div class="actions">
-              <a href="${pageContext.request.contextPath}/chitietsanpham?ma=${t.masanpham}" class="btn dark">Chi tiết</a>
+              <a href="${pageContext.request.contextPath}/chitietsanpham?ma=${fn:escapeXml(t.masanpham)}" class="btn dark">Chi tiết</a>
             </div>
           </div>
         </div>
@@ -156,20 +236,20 @@
   <div class="grid">
     <c:forEach var="sp" items="${listNoiBat}">
       <c:set var="conHang" value="${sp.soluongsanpham > 0 and sp.trangthai == '1'}"/>
-      <div class="card ${sp.trangthai=='0'?'disabled-card':''}">
-        <a href="${pageContext.request.contextPath}/chitietsanpham?ma=${sp.masanpham}" class="thumb">
+      <div class="card product-card ${sp.trangthai=='0'?'disabled-card':''}">
+        <a href="${pageContext.request.contextPath}/chitietsanpham?ma=${fn:escapeXml(sp.masanpham)}" class="thumb">
           <c:choose>
             <c:when test="${sp.trangthai == '0'}"><span class="tag out">NGỪNG BÁN</span></c:when>
             <c:when test="${sp.soluongsanpham <= 0}"><span class="tag out">HẾT HÀNG</span></c:when>
             <c:otherwise><span class="tag">AUTHENTIC</span></c:otherwise>
           </c:choose>
-          <img src="${pageContext.request.contextPath}/image/${not empty sp.hinhanh ? sp.hinhanh : 'default-prod.png'}" alt="${fn:escapeXml(sp.tensanpham)}">
+          <img src="${pageContext.request.contextPath}/image/${fn:escapeXml(not empty sp.hinhanh ? sp.hinhanh : 'default-prod.png')}" alt="${fn:escapeXml(sp.tensanpham)}">
         </a>
-        <button type="button" class="fav-btn" data-masanpham="${sp.masanpham}" aria-label="Yêu thích" title="Thêm vào danh sách yêu thích">&#9829;</button>
+        <button type="button" class="fav-btn" data-masanpham="${fn:escapeXml(sp.masanpham)}" aria-label="Yêu thích" title="Thêm vào danh sách yêu thích">&#9829;</button>
         <div class="info">
-          <h3><a href="${pageContext.request.contextPath}/chitietsanpham?ma=${sp.masanpham}">${sp.tensanpham}</a></h3>
-          <div class="sub">${not empty sp.danhmuc ? sp.danhmuc : 'Authentic'} · 2026-27</div>
-          <div class="price"><fmt:formatNumber value="${sp.giasanpham}" type="number" groupingUsed="true"/>đ</div>
+          <h3><a href="${pageContext.request.contextPath}/chitietsanpham?ma=${fn:escapeXml(sp.masanpham)}"><c:out value="${sp.tensanpham}"/></a></h3>
+          <div class="sub"><c:out value="${not empty sp.danhmuc ? sp.danhmuc : 'Authentic'}"/> · 2026-27</div>
+          <div class="price ${sp.flash ? 'is-flash' : ''}"><fmt:formatNumber value="${sp.giasanpham}" type="number" groupingUsed="true"/>đ<c:if test="${sp.flash}"><span class="old-price"><fmt:formatNumber value="${sp.giagoc}" type="number" groupingUsed="true"/>đ</span><span class="flash-pill">-${sp.phantramflash}%</span></c:if></div>
           <c:choose>
             <c:when test="${conHang}"><span class="stock in">Còn hàng</span></c:when>
             <c:when test="${sp.trangthai == '0'}"><span class="stock off">Ngừng bán</span></c:when>
@@ -177,12 +257,12 @@
           </c:choose>
           <div class="actions">
             <button type="button" class="btn add-to-cart-btn"
-                    data-masanpham="${sp.masanpham}"
+                    data-masanpham="${fn:escapeXml(sp.masanpham)}"
                     data-gia="${sp.giasanpham}"
-                    data-kichco="${sp.kichco}"
+                    data-kichco="${fn:escapeXml(sp.kichco)}"
                     data-trangthai="${sp.soluongsanpham==0?'Hết hàng':(sp.trangthai!='1'?'Ngừng bán':'')}"
                     ${(sp.trangthai!='1' || sp.soluongsanpham==0)?'disabled':''}>Thêm vào giỏ</button>
-            <a href="${pageContext.request.contextPath}/chitietsanpham?ma=${sp.masanpham}" class="btn dark">Chi tiết</a>
+            <a href="${pageContext.request.contextPath}/chitietsanpham?ma=${fn:escapeXml(sp.masanpham)}" class="btn dark">Chi tiết</a>
           </div>
         </div>
       </div>
@@ -192,11 +272,61 @@
   <c:if test="${not empty listsp and fn:length(listsp) > 14}">
     <div class="more"><a href="${pageContext.request.contextPath}/nguoidungservlet" class="btn">Xem tất cả sản phẩm (${fn:length(listsp)})</a></div>
   </c:if>
+  <%-- ===== BÀI VIẾT GIỚI THIỆU: bài admin chọn hiện ở trang chủ (admin: Quản lý bài đăng). Không có bài nào thì khối tự ẩn ===== --%>
+  <%
+      request.setAttribute("dsBaiDang", new modeldao.BaiDangDAO().getTrangChu(6));
+      request.setAttribute("bdTieuDe", "Bài viết giới thiệu");
+      request.setAttribute("bdPhu", "TIN TỨC & GIỚI THIỆU SẢN PHẨM");
+      request.setAttribute("bdXemTatCa", Boolean.TRUE);
+  %>
+  <jsp:include page="_baidang_khoi.jsp"/>
+  <%-- ===== VIDEO GIỚI THIỆU: video admin chọn hiện ở đây (admin: Video giới thiệu). Không có video nào thì khối tự ẩn ===== --%>
+  <%
+      request.setAttribute("dsVideo", new modeldao.VideoGioiThieuDAO().getTrangChu(6));
+      request.setAttribute("vdTieuDe", "Video giới thiệu sản phẩm");
+      request.setAttribute("vdPhu", "XEM NHANH SẢN PHẨM");
+      request.setAttribute("vdXemTatCa", Boolean.TRUE);
+  %>
+  <jsp:include page="_video_khoi.jsp"/>
 </main>
 
 <jsp:include page="_lodi_footer.jsp"/>
 
 <div class="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})">&#8593;</div>
+<script>
+        // FLASH SALE: đếm ngược ở thanh thông báo đầu trang.
+        (function(){
+            var b = document.querySelector(".fb-count[data-giay]");
+            if(!b){ return; }
+            var t0 = Date.now(), tong = parseInt(b.getAttribute("data-giay"), 10) || 0;
+            function pad(n){ return (n < 10 ? "0" : "") + n; }
+            function tick(){
+                var s = tong - Math.floor((Date.now() - t0) / 1000);
+                if(s <= 0){ location.reload(); return; }
+                b.querySelector(".fb-h").textContent = pad(Math.floor(s / 3600));
+                b.querySelector(".fb-m").textContent = pad(Math.floor(s % 3600 / 60));
+                b.querySelector(".fb-s").textContent = pad(s % 60);
+                setTimeout(tick, 1000);
+            }
+            tick();
+        })();
+        // FLASH SALE: đồng hồ đếm ngược (từ số giây còn lại do máy chủ tính). Hết giờ thì tải lại trang để giá về như cũ.
+        (function(){
+            var box = document.querySelector(".flash-count[data-giay]");
+            if(!box){ return; }
+            var t0 = Date.now(), tong = parseInt(box.getAttribute("data-giay"), 10) || 0;
+            function pad(n){ return (n < 10 ? "0" : "") + n; }
+            function tick(){
+                var s = tong - Math.floor((Date.now() - t0) / 1000);
+                if(s <= 0){ location.reload(); return; }
+                document.getElementById("fcH").textContent = pad(Math.floor(s / 3600));
+                document.getElementById("fcM").textContent = pad(Math.floor(s % 3600 / 60));
+                document.getElementById("fcS").textContent = pad(s % 60);
+                setTimeout(tick, 1000);
+            }
+            tick();
+        })();
+</script>
 <script src="${pageContext.request.contextPath}/js/lodi-slideshow.js"></script>
 <script src="${pageContext.request.contextPath}/js/lodi-yeuthich.js" data-ctx="${pageContext.request.contextPath}"></script>
 <script>
@@ -300,7 +430,7 @@
                             if (nameSearch.includes(keyword)) {
                                 const item = document.createElement("div");
                                 item.className = "search-item";
-                                item.innerHTML = name;
+                                item.textContent = name;
                                 item.onclick = function () {
                                     window.location.href = "${pageContext.request.contextPath}/nguoidungservlet?highlight=" + encodeURIComponent(name);
                                 };

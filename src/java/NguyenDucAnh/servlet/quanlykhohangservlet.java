@@ -10,19 +10,14 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
 import model.quanlykhohang;
+import modeldao.NhaPhanPhoiDAO;
 import modeldao.quanlykhohangdao;
-import modeldao.nguoibandao;
 import util.AdminGuard;
 
 @WebServlet("/quanlykhohangservlet")
 public class quanlykhohangservlet extends HttpServlet {
 
     quanlykhohangdao dao = new quanlykhohangdao();
-    // Dùng để đồng bộ ngược: khi nhập thêm hàng ở trang Kho hàng, số lượng
-    // riêng theo từng size bên bảng nguoiban (Quản lý size/Chi tiết sản
-    // phẩm) cũng phải tăng theo, không thì kho tổng và kho theo size sẽ
-    // lệch nhau (kho tổng tăng nhưng từng size vẫn đứng yên).
-    nguoibandao nbDao = new nguoibandao();
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
@@ -32,13 +27,21 @@ public class quanlykhohangservlet extends HttpServlet {
         if (!AdminGuard.kiemTraQuanLy(request, response)) {
             return;
         }
+        request.setAttribute("csrfToken", util.CsrfToken.getOrCreate(request));
+
+        // Kho hàng luôn phải khớp trang Quản lý sản phẩm: mở trang là đồng bộ lại SL tồn theo từng size.
+        dao.dongBoTatCa();
+
+        // Gợi ý tên nhà phân phối (luồng Quản lý sản phẩm > Nhà phân phối) cho ô "Nhà cung cấp".
+        // Gõ trùng tên thì dòng kho tự liên kết với nhà phân phối (trigger trong migration_nhaphanphoi.sql).
+        request.setAttribute("dsNhaPhanPhoi", new NhaPhanPhoiDAO().layTenHopTac());
 
         request.setCharacterEncoding("UTF-8");
 
         String action = request.getParameter("action");
 
         // FIX: action lạ trước đây không rơi vào nhánh nào -> trả về trang trắng.
-        if (action != null && !action.equals("search") && !action.equals("delete") && !action.equals("edit")) {
+        if (action != null && !action.equals("search") && !action.equals("edit")) {
             action = null;
         }
 
@@ -65,28 +68,6 @@ public class quanlykhohangservlet extends HttpServlet {
             request.setAttribute("keyword", keyword);
 
             request.getRequestDispatcher("view/quanlykhohang.jsp").forward(request, response);
-
-        } else if (action.equals("delete")) {
-
-            HttpSession session = request.getSession();
-
-            try {
-                int id = Integer.parseInt(request.getParameter("id"));
-
-                quanlykhohang kho = dao.getByID(id);
-                if (kho == null) {
-                    session.setAttribute("error", "Không tìm thấy dòng kho cần xoá!");
-                } else {
-                    boolean ok = dao.delete(id);
-                    session.setAttribute(ok ? "success" : "error",
-                            ok ? "Xoá dòng kho \"" + kho.getMasanpham() + "\" thành công!"
-                               : "Xoá thất bại, vui lòng thử lại.");
-                }
-            } catch (NumberFormatException e) {
-                session.setAttribute("error", "Mã dòng kho không hợp lệ!");
-            }
-
-            response.sendRedirect("quanlykhohangservlet");
 
         } else if (action.equals("edit")) {
 
@@ -118,6 +99,10 @@ public class quanlykhohangservlet extends HttpServlet {
         if (!AdminGuard.kiemTraQuanLy(request, response)) {
             return;
         }
+        if (!util.CsrfToken.isValid(request)) {
+            response.sendError(HttpServletResponse.SC_FORBIDDEN, "Yêu cầu không hợp lệ.");
+            return;
+        }
 
         request.setCharacterEncoding("UTF-8");
 
@@ -127,7 +112,22 @@ public class quanlykhohangservlet extends HttpServlet {
 
         // Trang Quản lý kho hàng KHÔNG còn chức năng thêm: chỉ cập nhật (nhập thêm) /
         // cập nhật hàng loạt dòng kho đã có. Action "add" hoặc thiếu action bị bỏ qua.
-        if (action == null) {
+        if ("delete".equals(action)) {
+            try {
+                int id = Integer.parseInt(request.getParameter("id"));
+                quanlykhohang kho = dao.getByID(id);
+                if (kho == null) {
+                    session.setAttribute("error", "Không tìm thấy dòng kho cần xoá!");
+                } else {
+                    boolean ok = dao.delete(id);
+                    session.setAttribute(ok ? "success" : "error",
+                            ok ? "Xoá dòng kho \"" + kho.getMasanpham() + "\" thành công!"
+                               : "Xoá thất bại, vui lòng thử lại.");
+                }
+            } catch (NumberFormatException e) {
+                session.setAttribute("error", "Mã dòng kho không hợp lệ!");
+            }
+        } else if (action == null) {
 
             // không làm gì, quay về danh sách
 
@@ -144,7 +144,8 @@ public class quanlykhohangservlet extends HttpServlet {
                     return;
                 }
 
-                String masp = request.getParameter("masanpham");
+                // Mã sản phẩm lấy từ dòng kho trong DB, không tin giá trị gửi từ trình duyệt.
+                String masp = hienTai.getMasanpham();
 
                 // SỬA: "soluongnhap" trong form Cập nhật giờ là SỐ LƯỢNG NHẬP THÊM của đợt
                 // này (không phải tổng mới), để tránh admin phải tự cộng tay số cũ + số mới.
@@ -176,18 +177,9 @@ public class quanlykhohangservlet extends HttpServlet {
                 k.setVitri(vitri);
                 k.setNhacungcap(ncc);
 
-                boolean ok = dao.update(k);
+                boolean ok = dao.updateVaDongBoTon(k, slnThem);
 
                 if (ok) {
-                    // FIX: nhập thêm hàng ở đây (khohang) trước đây chỉ tăng SL Nhập/SL Tồn
-                    // TỔNG bên bảng khohang, không đụng tới số lượng riêng của size đó bên
-                    // bảng nguoiban (nơi trang Quản lý size/Chi tiết sản phẩm đọc dữ liệu).
-                    // Kết quả: kho tổng thì nhảy lên (VD 50 + 15 = 65) nhưng số lượng hiển
-                    // thị theo từng size vẫn đứng yên (vẫn 50). Nay cộng thêm đúng số lượng
-                    // slnThem vào nguoiban theo masanpham (đã gồm size, vd "mu1-M") để 2 bên
-                    // luôn khớp nhau.
-                    nbDao.congSoLuong(masp, slnThem);
-
                     session.setAttribute("success", slnThem > 0
                             ? "Nhập thêm " + slnThem + " sản phẩm \"" + masp + "\" thành công!"
                             : "Cập nhật dòng kho \"" + masp + "\" thành công!");

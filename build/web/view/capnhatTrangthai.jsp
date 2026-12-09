@@ -9,6 +9,7 @@
         <title>LODI - Cập Nhật Trạng Thái Đơn Hàng</title>
 
         <link rel="stylesheet" href="${pageContext.request.contextPath}/css/fonts.css">
+        <link rel="stylesheet" href="${pageContext.request.contextPath}/css/lodi-inan.css">
 <link rel="icon" type="image/png" href="${pageContext.request.contextPath}/image/favicon.png">
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
         <style>
@@ -16,7 +17,7 @@
                 margin:0;
                 padding:0;
                 box-sizing:border-box;
-                font-family:'Inter', sans-serif;
+                font-family:var(--font-body);
             }
             body {
                 background:#e7e2d2;
@@ -45,7 +46,7 @@
             .top-header {
                 width:100%;
                 height:70px;
-                background:#0d0d0e;
+                background:#141414;
                 display:flex;
                 justify-content:space-between;
                 align-items:center;
@@ -55,13 +56,13 @@
                 top:0;
                 left:0;
                 z-index:1000;
-                border-bottom:2px solid #8a6a1c;
+                border-bottom:2px solid #164a38;
             }
             .top-header .header-title {
-                font-family:'Playfair Display', serif;
+                font-family:var(--font-head);
                 font-size:22px;
                 font-weight:700;
-                color:#ead594;
+                color:#e6c65a;
                 letter-spacing:2px;
                 text-transform:uppercase;
                 text-shadow:none;
@@ -72,16 +73,16 @@
                 gap:8px;
                 background:rgba(15, 15, 15, 0.85);
                 padding:8px 18px;
-                border-radius:20px;
-                color:#c9a24b;
+                border-radius:0;
+                color:#c9a227;
                 font-size:13px;
                 font-weight:600;
                 text-transform:uppercase;
-                border:1px solid rgba(201,162,75,0.4);
+                border:1px solid rgba(201,162,39,0.4);
                 box-shadow:inset 0 1px 3px rgba(0,0,0,0.5);
             }
             .header-admin i {
-                color:#c9a24b;
+                color:#c9a227;
                 font-size:15px;
             }
 
@@ -96,9 +97,9 @@
 
             /* SIDEBAR ĐỒNG BỘ */
             .sidebar {
-                width:310px; /* Tăng từ 290px lên 310px hoặc 320px */
-                background:#0d0d0e;
-                border-right:2px solid #c9a24b;
+                width:275px; /* Đồng bộ với sidebar chung ở các trang quản trị */
+                background:#141414;
+                border-right:1px solid #141414;
                 flex-shrink:0;
                 position:fixed;
                 top:70px;
@@ -109,13 +110,13 @@
                 box-shadow:5px 0 25px rgba(0,0,0,0.5);
             }
             .sidebar::-webkit-scrollbar { width:5px; }
-            .sidebar::-webkit-scrollbar-thumb { background:#0d0d0e; border-radius:10px; }
-            .sidebar::-webkit-scrollbar-thumb:hover { background:#c9a24b; }
+            .sidebar::-webkit-scrollbar-thumb { background:#141414; border-radius:0; }
+            .sidebar::-webkit-scrollbar-thumb:hover { background:#c9a227; }
 
             .sidebar-logo {
                 text-align:center;
                 padding:22px 15px;
-                border-bottom:2px solid #c9a24b;
+                border-bottom:1px solid #141414;
                 display:flex;
                 justify-content:center;
                 align-items:center;
@@ -126,7 +127,7 @@
                 max-width:130px;
                 height:auto;
                 object-fit:contain;
-                filter:drop-shadow(0px 0px 10px rgba(201,162,75,0.4));
+                filter:drop-shadow(0px 0px 10px rgba(201,162,39,0.4));
                 transition:transform 0.3s ease;
             }
             .sidebar-logo img:hover { transform:scale(1.05); }
@@ -149,7 +150,7 @@
                 font-weight:500;
                 text-decoration:none;
                 transition:all 0.25s ease-in-out;
-                border-radius:10px;
+                border-radius:0;
                 white-space:nowrap; 
             }
 
@@ -161,52 +162,52 @@
                 font-size:16px; /* Tăng kích thước icon từ 15px lên 16px */
                 width:22px;
                 text-align:center;
-                color:#c9a24b;
+                color:#c9a227;
                 flex-shrink:0;
                 transition:color 0.25s ease;
             }
             .sidebar ul li a:hover {
-                background:rgba(201,162,75,0.08);
-                color:#ead594;
+                background:rgba(201,162,39,0.08);
+                color:#e6c65a;
                 transform:translateX(4px);
             }
             .sidebar ul li a:hover .icon {
-                color:#c9a24b;
-                text-shadow:0 0 10px rgba(201,162,75,0.5);
+                color:#c9a227;
+                text-shadow:0 0 10px rgba(201,162,39,0.5);
             }
             .sidebar ul li.active a {
-                background:linear-gradient(135deg, rgba(201,162,75,0.2), rgba(201,162,75,0.05));
+                background:linear-gradient(135deg, rgba(201,162,39,0.2), rgba(201,162,39,0.05));
                 color:#ffffff;
                 font-weight:600;
-                border:1px solid rgba(201,162,75,0.5);
+                border:1px solid rgba(201,162,39,0.5);
                 box-shadow:0 4px 15px rgba(0,0,0,0.3);
             }
             .sidebar ul li.active a .icon {
-                color:#c9a24b;
-                text-shadow:0 0 10px rgba(201,162,75,0.6);
+                color:#c9a227;
+                text-shadow:0 0 10px rgba(201,162,39,0.6);
             }
 
             /* VÙNG NỘI DUNG CHÍNH (FULL WIDTH, KHÔNG BỊ HỞ LỀ) */
             .content {
-                margin-left:310px; /* Phải khớp với chiều rộng của sidebar */
-                width:calc(100% - 310px);
+                margin-left:275px; /* Phải khớp với chiều rộng của sidebar */
+                width:calc(100% - 275px);
                 padding:40px 45px;
                 background:#f2efe4;
             }
 
             .main-container-box {
-                border:2px solid #c9a24b;
-                border-radius:12px;
+                border:1px solid #141414;
+                border-radius:0;
                 padding:35px;
                 background:#f2efe4;
-                box-shadow:0 8px 30px rgba(40,30,0,0.14);
+                box-shadow:none;
                 width:100%;
             }
 
             .main-container-box h2 {
                 text-align:left;
                 color:#1c1b18;
-                font-family:'Playfair Display', serif;
+                font-family:var(--font-head);
                 font-size:32px;
                 font-weight:700;
                 letter-spacing:1px;
@@ -214,11 +215,11 @@
                 text-transform:uppercase;
                 background:none;
                 -webkit-background-clip:text;
-                -webkit-text-fill-color:#0d0d0e;
+                -webkit-text-fill-color:#141414;
             }
             .title-line {
                 height:2px;
-                background:linear-gradient(90deg, #c9a24b, transparent);
+                background:linear-gradient(90deg, #c9a227, transparent);
                 margin-bottom:30px;
             }
 
@@ -226,7 +227,7 @@
             .alert-box {
                 margin-bottom:25px;
                 padding:14px 18px;
-                border-radius:8px;
+                border-radius:0;
                 font-weight:600;
                 font-size:13.5px;
                 display:flex;
@@ -256,7 +257,7 @@
                 left:15px;
                 top:50%;
                 transform:translateY(-50%);
-                color:#8a6a1c;
+                color:#164a38;
                 font-size:14px;
                 pointer-events:none;
             }
@@ -266,51 +267,51 @@
                 padding:12px 15px 12px 42px;
                 background:#ebe6d6;
                 color:#1c1b18;
-                border:1px solid rgba(201,162,75,0.4);
-                border-radius:8px;
+                border:1px solid rgba(201,162,39,0.4);
+                border-radius:0;
                 font-size:13.5px;
                 outline:none;
                 transition:all 0.3s ease;
             }
             .search-box input::placeholder { color:#7d7a70; }
             .search-box input:focus {
-                border-color:#c9a24b;
-                box-shadow:0 0 0 3px rgba(201,162,75,0.15);
+                border-color:#c9a227;
+                box-shadow:0 0 0 3px rgba(201,162,39,0.15);
                 background:#ebe6d6;
             }
             .btn-search {
-                background:linear-gradient(135deg, #c9a24b, #8a6a1c);
+                background:#c9a227;
                 color:#000;
                 border:none;
                 padding:12px 22px;
-                border-radius:8px;
+                border-radius:0;
                 font-weight:700;
                 font-size:13px;
                 cursor:pointer;
                 transition:all 0.3s ease;
-                box-shadow:0 4px 15px rgba(201,162,75,0.3);
+                box-shadow:0 4px 15px rgba(201,162,39,0.3);
             }
             .btn-search:hover { opacity:0.9; transform:translateY(-2px); }
             .btn-clear {
                 background:linear-gradient(135deg, #2a2a2a, #f2efe4);
                 color:#1c1b18;
-                border:1px solid rgba(201,162,75,0.35);
-                border-radius:8px;
+                border:1px solid rgba(201,162,39,0.35);
+                border-radius:0;
                 padding:11px 18px;
                 font-size:13px;
                 font-weight:700;
                 text-decoration:none;
                 transition:all 0.3s ease;
             }
-            .btn-clear:hover { border-color:#c9a24b; color:#8a6a1c; transform:translateY(-2px); }
+            .btn-clear:hover { border-color:#c9a227; color:#164a38; transform:translateY(-2px); }
 
             /* BẢNG DỮ LIỆU */
             .table-container {
                 background:#f2efe4;
-                border:2px solid #c9a24b;
-                border-radius:12px;
+                border:1px solid #141414;
+                border-radius:0;
                 overflow-x:auto;
-                box-shadow:0 8px 30px rgba(40,30,0,0.14);
+                box-shadow:none;
                 width:100%;
             }
             table {
@@ -319,16 +320,16 @@
                 min-width:950px;
             }
             th {
-                background:#0d0d0e;
-                color:#c9a24b;
+                background:#141414;
+                color:#c9a227;
                 padding:16px 14px;
                 font-size:12px;
                 font-weight:600;
                 text-transform:uppercase;
                 letter-spacing:0.5px;
                 text-align:center;
-                border-bottom:2px solid #c9a24b;
-                border-right:1px solid rgba(201,162,75,0.2);
+                border-bottom:1px solid #141414;
+                border-right:1px solid rgba(201,162,39,0.2);
             }
             th:last-child { border-right:none; }
             td {
@@ -336,26 +337,26 @@
                 color:#1c1b18;
                 font-size:13.5px;
                 text-align:center;
-                border-bottom:1px solid rgba(201,162,75,0.2);
-                border-right:1px solid rgba(201,162,75,0.15);
+                border-bottom:1px solid rgba(201,162,39,0.2);
+                border-right:1px solid rgba(201,162,39,0.15);
             }
             td:last-child { border-right:none; }
             tbody tr:last-child td { border-bottom:none !important; }
-            tbody tr:hover td { background:rgba(201,162,75,0.03); color:#1c1b18; }
+            tbody tr:hover td { background:rgba(201,162,39,0.03); color:#1c1b18; }
             .empty-row td { color:#7d7a70; padding:40px; font-style:italic; }
 
             .badge-size {
                 padding:4px 10px;
-                border-radius:8px;
+                border-radius:0;
                 font-size:11px;
-                background:rgba(201,162,75,0.1);
-                color:#8a6a1c;
-                border:1px solid rgba(201,162,75,0.3);
+                background:rgba(201,162,39,0.1);
+                color:#164a38;
+                border:1px solid rgba(201,162,39,0.3);
                 font-weight:600;
             }
             .select-custom {
                 padding:8px 12px;
-                border-radius:8px;
+                border-radius:0;
                 background-color:#ebe6d6;
                 color:#1c1b18;
                 font-weight:600;
@@ -364,24 +365,26 @@
                 font-size:13px;
                 outline:none;
             }
-            .color-status-0 { color:#8a6a1c; border-color:#c9a24b; }
+            .color-status-0 { color:#164a38; border-color:#c9a227; }
             .color-status-1 { color:#1f5fa8; border-color:#1f5fa8; }
             .color-status-2 { color:#2f7d4a; border-color:#2f7d4a; }
             .color-status-3 { color:#a12a2a; border-color:#a12a2a; }
             .color-status-4 { color:#c084fc; border-color:#c084fc; }
+            .color-status-5 { color:#0f766e; border-color:#0f766e; }
+            .btn-save.btn-danger { background:linear-gradient(135deg, #c0504d, #8e2a27); color:#fff; box-shadow:0 2px 8px rgba(142,42,39,0.25); }
 
             .btn-save {
-                background:linear-gradient(135deg, #c9a24b, #8a6a1c);
+                background:#c9a227;
                 color:#000;
                 border:none;
                 padding:8px 16px;
-                border-radius:8px;
+                border-radius:0;
                 cursor:pointer;
                 font-weight:700;
                 font-size:12px;
                 text-transform:uppercase;
                 transition:all 0.2s ease;
-                box-shadow:0 2px 8px rgba(201,162,75,0.2);
+                box-shadow:0 2px 8px rgba(201,162,39,0.2);
             }
             .btn-save:hover { opacity:0.9; transform:translateY(-1px); }
             
@@ -398,7 +401,7 @@
                 justify-content:center;
                 flex-wrap:wrap;
             }
-            .txt-gold { color:#8a6a1c; font-weight:700; }
+            .txt-gold { color:#164a38; font-weight:700; }
             .status-note { font-size:11.5px; font-weight:600; margin-top:2px; }
 
             @media (max-width: 992px) {
@@ -426,29 +429,7 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
         </div>
 
         <div class="wrapper">
-            <div class="sidebar">
-                <div class="sidebar-logo">
-                    <img src="${pageContext.request.contextPath}/image/logo.png" alt="Logo">
-                </div>
-                <ul>                   
-                    <c:if test="${sessionScope.vaiTro == 'ADMIN'}"><li><a href="${pageContext.request.contextPath}/qtv"><i class="fa-solid fa-user-shield icon"></i><span>Quản trị viên</span></a></li></c:if>
-                    <c:if test="${sessionScope.vaiTro == 'ADMIN'}"><li><a href="${pageContext.request.contextPath}/quanlyyeuthichtaikhoan"><i class="fa-solid fa-heart-circle-check icon"></i><span>Yêu thích theo tài khoản</span></a></li></c:if>
-                    <c:if test="${sessionScope.vaiTro == 'QUANLY'}"><li><a href="${pageContext.request.contextPath}/nguoibanservlet"><i class="fa-solid fa-user-tag icon"></i><span>Quản lý sản phẩm</span></a></li></c:if>
-                    <c:if test="${sessionScope.vaiTro == 'QUANLY'}"><li><a href="${pageContext.request.contextPath}/quanlytopyeuthich"><i class="fa-solid fa-heart icon"></i><span>Top sản phẩm yêu thích</span></a></li></c:if>
-                    <c:if test="${sessionScope.vaiTro == 'QUANLY'}"><li><a href="${pageContext.request.contextPath}/quanlykhachhangservlet"><i class="fa-solid fa-users icon"></i><span>Quản lý đơn hàng</span></a></li></c:if>
-                    <c:if test="${sessionScope.vaiTro == 'QUANLY'}"><li><a href="${pageContext.request.contextPath}/quanlykhohangservlet"><i class="fa-solid fa-warehouse icon"></i><span>Quản lý kho hàng</span></a></li></c:if>
-                    <c:if test="${sessionScope.vaiTro == 'QUANLY'}"><li><a href="${pageContext.request.contextPath}/phieugiamgiaservlet"><i class="fa-solid fa-ticket icon"></i><span>Quản lý mã giảm giá</span></a></li></c:if>
-                    <c:if test="${sessionScope.vaiTro == 'DOANHTHU'}"><li><a href="${pageContext.request.contextPath}/doanhthuservlet"><i class="fa-solid fa-chart-line icon"></i><span>Quản lý doanh thu</span></a></li></c:if>
-                    <c:if test="${sessionScope.vaiTro == 'QUANLY'}"><li class="active"><a href="${pageContext.request.contextPath}/capnhattrangthaiservlet"><i class="fa-solid fa-box-open icon"></i><span>Cập nhật trạng thái đơn hàng</span></a></li></c:if>
-                    <c:if test="${sessionScope.vaiTro == 'QUANLY'}"><li><a href="${pageContext.request.contextPath}/quanlyhoadonservlet"><i class="fa-solid fa-file-invoice icon"></i><span>Quản lý hóa đơn</span></a></li></c:if>
-                    <c:if test="${sessionScope.vaiTro == 'ADMIN'}"><li><a href="${pageContext.request.contextPath}/quanlyvanchuyenadmin"><i class="fa-solid fa-truck-fast icon"></i><span>Quản lý vận chuyển</span></a></li></c:if>
-                    <c:if test="${sessionScope.vaiTro == 'ADMIN'}"><li><a href="${pageContext.request.contextPath}/quanlynhanvienbanhang"><i class="fa-solid fa-user-tie icon"></i><span>Quản lý nhân viên bán hàng</span></a></li></c:if>
-                    <c:if test="${sessionScope.vaiTro == 'ADMIN'}"><li><a href="${pageContext.request.contextPath}/luongvanchuyenadmin"><i class="fa-solid fa-sack-dollar icon"></i><span>Quản lý nhân sự và lương</span></a></li></c:if>
-                    <c:if test="${sessionScope.vaiTro == 'ADMIN'}"><li><a href="${pageContext.request.contextPath}/quanlybanner"><i class="fa-solid fa-images icon"></i><span>Quản lý banner</span></a></li></c:if>
-                    <c:if test="${sessionScope.vaiTro == 'DOANHTHU'}"><li><a href="${pageContext.request.contextPath}/quanlytrochuyen"><i class="fa-solid fa-comments icon"></i><span>Quản lý trò chuyện</span></a></li></c:if>
-                    <li><a href="${pageContext.request.contextPath}/dangxuatservlet?admin=1"><i class="fa-solid fa-right-from-bracket icon"></i><span>Đăng xuất</span></a></li>
-                </ul>
-            </div>
+            <jsp:include page="_admin_sidebar.jsp"><jsp:param name="active" value="trangthai"/></jsp:include>
 
             <div class="content">
                 <div class="main-container-box">
@@ -504,67 +485,103 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
                             </thead>
                             <tbody>
                                 <c:if test="${empty listOrder}">
-                                    <tr class="empty-row"><td colspan="8"><i class="fa-solid fa-folder-open" style="font-size:24px; color:#8a6a1c; margin-bottom:10px; display:block;"></i>Không tìm thấy đơn hàng nào phù hợp.</td></tr>
+                                    <tr class="empty-row"><td colspan="8"><i class="fa-solid fa-folder-open" style="font-size:24px; color:#164a38; margin-bottom:10px; display:block;"></i>Không tìm thấy đơn hàng nào phù hợp.</td></tr>
                                 </c:if>
                                 <c:forEach var="order" items="${listOrder}">
                                     <tr>
                                         <td><strong class="txt-gold">#ORD-${order.madonhang > 0 ? order.madonhang : order.matrangthai}</strong></td>
                                         <td>${order.makhachhang}</td>
-                                        <td>${order.masanpham}</td>
+                                        <td>${order.masanpham}<c:if test="${order.tinhtrang == 3}"> <span style="color:#b3261e; font-size:12px;">(đã hủy)</span></c:if>
+<c:set var="inItem" value="${order}"/><c:set var="showTienDoIn" value="true"/>
+<%@ include file="_inan_dong.jspf" %>
+                                        </td>
                                         <td><span class="badge-size">${order.kichco}</span></td>
                                         <td style="font-weight:600;">${order.soluong}</td>
                                         <td><span class="txt-gold"><fmt:formatNumber value="${order.giaban * order.soluong}" type="number"/>đ</span></td>
                                         <td><fmt:formatDate value="${order.ngaymua}" pattern="dd/MM/yyyy HH:mm"/></td>
-                                        <td>
-                                            <div class="action-cell">
-                                                <c:choose>
-                                                    <c:when test="${order.donhangKhoa}">
-                                                        <span class="select-custom color-status-3" style="display:inline-block; padding:4px 10px;">
-                                                            <i class="fa-solid fa-lock"></i> Đơn đang bị khóa
-                                                        </span>
-                                                        <div class="status-note">Mở khóa ở trang Quản lý đơn hàng để thao tác</div>
-                                                    </c:when>
-                                                    <c:when test="${order.tinhtrang == 0}">
-                                                        <form action="${pageContext.request.contextPath}/capnhattrangthaiservlet" method="POST">
-                                                            <input type="hidden" name="matrangthai" value="${order.matrangthai}" />
-                                                            <select name="tinhtrangMoi" class="select-custom color-status-0" onchange="this.className = 'select-custom color-status-' + this.value">
-                                                                <option value="1">Đang giao</option>
-                                                                <option value="3">Hủy đơn</option>
-                                                            </select>
-                                                            <button type="submit" name="action" value="capnhatTrangthai" class="btn-save">Cập nhật</button>
-                                                        </form>
-                                                        <div class="status-note color-status-0">Hiện tại: Chờ xác nhận</div>
-                                                    </c:when>
-                                                    <c:when test="${order.tinhtrang == 1}">
-                                                        <form action="${pageContext.request.contextPath}/capnhattrangthaiservlet" method="POST">
-                                                            <input type="hidden" name="matrangthai" value="${order.matrangthai}" />
-                                                            <input type="hidden" name="tinhtrangMoi" value="3" />
-                                                            <button type="submit" name="action" value="capnhatTrangthai" class="btn-save" onclick="return confirm('Xác nhận hủy sản phẩm này trong đơn #ORD-${order.madonhang > 0 ? order.madonhang : order.matrangthai}?')">Hủy đơn</button>
-                                                        </form>
-                                                        <div class="status-note color-status-1">Hiện tại: Đang giao (chờ vận chuyển)</div>
-                                                    </c:when>
-                                                    <c:when test="${order.tinhtrang == 4}">
-                                                        <form action="${pageContext.request.contextPath}/capnhattrangthaiservlet" method="POST">
-                                                            <input type="hidden" name="matrangthai" value="${order.matrangthai}" />
-                                                            <input type="hidden" name="tinhtrangMoi" value="3" />
-                                                            <button type="submit" name="action" value="capnhatTrangthai" class="btn-save" onclick="return confirm('Xác nhận hủy sản phẩm này trong đơn #ORD-${order.madonhang > 0 ? order.madonhang : order.matrangthai}?')">Hủy đơn</button>
-                                                        </form>
-                                                        <div class="status-note color-status-4">Hiện tại: Đã giao (chờ khách xác nhận)</div>
-                                                    </c:when>
-                                                    <c:when test="${order.tinhtrang == 2}">
-                                                        <form action="${pageContext.request.contextPath}/capnhattrangthaiservlet" method="POST">
-                                                            <input type="hidden" name="matrangthai" value="${order.matrangthai}" />
-                                                            <input type="hidden" name="tinhtrangMoi" value="3" />
-                                                            <button type="submit" name="action" value="capnhatTrangthai" class="btn-save" onclick="return confirm('Đơn hàng này đã ở trạng thái Đã nhận. Xác nhận hủy/hoàn trả đơn này? Số lượng sẽ được cộng trả lại kho.')">Hủy đơn</button>
-                                                        </form>
-                                                        <div class="status-note color-status-2">Hiện tại: Đã nhận</div>
-                                                    </c:when>
-                                                    <c:otherwise>
-                                                        <span class="select-custom color-status-3" style="display:inline-block; padding:4px 10px;">Hủy đơn</span>
-                                                    </c:otherwise>
-                                                </c:choose>
-                                            </div>
-                                        </td>
+<c:if test="${not empty nhomSize[order.matrangthai]}">
+<c:set var="tt" value="${nhomTinhTrang[order.matrangthai]}"/>
+<td rowspan="${nhomSize[order.matrangthai]}">
+<div class="action-cell">
+<c:choose>
+<c:when test="${order.donhangKhoa}">
+<span class="select-custom color-status-3" style="display:inline-block; padding:4px 10px;"><i class="fa-solid fa-lock"></i> Đơn đang bị khóa</span>
+<div class="status-note">Mở khóa ở trang Quản lý đơn hàng để thao tác</div>
+</c:when>
+<c:when test="${tt == 0}">
+<form action="${pageContext.request.contextPath}/capnhattrangthaiservlet" method="POST">
+    <input type="hidden" name="matrangthai" value="${order.matrangthai}" />
+    <input type="hidden" name="madonhang" value="${order.madonhang}" />
+    <input type="hidden" name="tinhtrangCu" value="0" />
+    <select name="tinhtrangMoi" class="select-custom color-status-0" onchange="this.className = 'select-custom color-status-' + this.value">
+        <option value="5">Đã xác nhận</option>
+        <option value="3">Hủy đơn</option>
+    </select>
+    <button type="submit" name="action" value="capnhatTrangthai" class="btn-save">Cập nhật cả đơn</button>
+</form>
+<div class="status-note color-status-0">Hiện tại: Chờ xác nhận</div>
+</c:when>
+<c:when test="${tt == 5}">
+<form action="${pageContext.request.contextPath}/capnhattrangthaiservlet" method="POST">
+    <input type="hidden" name="matrangthai" value="${order.matrangthai}" />
+    <input type="hidden" name="madonhang" value="${order.madonhang}" />
+    <input type="hidden" name="tinhtrangCu" value="${tt}" />
+    <input type="hidden" name="tinhtrangMoi" value="1" />
+    <button type="submit" name="action" value="capnhatTrangthai" class="btn-save" onclick="return confirm('Xác nhận ĐÃ ĐƯA HÀNG cho đơn vị vận chuyển (toàn bộ đơn #ORD-${order.madonhang > 0 ? order.madonhang : order.matrangthai})?')">Đã đưa cho vận chuyển</button>
+</form>
+<form action="${pageContext.request.contextPath}/capnhattrangthaiservlet" method="POST">
+    <input type="hidden" name="matrangthai" value="${order.matrangthai}" />
+    <input type="hidden" name="madonhang" value="${order.madonhang}" />
+    <input type="hidden" name="tinhtrangCu" value="${tt}" />
+    <input type="hidden" name="tinhtrangMoi" value="3" />
+    <button type="submit" name="action" value="capnhatTrangthai" class="btn-save btn-danger" onclick="return confirm('Xác nhận hủy TOÀN BỘ đơn #ORD-${order.madonhang > 0 ? order.madonhang : order.matrangthai}?')">Hủy đơn</button>
+</form>
+<div class="status-note color-status-5">Hiện tại: Đã xác nhận (chờ đưa cho vận chuyển)</div>
+</c:when>
+<c:when test="${tt == 1}">
+<form action="${pageContext.request.contextPath}/capnhattrangthaiservlet" method="POST">
+    <input type="hidden" name="matrangthai" value="${order.matrangthai}" />
+    <input type="hidden" name="madonhang" value="${order.madonhang}" />
+    <input type="hidden" name="tinhtrangCu" value="${tt}" />
+    <input type="hidden" name="tinhtrangMoi" value="4" />
+    <button type="submit" name="action" value="capnhatTrangthai" class="btn-save" onclick="return confirm('Xác nhận ĐÃ GIAO hàng tới khách (toàn bộ đơn #ORD-${order.madonhang > 0 ? order.madonhang : order.matrangthai})? Sau đó khách sẽ bấm Đã nhận hàng.')">Đã giao hàng</button>
+</form>
+<form action="${pageContext.request.contextPath}/capnhattrangthaiservlet" method="POST">
+    <input type="hidden" name="matrangthai" value="${order.matrangthai}" />
+    <input type="hidden" name="madonhang" value="${order.madonhang}" />
+    <input type="hidden" name="tinhtrangCu" value="${tt}" />
+    <input type="hidden" name="tinhtrangMoi" value="3" />
+    <button type="submit" name="action" value="capnhatTrangthai" class="btn-save btn-danger" onclick="return confirm('Xác nhận hủy TOÀN BỘ đơn #ORD-${order.madonhang > 0 ? order.madonhang : order.matrangthai}?')">Hủy đơn</button>
+</form>
+<div class="status-note color-status-1">Hiện tại: Đang giao (đã đưa cho vận chuyển)</div>
+</c:when>
+<c:when test="${tt == 4}">
+<form action="${pageContext.request.contextPath}/capnhattrangthaiservlet" method="POST">
+    <input type="hidden" name="matrangthai" value="${order.matrangthai}" />
+    <input type="hidden" name="madonhang" value="${order.madonhang}" />
+    <input type="hidden" name="tinhtrangCu" value="${tt}" />
+    <input type="hidden" name="tinhtrangMoi" value="3" />
+    <button type="submit" name="action" value="capnhatTrangthai" class="btn-save" onclick="return confirm('Xác nhận hủy TOÀN BỘ đơn #ORD-${order.madonhang > 0 ? order.madonhang : order.matrangthai}?')">Hủy đơn</button>
+</form>
+<div class="status-note color-status-4">Hiện tại: Đã giao (chờ khách bấm Đã nhận)</div>
+</c:when>
+<c:when test="${tt == 2}">
+<form action="${pageContext.request.contextPath}/capnhattrangthaiservlet" method="POST">
+    <input type="hidden" name="matrangthai" value="${order.matrangthai}" />
+    <input type="hidden" name="madonhang" value="${order.madonhang}" />
+    <input type="hidden" name="tinhtrangCu" value="${tt}" />
+    <input type="hidden" name="tinhtrangMoi" value="3" />
+    <button type="submit" name="action" value="capnhatTrangthai" class="btn-save" onclick="return confirm('Đơn hàng này đã ở trạng thái Đã nhận. Xác nhận hủy/hoàn trả TOÀN BỘ đơn? Số lượng sẽ được cộng trả lại kho.')">Hủy đơn</button>
+</form>
+<div class="status-note color-status-2">Hiện tại: Đã nhận</div>
+</c:when>
+<c:otherwise>
+<span class="select-custom color-status-3" style="display:inline-block; padding:4px 10px;">Hủy đơn</span>
+</c:otherwise>
+</c:choose>
+</div>
+</td>
+</c:if>
                                     </tr>
                                 </c:forEach>
                             </tbody>
@@ -574,4 +591,4 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
             </div>
         </div>
     </body>
-</html>
+</html>

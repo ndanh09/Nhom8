@@ -1,0 +1,25 @@
+/* Xem trước áo 3D - Bùi Duy Khánh */
+.btn3d{clear:both;display:block;width:100%;margin-top:14px;padding:10px;border:0;border-radius:0;background:#171717;color:#e4c56c;font-weight:700;cursor:pointer}.btn3d:hover{background:#2b2618}
+.v3d-modal{position:fixed;inset:0;background:#000000b3;display:none;z-index:9999;align-items:center;justify-content:center;padding:16px}.v3d-modal.open{display:flex}
+.v3d-box{background:#fffdf7;border-radius:0;width:min(940px,100%);max-height:94vh;overflow:auto;display:grid;grid-template-columns:1fr 260px}
+.v3d-stage{position:relative;height:min(580px,72vh);background:radial-gradient(circle at 50% 35%,#3a352a,#121212);border-radius:0;touch-action:none;cursor:grab;overflow:hidden}.v3d-stage:active{cursor:grabbing}.v3d-stage canvas{display:block;width:100%;height:100%}
+.v3d-hint{position:absolute;left:0;right:0;bottom:12px;text-align:center;color:#cfc7b0;font-size:12px;pointer-events:none;z-index:2}
+.v3d-side{padding:22px 20px;position:relative}.v3d-side h3{margin:0 28px 4px 0;font-size:19px}.v3d-side p{margin:0 0 14px;color:#6d6759;font-size:14px}
+.v3d-close{position:absolute;right:12px;top:10px;width:32px;height:32px;border:0;border-radius:50%;background:#eee6cf;font-size:20px;cursor:pointer}
+.v3d-label{margin:14px 0 6px;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#836315}.v3d-row{display:flex;flex-wrap:wrap;gap:6px}
+.v3d-row button{padding:7px 11px;border:1px solid #d7c99e;border-radius:0;background:#fff;cursor:pointer;font-weight:600}.v3d-row button:hover,.v3d-row button.on{background:#171717;color:#e4c56c;border-color:#171717}
+.v3d-row .sw{width:30px;height:30px;padding:0;border-radius:50%;border:2px solid #d7c99e}.v3d-row .sw.on{outline:2px solid #171717;outline-offset:2px}
+.v3d-puff{margin-top:12px;padding:10px;border:1px solid #e2d8bd;border-radius:0;background:#faf8f1}.v3d-puff .v3d-label{display:block;margin:0 0 6px}
+.v3d-puff input[type=range]{width:100%;margin:7px 0 3px;accent-color:#c9a227}
+.v3d-range-labels{display:flex;justify-content:space-between;gap:8px;color:#7d7a70;font-size:10px}
+.v3d-range-labels output{color:#164a38;font-weight:800}
+.v3d-check{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:14px}
+.v3d-color-pick{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px;padding:8px 10px;border:1px solid #e2d8bd;border-radius:0;background:#fff;font-size:13px;font-weight:600;color:#514a39}
+.v3d-color-pick input{width:42px;height:30px;padding:2px;border:1px solid #d7c99e;border-radius:0;background:#fff;cursor:pointer}
+@media(max-width:760px){.v3d-box{grid-template-columns:1fr}.v3d-stage{border-radius:0;height:48vh}.v3d-side{padding:16px;max-height:42vh;overflow-y:auto}}
+.btn3d-mini{display:inline-block;margin-top:6px;padding:4px 10px;border:0;border-radius:0;background:#171717;color:#e4c56c;font-size:12px;font-weight:700;cursor:pointer}.btn3d-mini:hover{background:#2b2618}
+.btn3d.js-3d-form{display:inline-block;width:auto;margin:8px 0 4px;padding:8px 16px}
+.v3d-row button[style*="border-left"]{text-align:left}
+.v3d-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.v3d-chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 4px;border:1px solid #d7c99e;border-radius:0;background:#fff;font:600 12px/1.2 Consolas,"Courier New",monospace;color:#514a39}
+.v3d-chip i{width:16px;height:16px;border-radius:50%;box-shadow:0 0 0 1px #b9ab7a;display:inline-block}

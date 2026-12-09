@@ -17,7 +17,7 @@
 <c:set var="cp" value="${pageContext.request.contextPath}"/>
 <jsp:include page="_lodi_header.jsp"><jsp:param name="active" value="sanpham"/></jsp:include>
 <main class="container">
-  <c:url var="uSanPham" value="/chitietsanpham"><c:param name="ma" value="${dgMaSanPham}"/></c:url>
+  <c:url var="uSanPham" value="${empty dgTrang ? '/chitietsanpham' : dgTrang}"><c:param name="ma" value="${dgMaSanPham}"/><c:param name="madonhang" value="${dgMaDonHang}"/></c:url>
   <div class="breadcrumb">
     <a href="${cp}/view/trangchu.jsp">Trang chủ</a> &rsaquo;
     <a href="${cp}/nguoidungservlet">Sản phẩm</a> &rsaquo;
@@ -30,7 +30,7 @@
 
     <div class="dg-product">
       <img src="${cp}/image/${not empty dgSanPham.hinhAnh ? dgSanPham.hinhAnh : 'default.png'}" alt="" onerror="this.style.visibility='hidden'">
-      <div><b><c:out value="${dgSanPham.tenSanPham}"/></b><br><span class="dg-note">Bạn chọn số sao, viết nhận xét hoặc làm cả hai. Đánh giá không thể sửa hay xóa sau khi gửi.</span></div>
+      <div><b><c:out value="${dgSanPham.tenSanPham}"/></b><br><span class="dg-note">Mỗi đơn mua sản phẩm này được đánh giá một lần. Đánh giá không thể sửa hay xóa sau khi gửi.</span></div>
     </div>
 
     <c:if test="${not empty dgLoiForm}">
@@ -38,10 +38,12 @@
     </c:if>
     <div class="dg-flash err" id="dgLoiJs" role="alert" style="display:none"></div>
 
-    <form action="${cp}/danhgia" method="post" id="dgForm" novalidate>
+    <form action="${cp}/danhgia" method="post" id="dgForm" enctype="multipart/form-data" novalidate>
       <input type="hidden" name="action" value="gui">
+      <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>">
       <input type="hidden" name="ma" value="<c:out value='${dgMaSanPham}'/>">
       <input type="hidden" name="magoc" value="<c:out value='${dgSanPham.maGoc}'/>">
+      <input type="hidden" name="madonhang" value="<c:out value='${dgMaDonHang}'/>">
 
       <div class="dg-field">
         <span class="lbl">Số sao <span class="hint">(không bắt buộc)</span></span>
@@ -62,6 +64,12 @@
         <label for="dgNoiDung">Nhận xét <span class="hint">(không bắt buộc)</span></label>
         <textarea id="dgNoiDung" name="noidung" maxlength="${dgToiDaKyTu}" placeholder="Chất vải, form áo, chất lượng in, giao hàng... bạn thấy thế nào?"><c:out value="${dgNoiDungDaNhap}"/></textarea>
         <div class="dg-counter"><span id="dgDem">0</span> / ${dgToiDaKyTu}</div>
+      </div>
+
+      <div class="dg-field">
+        <label for="dgAnh">Ảnh sản phẩm bạn chụp <span class="hint">(không bắt buộc, tối đa 3 ảnh, mỗi ảnh 5MB)</span></label>
+        <input type="file" id="dgAnh" name="anh" accept="image/png,image/jpeg,image/gif,image/webp,image/bmp,image/avif" multiple>
+        <div class="dg-anh-xem" id="dgAnhXem"></div>
       </div>
 
       <p class="dg-note" style="margin-bottom:16px">Bạn cần chọn <b>số sao</b> hoặc viết <b>nhận xét</b> (ít nhất một trong hai).</p>
@@ -96,6 +104,27 @@
   document.getElementById('dgClear').addEventListener('click', function () {
     for (var j = 0; j < radios.length; j++) { radios[j].checked = false; }
     capNhat();
+  });
+  // Ảnh khách chụp: kiểm tra số lượng / dung lượng và xem trước
+  var fAnh = document.getElementById('dgAnh');
+  var xem = document.getElementById('dgAnhXem');
+  function baoLoi(msg) {
+    loi.textContent = '\u26A0 ' + msg;
+    loi.style.display = 'flex';
+    loi.scrollIntoView({behavior: 'smooth', block: 'center'});
+  }
+  fAnh.addEventListener('change', function () {
+    xem.innerHTML = '';
+    var ds = fAnh.files;
+    if (ds.length > 3) { baoLoi('Chỉ được đính kèm tối đa 3 ảnh.'); fAnh.value = ''; return; }
+    for (var k = 0; k < ds.length; k++) {
+      if (ds[k].size > 5 * 1024 * 1024) { baoLoi('Mỗi ảnh tối đa 5MB.'); fAnh.value = ''; xem.innerHTML = ''; return; }
+      var im = document.createElement('img');
+      im.src = URL.createObjectURL(ds[k]);
+      im.alt = '';
+      xem.appendChild(im);
+    }
+    loi.style.display = 'none';
   });
   ta.addEventListener('input', dung);
   capNhat(); dung();

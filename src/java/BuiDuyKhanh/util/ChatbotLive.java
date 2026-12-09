@@ -214,6 +214,7 @@ public final class ChatbotLive {
     static String statusLabel(int tinhtrang) {
         switch (tinhtrang) {
             case 0: return "Chờ xác nhận";
+            case 5: return "Đã xác nhận";
             case 1: return "Đang giao";
             case 4: return "Đã giao – chờ bạn xác nhận";
             case 2: return "Đã nhận";

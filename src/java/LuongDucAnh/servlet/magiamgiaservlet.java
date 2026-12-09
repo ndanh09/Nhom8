@@ -9,9 +9,11 @@ import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import model.MaGiamGiaVanChuyen;
 import model.PhieuGiamGia;
 import model.nguoidung;
 import modeldao.GioHangDAO;
+import modeldao.MaVanChuyenDAO;
 import modeldao.PhieuGiamGiaDAO;
 import modeldao.nguoidungdao;
 
@@ -23,6 +25,7 @@ public class magiamgiaservlet extends HttpServlet {
     private PhieuGiamGiaDAO pggDAO = new PhieuGiamGiaDAO();
     private nguoidungdao spDAO = new nguoidungdao();
     private GioHangDAO ghDAO = new GioHangDAO();
+    private MaVanChuyenDAO vcDAO = new MaVanChuyenDAO();   // mã giảm giá VẬN CHUYỂN (Lương Đức Anh)
 
     // Gom danh sách sản phẩm về 1 dòng đại diện / 1 tên sản phẩm,
     // dùng cho ô tìm kiếm gợi ý sang trang Sản phẩm (giống nguoidungservlet).
@@ -43,6 +46,10 @@ public class magiamgiaservlet extends HttpServlet {
         ArrayList<PhieuGiamGia> listMa = pggDAO.getDanhSachMaGiamGiaKhaDung();
 
         request.setAttribute("listMa", listMa);
+
+        // Mã giảm giá VẬN CHUYỂN còn dùng được (khách nhập ở bước thanh toán); rỗng nếu DB chưa chạy migration
+        ArrayList<MaGiamGiaVanChuyen> listMaVC = vcDAO.coBang() ? vcDAO.getKhaDung() : new ArrayList<MaGiamGiaVanChuyen>();
+        request.setAttribute("listMaVC", listMaVC);
 
         // Toàn bộ danh sách sản phẩm (bên trang nguoidung) để ô tìm kiếm
         // gợi ý theo sản phẩm toàn hệ thống.

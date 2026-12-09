@@ -5,9 +5,12 @@ package model;
  * nên hai nơi luôn tính điểm theo cùng một nguyên tắc:
  *
  *  - Đánh giá ĐÃ ẨN không tham gia bất kỳ thống kê công khai nào.
- *  - tongLuotDanhGia   = số đánh giá đang hiển thị (gồm cả loại chỉ có nhận xét).
- *  - tongLuotChamSao   = số đánh giá đang hiển thị CÓ chấm sao.
- *  - diemTrungBinh     = tổng số sao đang hiển thị / tongLuotChamSao (0 nếu chưa có ai chấm sao).
+ *  - Đánh giá ĐÃ XÁC NHẬN VI PHẠM vẫn hiển thị (màu đỏ + nhãn cảnh báo) nhưng KHÔNG được tính vào số sao,
+ *    điểm trung bình và phân bố sao.
+ *  - tongLuotDanhGia   = số đánh giá đang hiển thị (gồm cả loại chỉ có nhận xét và loại vi phạm).
+ *  - tongLuotChamSao   = số đánh giá đang hiển thị, KHÔNG vi phạm, CÓ chấm sao.
+ *  - diemTrungBinh     = tổng số sao hợp lệ / tongLuotChamSao (0 nếu chưa có ai chấm sao).
+ *  - soViPham          = số đánh giá đang hiển thị nhưng đã bị xác nhận vi phạm.
  */
 public class ThongKeDanhGia {
 
@@ -15,6 +18,7 @@ public class ThongKeDanhGia {
     private int tongLuotChamSao;
     private long tongSoSao;
     private int soDaAn;
+    private int soViPham;
     private final int[] soLuongTheoSao = new int[6];   // chỉ số 1..5 được dùng
 
     public int getTongLuotDanhGia() { return tongLuotDanhGia; }
@@ -28,6 +32,9 @@ public class ThongKeDanhGia {
 
     public int getSoDaAn() { return soDaAn; }
     public void setSoDaAn(int v) { this.soDaAn = v; }
+
+    public int getSoViPham() { return soViPham; }
+    public void setSoViPham(int v) { this.soViPham = v; }
 
     public int[] getSoLuongTheoSao() { return soLuongTheoSao; }
 

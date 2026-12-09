@@ -1,0 +1,54 @@
+<%@page contentType="text/html" pageEncoding="UTF-8"%>
+<%-- MUA ÁO THIẾT KẾ MÀU: hiển thị bản chụp thiết kế màu của 1 dòng giỏ / dòng đơn hàng (hình áo thu nhỏ, mã HEX từng bộ phận, logo).
+     File này được _inan_dong.jspf include nên MỌI trang đang include _inan_dong.jspf (giỏ hàng, đơn hàng, hóa đơn, chi tiết hóa đơn,
+     cập nhật trạng thái) tự có phần này. Dùng chung biến inItem (GioHang hoặc TrangThai có getMauAo()).
+     Hình áo vẽ bằng js/lodi-thietkemau.js (nạp 1 lần / trang): phần tử có data-ao được vẽ thành áo SVG. --%>
+<c:if test="${inItem.coMau}">
+<c:set var="tkm" value="${inItem.mauAo}"/>
+<c:set var="tkmLogoUrl" value=""/>
+<c:if test="${tkm.coLogo}"><c:set var="tkmLogoUrl" value="${pageContext.request.contextPath}/image/${tkm.logo}"/></c:if>
+<c:if test="${empty requestScope.tkmDaNapJs}">
+<c:set var="tkmDaNapJs" value="1" scope="request"/>
+<style>
+.tkm-dong{margin-top:6px;padding:8px 10px;border:1px dashed #2f7d9a;border-radius:8px;background:rgba(47,125,154,.08);font-size:12px;line-height:1.55;font-weight:normal;text-align:left;display:flex;gap:10px;align-items:flex-start;max-width:420px;}
+.tkm-dong .tkm-mini{width:84px;flex:0 0 84px;background:#faf8f1;border-radius:8px;padding:2px;}
+.tkm-dong .tkm-mini svg{width:100%;height:auto;display:block;}
+.tkm-dong .tkm-chips2{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px;}
+.tkm-dong .tkm-chip2{display:inline-flex;align-items:center;gap:4px;font-family:Consolas,"Courier New",monospace;font-size:10.5px;padding:1px 7px 1px 2px;border:1px solid #cfd8dc;border-radius:11px;background:#fff;color:#37474f;}
+.tkm-dong .tkm-chip2 i{width:12px;height:12px;border-radius:50%;box-shadow:0 0 0 1px #b0bec5;display:inline-block;}
+</style>
+<script src="${pageContext.request.contextPath}/js/lodi-thietkemau.js"></script>
+<%-- Xem áo 3D theo màu thiết kế: nạp CSS + JS đúng 1 lần mỗi trang (dùng chung cờ với _inan_dong.jspf) --%>
+<c:if test="${empty requestScope.lodiXem3dDaNap}"><c:set var="lodiXem3dDaNap" value="1" scope="request"/>
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/lodi-xem3d.css">
+<script src="${pageContext.request.contextPath}/js/lodi-xem3d.js" charset="UTF-8"></script>
+</c:if>
+</c:if>
+<div class="tkm-dong">
+  <div class="tkm-mini" data-ao
+       data-than="${tkm.than}" data-tay="${tkm.tay}" data-co="${tkm.co}" data-botay="${tkm.botay}" data-vien="${tkm.vien}"
+       data-hoatiet="${tkm.hoatiet}" data-kieu="${tkm.kieu}" data-vitri="${tkm.vitri}" data-cologo="${tkm.cologo}"
+       data-logo="<c:out value='${tkmLogoUrl}'/>"></div>
+  <div>
+    <b style="color:#1f6a86;letter-spacing:.5px;">&#127912; ÁO THIẾT KẾ MÀU RIÊNG</b>
+    <c:if test="${not empty tkm.ten}"> &middot; <b><c:out value="${tkm.ten}"/></b></c:if>
+    <div class="tkm-chips2">
+      <span class="tkm-chip2"><i style="background:<c:out value='${tkm.than}'/>"></i>Thân <c:out value="${tkm.than}"/></span>
+      <span class="tkm-chip2"><i style="background:<c:out value='${tkm.tay}'/>"></i>Tay <c:out value="${tkm.tay}"/></span>
+      <span class="tkm-chip2"><i style="background:<c:out value='${tkm.co}'/>"></i>Cổ <c:out value="${tkm.co}"/></span>
+      <span class="tkm-chip2"><i style="background:<c:out value='${tkm.botay}'/>"></i>Bo tay <c:out value="${tkm.botay}"/></span>
+      <span class="tkm-chip2"><i style="background:<c:out value='${tkm.vien}'/>"></i>Viền <c:out value="${tkm.vien}"/></span>
+      <c:if test="${tkm.coHoaTiet}"><span class="tkm-chip2"><i style="background:<c:out value='${tkm.hoatiet}'/>"></i><c:out value="${tkm.tenKieu}"/> <c:out value="${tkm.hoatiet}"/></span></c:if>
+    </div>
+    <button type="button" class="btn3d-mini js-3d-mau" data-title="<c:out value='${tkm.ten}'/>">&#128085; Xem áo 3D theo màu thiết kế</button><br>
+    <c:if test="${tkm.coLogo}">Logo: <c:out value="${tkm.tenViTri}"/> - cỡ <c:out value="${tkm.tenCo}"/> (<a href="<c:out value='${tkmLogoUrl}'/>" target="_blank" rel="noopener">xem ảnh</a>)<br></c:if>
+    <c:if test="${inItem.phimau > 0}">Phí thiết kế +<fmt:formatNumber value="${inItem.phimau}" type="number" groupingUsed="true"/>đ/áo (đã gồm trong đơn giá)</c:if>
+    <%-- QTV DUYỆT ĐƠN: chỉ dòng ĐƠN HÀNG mới có trangthaimau >= 0 (dòng giỏ luôn -1 nên không hiện) --%>
+    <c:choose>
+      <c:when test="${inItem.trangthaimau == 0}"><div style="margin-top:4px;color:#b36b00;font-weight:700;">&#9203; Chờ cửa hàng duyệt thiết kế - duyệt xong đơn mới được xử lý.</div></c:when>
+      <c:when test="${inItem.trangthaimau == 1}"><div style="margin-top:4px;color:#2f7d4a;font-weight:700;">&#10004; Thiết kế đã được cửa hàng duyệt.</div></c:when>
+      <c:when test="${inItem.trangthaimau == 2}"><div style="margin-top:4px;color:#b3261e;font-weight:700;">&#10006; Thiết kế bị từ chối, đơn đã hủy<c:if test="${not empty inItem.ghichumau}">. Lý do: <c:out value="${inItem.ghichumau}"/></c:if></div></c:when>
+    </c:choose>
+  </div>
+</div>
+</c:if>

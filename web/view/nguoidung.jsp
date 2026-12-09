@@ -17,7 +17,18 @@
 <link rel="stylesheet" href="${pageContext.request.contextPath}/css/fonts.css">
 <link rel="stylesheet" href="${pageContext.request.contextPath}/css/lodi.css">
 <link rel="stylesheet" href="${pageContext.request.contextPath}/css/lodi-extra.css">
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/product-card-hover.css">
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/sosanh.css">
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/lodi-flashsale.css">
 <link rel="stylesheet" href="${pageContext.request.contextPath}/css/lodi-chatbot.css">
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/lodi-baidang.css">
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/lodi-video.css">
+<style>
+  .card-extra-actions{display:flex;gap:7px;margin-top:8px}
+  .card .card-extra-actions .ss-add-link,.card .card-extra-actions .size-guide-card{display:inline-flex;align-items:center;justify-content:center;flex:1;width:auto;min-width:0;margin:0;padding:7px 5px;border:1px solid #e2dccd;border-radius:0;background:transparent;color:#514b3e;text-decoration:none;font:inherit;font-size:11px;line-height:1.25;cursor:pointer}
+  .card .card-extra-actions .ss-add-link:hover,.card .card-extra-actions .size-guide-card:hover{border-color:#c9a227;color:#164a38}
+  .card .card-extra-actions .ss-add-link[disabled]{opacity:.48;cursor:not-allowed}
+</style>
 </head>
 <body>
 <jsp:include page="_lodi_header.jsp"><jsp:param name="active" value="sanpham"/></jsp:include>
@@ -69,23 +80,23 @@
   <div class="grid" id="productGrid">
     <c:forEach var="sp" items="${listsp}">
       <div class="card product-card ${sp.trangthai=='0'?'disabled-card':''}" data-name="${fn:escapeXml(sp.tensanpham)}" data-danhmuc="${fn:escapeXml(sp.danhmuc)}">
-        <a href="${pageContext.request.contextPath}/chitietsanpham?ma=${sp.masanpham}" class="thumb">
+        <a href="${pageContext.request.contextPath}/chitietsanpham?ma=${fn:escapeXml(sp.masanpham)}" class="thumb">
           <c:choose>
             <c:when test="${sp.trangthai == '0'}"><span class="tag out">NGỪNG BÁN</span></c:when>
             <c:when test="${sp.soluongsanpham <= 0}"><span class="tag out">HẾT HÀNG</span></c:when>
             <c:otherwise><span class="tag">AUTHENTIC</span></c:otherwise>
           </c:choose>
-          <img src="${pageContext.request.contextPath}/image/${not empty sp.hinhanh ? sp.hinhanh : 'default-prod.png'}" alt="${fn:escapeXml(sp.tensanpham)}">
+          <img src="${pageContext.request.contextPath}/image/${fn:escapeXml(not empty sp.hinhanh ? sp.hinhanh : 'default-prod.png')}" alt="${fn:escapeXml(sp.tensanpham)}">
         </a>
-        <button type="button" class="fav-btn" data-masanpham="${sp.masanpham}" aria-label="Yêu thích" title="Thêm vào danh sách yêu thích">&#9829;</button>
+        <button type="button" class="fav-btn" data-masanpham="${fn:escapeXml(sp.masanpham)}" aria-label="Yêu thích" title="Thêm vào danh sách yêu thích">&#9829;</button>
         <div class="info">
-          <h3><a href="${pageContext.request.contextPath}/chitietsanpham?ma=${sp.masanpham}">${sp.tensanpham}</a></h3>
+          <h3><a href="${pageContext.request.contextPath}/chitietsanpham?ma=${fn:escapeXml(sp.masanpham)}"><c:out value="${sp.tensanpham}"/></a></h3>
           <div class="sub">
-            <c:if test="${not empty sp.danhmuc}">${sp.danhmuc} · </c:if>Mã:
+            <c:if test="${not empty sp.danhmuc}"><c:out value="${sp.danhmuc}"/> · </c:if>Mã:
             <c:set var="sizeSuffix" value="-${sp.kichco}"/>
-            ${fn:endsWith(sp.masanpham, sizeSuffix) ? fn:substring(sp.masanpham, 0, fn:length(sp.masanpham) - fn:length(sizeSuffix)) : sp.masanpham}
+            <c:out value="${fn:endsWith(sp.masanpham, sizeSuffix) ? fn:substring(sp.masanpham, 0, fn:length(sp.masanpham) - fn:length(sizeSuffix)) : sp.masanpham}"/>
           </div>
-          <div class="price"><fmt:formatNumber value="${sp.giasanpham}" pattern="#,###"/>đ</div>
+          <div class="price ${sp.flash ? 'is-flash' : ''}"><fmt:formatNumber value="${sp.giasanpham}" pattern="#,###"/>đ<c:if test="${sp.flash}"><span class="old-price"><fmt:formatNumber value="${sp.giagoc}" pattern="#,###"/>đ</span><span class="flash-pill">-${sp.phantramflash}%</span></c:if></div>
           <c:choose>
             <c:when test="${sp.soluongsanpham > 0 && sp.trangthai=='1'}"><span class="stock in">Còn hàng</span></c:when>
             <c:when test="${sp.soluongsanpham == 0}"><span class="stock out">Hết hàng</span></c:when>
@@ -95,20 +106,41 @@
                muốn đổi size thì bấm "Chi tiết". --%>
           <div class="actions">
             <button type="button" class="btn add-to-cart-btn"
-                    data-masanpham="${sp.masanpham}"
+                    data-masanpham="${fn:escapeXml(sp.masanpham)}"
                     data-gia="${sp.giasanpham}"
-                    data-kichco="${sp.kichco}"
+                    data-kichco="${fn:escapeXml(sp.kichco)}"
                     data-trangthai="${sp.soluongsanpham==0?'Hết hàng':(sp.trangthai!='1'?'Ngừng bán':'')}"
                     ${(sp.trangthai!='1' || sp.soluongsanpham==0)?'disabled':''}>Thêm vào giỏ</button>
-            <a href="${pageContext.request.contextPath}/chitietsanpham?ma=${sp.masanpham}" class="btn dark">Chi tiết</a>
+            <a href="${pageContext.request.contextPath}/chitietsanpham?ma=${fn:escapeXml(sp.masanpham)}" class="btn dark">Chi tiết</a>
+          </div>
+          <div class="card-extra-actions">
+            <button type="button" class="ss-add-link ss-add-btn" data-ma="${fn:escapeXml(sp.masanpham)}" ${sp.trangthai=='0' ? 'disabled title="Sản phẩm đã ngừng bán"' : ''}>&#8644; So sánh</button>
+            <a class="size-guide-card" href="${pageContext.request.contextPath}/view/bangsize.jsp">📏 Hướng dẫn size</a>
           </div>
         </div>
       </div>
     </c:forEach>
     <c:if test="${empty listsp}"><p class="grid-empty">Hiện chưa có sản phẩm nào.</p></c:if>
   </div>
+  <%-- ===== BÀI VIẾT GIỚI THIỆU: bài admin chọn hiện ở trang sản phẩm (admin: Quản lý bài đăng) ===== --%>
+  <%
+      request.setAttribute("dsBaiDang", new modeldao.BaiDangDAO().getTrangSanPham(6));
+      request.setAttribute("bdTieuDe", "Bài viết giới thiệu");
+      request.setAttribute("bdPhu", "TÌM HIỂU THÊM VỀ SẢN PHẨM");
+      request.setAttribute("bdXemTatCa", Boolean.TRUE);
+  %>
+  <jsp:include page="_baidang_khoi.jsp"/>
+  <%-- ===== VIDEO GIỚI THIỆU: video admin chọn hiện ở đây (admin: Video giới thiệu). Không có video nào thì khối tự ẩn ===== --%>
+  <%
+      request.setAttribute("dsVideo", new modeldao.VideoGioiThieuDAO().getTrangSanPham(6));
+      request.setAttribute("vdTieuDe", "Video giới thiệu sản phẩm");
+      request.setAttribute("vdPhu", "XEM NHANH TRƯỚC KHI MUA");
+      request.setAttribute("vdXemTatCa", Boolean.TRUE);
+  %>
+  <jsp:include page="_video_khoi.jsp"/>
 </main>
 
+<jsp:include page="_sosanh_bar.jsp"/>
 <jsp:include page="_lodi_footer.jsp"/>
 <div class="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})">&#8593;</div>
 <script src="${pageContext.request.contextPath}/js/lodi-slideshow.js"></script>
@@ -208,7 +240,7 @@
                         if(nameSearch.includes(keyword)){
                             let item=document.createElement("div");
                             item.className="search-item";
-                            item.innerHTML=name;
+                            item.textContent = name;
                             item.onclick = function () {
                             searchInput.value = name;
                             searchResult.style.display = "none";

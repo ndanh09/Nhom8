@@ -1,5 +1,6 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c" %>
+<%@ taglib uri="http://java.sun.com/jsp/jstl/functions" prefix="fn" %>
 
 <!DOCTYPE html>
 <html lang="vi">
@@ -9,14 +10,15 @@
         <title>Quản lý sản phẩm</title>
 
         <link rel="stylesheet" href="${pageContext.request.contextPath}/css/fonts.css">
-<link rel="icon" type="image/png" href="${pageContext.request.contextPath}/image/favicon.png">
+        <link rel="icon" type="image/png" href="${pageContext.request.contextPath}/image/favicon.png">
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+        <link rel="stylesheet" href="${pageContext.request.contextPath}/css/lodi-baocaomau.css">
         <style>
             * {
                 margin:0;
                 padding:0;
                 box-sizing:border-box;
-                font-family:'Inter', sans-serif;
+                font-family:var(--font-body);
             }
 
             html {
@@ -33,17 +35,17 @@
                 -webkit-font-smoothing:antialiased;
             }
 
-            body::before { 
-                content:""; 
-                position:fixed; 
-                top:0; 
-                left:0; 
-                width:100%; 
-                height:100%; 
-                background-image:#ffffff; 
-                background-size:60px 60px; 
-                z-index:0; 
-                pointer-events:none; 
+            body::before {
+                content:"";
+                position:fixed;
+                top:0;
+                left:0;
+                width:100%;
+                height:100%;
+                background-image:#ffffff;
+                background-size:60px 60px;
+                z-index:0;
+                pointer-events:none;
             }
 
             .header{
@@ -52,8 +54,8 @@
                 justify-content:space-between;
                 align-items:center;
                 padding:0 35px;
-                background:#0d0d0e;
-                border-bottom:2px solid #c9a24b;
+                background:#141414;
+                border-bottom:1px solid #141414;
                 box-shadow:0 4px 25px rgba(0, 0, 0, 0.4);
                 position:fixed;
                 top:0;
@@ -63,10 +65,10 @@
             }
 
             .header-title{
-                font-family:'Playfair Display', serif;
+                font-family:var(--font-head);
                 font-size:22px;
                 font-weight:700;
-                color:#ead594;
+                color:#e6c65a;
                 letter-spacing:2px;
                 text-transform:uppercase;
                 text-shadow:none;
@@ -78,17 +80,17 @@
                 gap:8px;
                 background:rgba(15, 15, 15, 0.85);
                 padding:8px 18px;
-                border-radius:20px;
-                color:#c9a24b;
+                border-radius:0;
+                color:#c9a227;
                 font-size:13px;
                 font-weight:600;
                 text-transform:uppercase;
-                border:1px solid rgba(201,162,75,0.4);
+                border:1px solid rgba(201,162,39,0.4);
                 box-shadow:inset 0 1px 3px rgba(0,0,0,0.5);
             }
 
             .header-admin i {
-                color:#c9a24b;
+                color:#c9a227;
                 font-size:15px;
             }
 
@@ -103,13 +105,13 @@
             .sidebar{
                 width:275px;
                 flex-shrink:0;
-                background-color:#0d0d0e;
+                background-color:#141414;
                 position:fixed;
                 top:70px;
                 left:0;
                 bottom:0;
                 z-index:999;
-                border-right:2px solid #c9a24b;
+                border-right:1px solid #141414;
                 display:flex;
                 flex-direction:column;
                 align-items:center;
@@ -117,9 +119,16 @@
                 overflow-y:auto;
             }
 
-            .sidebar::-webkit-scrollbar { width:5px; }
-            .sidebar::-webkit-scrollbar-thumb { background:#0d0d0e; border-radius:10px; }
-            .sidebar::-webkit-scrollbar-thumb:hover { background:#c9a24b; }
+            .sidebar::-webkit-scrollbar {
+                width:5px;
+            }
+            .sidebar::-webkit-scrollbar-thumb {
+                background:#141414;
+                border-radius:0;
+            }
+            .sidebar::-webkit-scrollbar-thumb:hover {
+                background:#c9a227;
+            }
 
             .sidebar-logo{
                 width:100%;
@@ -127,7 +136,7 @@
                 justify-content:center;
                 align-items:center;
                 padding:22px 15px;
-                border-bottom:2px solid #c9a24b;
+                border-bottom:1px solid #141414;
                 margin-bottom:15px;
                 background:rgba(255,255,255,0.01);
             }
@@ -135,7 +144,7 @@
             .sidebar-logo img{
                 max-width:130px;
                 transition:transform 0.3s ease;
-                filter:drop-shadow(0px 0px 10px rgba(201,162,75,0.4));
+                filter:drop-shadow(0px 0px 10px rgba(201,162,39,0.4));
             }
 
             .sidebar-logo img:hover{
@@ -157,7 +166,7 @@
                 align-items:center;
                 gap:14px;
                 padding:12px 16px;
-                border-radius:10px;
+                border-radius:0;
                 color:#a3a3a3;
                 text-decoration:none;
                 transition:all 0.25s ease-in-out;
@@ -167,34 +176,34 @@
             }
 
             .sidebar ul li a:hover{
-                background:rgba(201,162,75,0.08);
-                color:#ead594;
+                background:rgba(201,162,39,0.08);
+                color:#e6c65a;
                 transform:translateX(4px);
             }
 
             .sidebar ul li a:hover .icon {
-                color:#c9a24b;
-                text-shadow:0 0 10px rgba(201,162,75,0.5);
+                color:#c9a227;
+                text-shadow:0 0 10px rgba(201,162,39,0.5);
             }
 
             .sidebar ul li.active a{
-                background:linear-gradient(135deg, rgba(201,162,75,0.2), rgba(201,162,75,0.05));
+                background:linear-gradient(135deg, rgba(201,162,39,0.2), rgba(201,162,39,0.05));
                 color:#ffffff;
                 font-weight:600;
-                border:1px solid rgba(201,162,75,0.5);
+                border:1px solid rgba(201,162,39,0.5);
                 box-shadow:0 4px 15px rgba(0,0,0,0.3);
             }
 
             .sidebar ul li.active a .icon {
-                color:#c9a24b;
-                text-shadow:0 0 10px rgba(201,162,75,0.6);
+                color:#c9a227;
+                text-shadow:0 0 10px rgba(201,162,39,0.6);
             }
 
             .icon{
                 width:20px;
                 text-align:center;
                 font-size:15px;
-                color:#8a6a1c;
+                color:#164a38;
                 transition:color 0.25s ease;
                 flex-shrink:0;
             }
@@ -215,14 +224,14 @@
             .form-section,
             .list-section{
                 background-color:#f2efe4;
-                border-radius:12px;
+                border-radius:0;
                 padding:28px;
-                border:2px solid #c9a24b;
-                box-shadow:0 8px 30px rgba(40,30,0,0.14);
+                border:1px solid #141414;
+                box-shadow:none;
             }
 
             h2{
-                font-family:'Playfair Display', serif;
+                font-family:var(--font-head);
                 font-size:32px;
                 color:#1c1b18;
                 letter-spacing:1px;
@@ -230,7 +239,7 @@
                 margin-bottom:25px;
                 background:none;
                 -webkit-background-clip:text;
-                -webkit-text-fill-color:#0d0d0e;
+                -webkit-text-fill-color:#141414;
             }
 
             form{
@@ -257,20 +266,20 @@
             .form-group select{
                 height:44px;
                 padding:0 15px;
-                border-radius:8px;
-                border:1px solid rgba(201,162,75,0.4);
+                border-radius:0;
+                border:1px solid rgba(201,162,39,0.4);
                 background-color:#ebe6d6;
                 color:#1c1b18;
                 transition:all 0.3s ease;
                 font-size:13.5px;
-                font-family:'Inter', sans-serif;
+                font-family:var(--font-body);
             }
 
             .form-group input:focus,
             .form-group select:focus{
                 outline:none;
-                border-color:#c9a24b;
-                box-shadow:0 0 0 3px rgba(201,162,75,0.15);
+                border-color:#c9a227;
+                box-shadow:0 0 0 3px rgba(201,162,39,0.15);
                 background-color:#ebe6d6;
             }
 
@@ -285,8 +294,8 @@
                 height:90px;
                 margin-top:10px;
                 object-fit:cover;
-                border-radius:8px;
-                border:2px solid rgba(201,162,75,0.4);
+                border-radius:0;
+                border:2px solid rgba(201,162,39,0.4);
             }
 
             .price-input{
@@ -303,7 +312,7 @@
                 top:50%;
                 right:18px;
                 transform:translateY(-50%);
-                color:#8a6a1c;
+                color:#164a38;
                 font-weight:700;
             }
 
@@ -325,14 +334,14 @@
                 align-items:center;
                 gap:14px;
                 padding:12px 16px;
-                border-radius:8px;
+                border-radius:0;
                 background:#f2efe4;
-                border:1px solid rgba(201,162,75,0.3);
+                border:1px solid rgba(201,162,39,0.3);
                 transition:all 0.3s ease;
             }
 
             .size-row:hover{
-                border-color:#c9a24b;
+                border-color:#c9a227;
                 transform:translateY(-2px);
                 box-shadow:0 8px 16px rgba(40,30,0,0.14);
             }
@@ -352,15 +361,15 @@
             .size-check-item input{
                 width:18px;
                 height:18px;
-                accent-color:#c9a24b;
+                accent-color:#c9a227;
                 cursor:pointer;
             }
 
             .size-qty-input{
                 flex:1;
                 height:38px;
-                border-radius:6px;
-                border:1px solid rgba(201,162,75,0.3);
+                border-radius:0;
+                border:1px solid rgba(201,162,39,0.3);
                 background:#ebe6d6;
                 color:#1c1b18;
                 padding:0 12px;
@@ -369,13 +378,13 @@
 
             .size-qty-input:focus{
                 outline:none;
-                border-color:#c9a24b;
+                border-color:#c9a227;
             }
 
             .btn-group{
                 display:flex;
                 gap:15px;
-                border-top:1px solid rgba(201,162,75,0.3);
+                border-top:1px solid rgba(201,162,39,0.3);
                 padding-top:20px;
                 margin-top:10px;
             }
@@ -383,7 +392,7 @@
             .btn-action{
                 flex:1;
                 border:none;
-                border-radius:8px;
+                border-radius:0;
                 padding:12px 24px;
                 font-size:12.5px;
                 font-weight:700;
@@ -395,11 +404,11 @@
 
             .btn-action:hover{
                 transform:translateY(-2px);
-                box-shadow:0 6px 20px rgba(201,162,75,0.3);
+                box-shadow:0 6px 20px rgba(201,162,39,0.3);
             }
 
             .btn-them{
-                background:linear-gradient(135deg, #c9a24b, #8a6a1c);
+                background:#c9a227;
                 color:#000000;
             }
 
@@ -409,12 +418,12 @@
 
             .btn-sua{
                 background:transparent;
-                color:#8a6a1c;
-                border:1px solid #c9a24b !important;
+                color:#164a38;
+                border:1px solid #c9a227 !important;
             }
 
             .btn-sua:hover{
-                background:rgba(201,162,75,0.1);
+                background:rgba(201,162,39,0.1);
             }
 
             .btn-clear{
@@ -440,19 +449,19 @@
                 position:sticky;
                 top:0;
                 z-index:5;
-                background-color:#0d0d0e;
-                color:#c9a24b;
+                background-color:#141414;
+                color:#c9a227;
                 padding:15px 18px;
-                border-bottom:2px solid #c9a24b;
-                border-right:1px solid rgba(201,162,75,0.2);
+                border-bottom:1px solid #141414;
+                border-right:1px solid rgba(201,162,39,0.2);
                 font-size:11.5px;
                 letter-spacing:0.5px;
                 text-transform:uppercase;
                 white-space:nowrap;
             }
 
-            table th:last-child { 
-                border-right:none; 
+            table th:last-child {
+                border-right:none;
             }
 
             table tr{
@@ -460,13 +469,13 @@
             }
 
             table tr:hover{
-                background-color:rgba(201,162,75,0.03);
+                background-color:rgba(201,162,39,0.03);
             }
 
             td{
                 padding:15px 18px;
-                border-bottom:1px solid rgba(201,162,75,0.2);
-                border-right:1px solid rgba(201,162,75,0.15);
+                border-bottom:1px solid rgba(201,162,39,0.2);
+                border-right:1px solid rgba(201,162,39,0.15);
                 text-align:center;
                 vertical-align:middle;
                 color:#1c1b18;
@@ -474,20 +483,20 @@
                 white-space:nowrap;
             }
 
-            table td:last-child { 
-                border-right:none; 
+            table td:last-child {
+                border-right:none;
             }
 
-            table tr:last-child td { 
-                border-bottom:none; 
+            table tr:last-child td {
+                border-bottom:none;
             }
 
             .product-img{
                 width:58px;
                 height:58px;
                 object-fit:cover;
-                border-radius:8px;
-                border:1px solid rgba(201,162,75,0.4);
+                border-radius:0;
+                border:1px solid rgba(201,162,39,0.4);
                 transition:transform 0.3s ease;
             }
 
@@ -497,7 +506,7 @@
 
             .btn-table{
                 border:none;
-                border-radius:6px;
+                border-radius:0;
                 padding:7px 14px;
                 font-size:11.5px;
                 font-weight:700;
@@ -534,15 +543,15 @@
             }
 
             .btn-table-size {
-                background:rgba(201,162,75,0.1);
-                color:#8a6a1c;
-                border:1px solid rgba(201,162,75,0.4);
+                background:rgba(201,162,39,0.1);
+                color:#164a38;
+                border:1px solid rgba(201,162,39,0.4);
             }
 
             .btn-table-size:hover {
-                background:#c9a24b;
+                background:#c9a227;
                 color:#000;
-                box-shadow:0 0 10px rgba(201,162,75,0.5);
+                box-shadow:0 0 10px rgba(201,162,39,0.5);
             }
 
             .badge{
@@ -551,7 +560,7 @@
                 justify-content:center;
                 min-width:90px;
                 padding:4px 10px;
-                border-radius:20px;
+                border-radius:0;
                 font-size:11px;
                 font-weight:700;
                 text-transform:uppercase;
@@ -581,23 +590,56 @@
             }
 
             ::-webkit-scrollbar-track{
-                background:#0d0d0e;
+                background:#141414;
             }
 
             ::-webkit-scrollbar-thumb{
-                background:#0d0d0e;
-                border-radius:10px;
+                background:#141414;
+                border-radius:0;
             }
 
             ::-webkit-scrollbar-thumb:hover{
-                background:#c9a24b;
+                background:#c9a227;
             }
-        
-/* LODI: chữ trong ô chọn luôn đọc được, nền dịu mắt */
-select option,select optgroup{background:#f2efe4;color:#1c1b18}
-input,select,textarea{color:#1c1b18}
-input::placeholder,textarea::placeholder{color:#8f8b7d}
-</style>
+
+            /* LODI: chữ trong ô chọn luôn đọc được, nền dịu mắt */
+            select option,select optgroup{
+                background:#f2efe4;
+                color:#1c1b18
+            }
+            input,select,textarea{
+                color:#1c1b18
+            }
+            input::placeholder,textarea::placeholder{
+                color:#8f8b7d
+            }
+
+            .sp-tabs{
+                display:flex;
+                gap:8px;
+                flex-wrap:wrap;
+                position:sticky;
+                top:70px;
+                z-index:990;
+                padding:8px 0;
+                background:#e7e2d2;
+            }
+            .sp-tabs a{
+                padding:10px 22px;
+                border-radius:0;
+                border:1px solid rgba(201,162,39,0.5);
+                color:#164a38;
+                text-decoration:none;
+                font-weight:700;
+                font-size:13.5px;
+                background:transparent;
+            }
+            .sp-tabs a.on{
+                background:#c9a227;
+                color:#000000;
+                border-color:transparent;
+            }
+        </style>
     </head>
     <body>
         <div class="header">
@@ -607,45 +649,27 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
                 <span>Xin chào, Admin</span>
             </div>
         </div>
-        
+
         <div class="wrapper">
-            <div class="sidebar">
-                <div class="sidebar-logo"><img src="${pageContext.request.contextPath}/image/logo.png" alt="Logo"></div>
-                <ul>             
-                    <c:if test="${sessionScope.vaiTro == 'ADMIN'}"><li><a href="${pageContext.request.contextPath}/qtv"><i class="fa-solid fa-user-shield icon"></i><span>Quản trị viên</span></a></li></c:if>
-                    <c:if test="${sessionScope.vaiTro == 'ADMIN'}"><li><a href="${pageContext.request.contextPath}/quanlyyeuthichtaikhoan"><i class="fa-solid fa-heart-circle-check icon"></i><span>Yêu thích theo tài khoản</span></a></li></c:if>
-                    <c:if test="${sessionScope.vaiTro == 'QUANLY'}"><li class="active"><a href="#"><i class="fa-solid fa-user-tag icon"></i><span>Quản lý sản phẩm</span></a></li></c:if>
-                    <c:if test="${sessionScope.vaiTro == 'QUANLY'}"><li><a href="${pageContext.request.contextPath}/quanlytopyeuthich"><i class="fa-solid fa-heart icon"></i><span>Top sản phẩm yêu thích</span></a></li></c:if>
-                    <c:if test="${sessionScope.vaiTro == 'QUANLY'}"><li><a href="${pageContext.request.contextPath}/quanlysizeservlet"><i class="fa-solid fa-ruler icon"></i><span>Quản lý size</span></a></li></c:if>
-                    <c:if test="${sessionScope.vaiTro == 'QUANLY'}"><li><a href="${pageContext.request.contextPath}/quanlykhachhangservlet"><i class="fa-solid fa-users icon"></i><span>Quản lý đơn hàng</span></a></li></c:if>
-                    <c:if test="${sessionScope.vaiTro == 'QUANLY'}"><li><a href="${pageContext.request.contextPath}/quanlykhohangservlet"><i class="fa-solid fa-warehouse icon"></i><span>Quản lý kho hàng</span></a></li></c:if>
-                    <c:if test="${sessionScope.vaiTro == 'QUANLY'}"><li><a href="${pageContext.request.contextPath}/phieugiamgiaservlet"><i class="fa-solid fa-ticket icon"></i><span>Quản lý mã giảm giá</span></a></li></c:if>
-                    <c:if test="${sessionScope.vaiTro == 'DOANHTHU'}"><li><a href="${pageContext.request.contextPath}/doanhthuservlet"><i class="fa-solid fa-chart-line icon"></i><span>Quản lý doanh thu</span></a></li></c:if>
-                    <c:if test="${sessionScope.vaiTro == 'QUANLY'}"><li><a href="${pageContext.request.contextPath}/capnhattrangthaiservlet"><i class="fa-solid fa-box-open icon"></i><span>Cập nhật trạng thái đơn hàng</span></a></li></c:if>
-                    <c:if test="${sessionScope.vaiTro == 'QUANLY'}"><li><a href="${pageContext.request.contextPath}/quanlyhoadonservlet"><i class="fa-solid fa-file-invoice icon"></i><span>Quản lý hóa đơn</span></a></li></c:if>
-                    <c:if test="${sessionScope.vaiTro == 'ADMIN'}"><li><a href="${pageContext.request.contextPath}/quanlyvanchuyenadmin"><i class="fa-solid fa-truck-fast icon"></i><span>Quản lý vận chuyển</span></a></li></c:if>
-                    <c:if test="${sessionScope.vaiTro == 'ADMIN'}"><li><a href="${pageContext.request.contextPath}/quanlynhanvienbanhang"><i class="fa-solid fa-user-tie icon"></i><span>Quản lý nhân viên bán hàng</span></a></li></c:if>
-                    <c:if test="${sessionScope.vaiTro == 'ADMIN'}"><li><a href="${pageContext.request.contextPath}/luongvanchuyenadmin"><i class="fa-solid fa-sack-dollar icon"></i><span>Quản lý nhân sự và lương</span></a></li></c:if>
-                    <c:if test="${sessionScope.vaiTro == 'ADMIN'}"><li><a href="${pageContext.request.contextPath}/quanlybanner"><i class="fa-solid fa-images icon"></i><span>Quản lý banner</span></a></li></c:if>
-                    <c:if test="${sessionScope.vaiTro == 'DOANHTHU'}"><li><a href="${pageContext.request.contextPath}/quanlytrochuyen"><i class="fa-solid fa-comments icon"></i><span>Quản lý trò chuyện</span></a></li></c:if>
-                    <li><a href="${pageContext.request.contextPath}/dangxuatservlet?admin=1"><i class="fa-solid fa-right-from-bracket icon"></i><span>Đăng xuất</span></a></li>
-                </ul>
-            </div>
+            <jsp:include page="_admin_sidebar.jsp"><jsp:param name="active" value="sanpham"/><jsp:param name="modal" value="1"/></jsp:include>
 
             <div class="main-content">
                 <div class="container">
-                    <div class="form-section">
-                        <h2>Thông tin sản phẩm</h2>
+                    <%-- Quản lý phụ kiện và Flash Sale nằm trong luồng Quản lý sản phẩm: chuyển qua lại giữa áo đấu, phụ kiện và Flash Sale --%>
+                    <jsp:include page="_sp_tabs.jsp"><jsp:param name="active" value="sanpham"/><jsp:param name="modal" value="1"/></jsp:include>
+                        <div class="form-section">
+                            <h2>Thông tin sản phẩm</h2>
                         <c:if test="${not empty success || not empty error}">
-                            <div style="padding:14px 20px; margin-bottom:25px; border-radius:8px; font-size:14px; display:flex; align-items:center; gap:10px; ${not empty success ? 'background:rgba(46, 204, 113, 0.05); color:#2f7d4a; border:1px solid rgba(46, 204, 113, 0.4);' : 'background:rgba(231, 76, 60, 0.05); color:#b3261e; border:1px solid rgba(231, 76, 60, 0.4);'}">
+                            <div style="padding:14px 20px; margin-bottom:25px; border-radius:0; font-size:14px; display:flex; align-items:center; gap:10px; ${not empty success ? 'background:rgba(46, 204, 113, 0.05); color:#2f7d4a; border:1px solid rgba(46, 204, 113, 0.4);' : 'background:rgba(231, 76, 60, 0.05); color:#b3261e; border:1px solid rgba(231, 76, 60, 0.4);'}">
                                 <i class="${not empty success ? 'fa-solid fa-circle-check' : 'fa-solid fa-circle-exclamation'}"></i>
-                                <span>${not empty success ? success : error}</span>
+                                <span><c:out value="${not empty success ? success : error}"/></span>
                             </div>
                             <c:remove var="success" scope="session"/>
                             <c:remove var="error" scope="session"/>
                         </c:if>
 
                         <form id="productForm" action="nguoibanservlet" method="POST" enctype="multipart/form-data">
+                            <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>">
                             <input type="hidden" id="formAction" name="action" value="add">
                             <input type="hidden" id="magoc" name="magoc" value="">
                             <div class="form-group"><label>Mã sản phẩm:</label><input type="text" id="masanpham" name="masanpham" required></div>
@@ -704,7 +728,7 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
                             </div>
                             <div id="sizeEditNote" style="display:none; color:#7d7a70; font-size:13px; grid-column:1 / span 2; margin-top:-10px;">
                                 Đang sửa thông tin CHUNG của sản phẩm. Muốn sửa số lượng/thêm/xoá từng size, vào
-                                <a href="#" id="linkQuanLySize" style="color:#8a6a1c;">trang Quản lý size</a>.
+                                <a href="#" id="linkQuanLySize" style="color:#164a38;">trang Quản lý size</a>.
                             </div>
                             <div class="form-group">
                                 <label>Giá bán:</label>
@@ -735,8 +759,8 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
                         <div style="margin-bottom:20px;">
                             <input type="text" id="searchSanPham" placeholder="Tìm theo mã hoặc tên sản phẩm..."
                                    oninput="locSanPham()"
-                                   style="width:100%; max-width:400px; height:44px; padding:0 15px; border-radius:8px;
-                                          border:1px solid rgba(201,162,75,0.4); background:#ffffff; color:#1c1b18; font-size:13.5px; outline:none;">
+                                   style="width:100%; max-width:400px; height:44px; padding:0 15px; border-radius:0;
+                                   border:1px solid rgba(201,162,39,0.4); background:#ffffff; color:#1c1b18; font-size:13.5px; outline:none;">
                         </div>
 
                         <table>
@@ -746,14 +770,14 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
                             <tbody>
                                 <c:forEach var="p" items="${dsnhom}">
                                     <tr>
-                                        <td>${p.magoc}</td>
-                                        <td><img src="${pageContext.request.contextPath}/image/${p.hinhanh}" class="product-img"></td>
-                                        <td>${p.tensanpham}</td>
-                                        <td>${p.danhmuc}</td>
-                                        <td>${p.dssize} <span style="color:#7d7a70;">(${p.sosize} size)</span></td>
+                                        <td><c:out value="${p.magoc}"/></td>
+                                        <td><img src="${pageContext.request.contextPath}/image/${fn:escapeXml(p.hinhanh)}" class="product-img" alt=""></td>
+                                        <td><c:out value="${p.tensanpham}"/></td>
+                                        <td><c:out value="${p.danhmuc}"/></td>
+                                        <td><c:out value="${p.dssize}"/> <span style="color:#7d7a70;">(${p.sosize} size)</span></td>
                                         <td><span class="format-price">${p.giasanpham}</span>đ</td>
                                         <td>${p.tongsoluong}</td>
-                                        <td class="format-date" data-date="${p.ngayban}"></td>
+                                        <td class="format-date" data-date="${fn:escapeXml(p.ngayban)}"></td>
                                         <td>                                      
                                             <c:choose>
                                                 <c:when test="${p.trangthai == '1'}">
@@ -767,25 +791,55 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
                                                 </c:otherwise>
                                             </c:choose>                                     
                                         </td>
-                                        <td style="display:flex; justify-content:center; align-items:center; gap:6px; border:none; padding-top:22px;">
+                                        <td style="display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:6px; border:none; padding-top:22px;">
                                             <a class="btn-table btn-table-size" style="display:inline-block; text-decoration:none; text-align:center;"
-                                               href="${pageContext.request.contextPath}/quanlysizeservlet?magoc=${p.magoc}">
+                                               href="${pageContext.request.contextPath}/quanlysizeservlet?magoc=${fn:escapeXml(p.magoc)}">
                                                 <i class="fa-solid fa-shirt"></i> Xem size
                                             </a>
                                             <button class="btn-table btn-table-edit" onclick="fillToForm(this)" 
-                                                    data-magoc="${p.magoc}" data-ten="${p.tensanpham}" data-anh="${p.hinhanh}" 
-                                                    data-gia="${p.giasanpham}" data-ngay="${p.ngayban}" data-trangthai="${p.trangthai}"
-                                                    data-danhmuc="${p.danhmuc}">Sửa</button>
+                                                    data-magoc="${fn:escapeXml(p.magoc)}" data-ten="${fn:escapeXml(p.tensanpham)}" data-anh="${fn:escapeXml(p.hinhanh)}"
+                                                    data-gia="${p.giasanpham}" data-ngay="${fn:escapeXml(p.ngayban)}" data-trangthai="${p.trangthai}"
+                                                    data-danhmuc="${fn:escapeXml(p.danhmuc)}">Sửa</button>
                                         </td>
                                     </tr>
                                 </c:forEach>
                             </tbody>
                         </table>
                         <form id="deleteForm" action="nguoibanservlet" method="POST" style="display:none;">
+                            <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>">
                             <input type="hidden" name="action" value="delete">
                             <input type="hidden" name="magoc" id="deleteMagoc">
                         </form>
                     </div>
+
+                    <%-- BÁO CÁO DOANH THU THEO MẪU ÁO (nhúng): dữ liệu lấy từ /baocaodoanhthumau?fragment=1 --%>
+                    <c:if test="${sessionScope.vaiTro == 'QUANLY'}">
+                        <div class="list-section" id="baoCaoMau">
+                            <h2>Báo cáo doanh thu theo mẫu áo</h2>
+                            <p class="bc-note" style="margin:-10px 0 18px;"><i class="fa-solid fa-circle-info"></i> Mỗi dòng là một mẫu áo (gộp mọi size). <b>Số lượng đặt</b> tính mọi đơn trừ đơn đã hủy / hoàn trả; <b>doanh thu</b> chỉ tính đơn khách <b>đã nhận hàng</b>. Phụ kiện không nằm trong báo cáo.</p>
+                            <div class="bc-filter">
+                                <div class="form-group"><label>Từ ngày</label><input type="date" id="bcTu"></div>
+                                <div class="form-group"><label>Đến ngày</label><input type="date" id="bcDen"></div>
+                                <div class="form-group"><label>Danh mục</label>
+                                    <select id="bcDanhMuc">
+                                        <option value="">Tất cả danh mục</option>
+                                        <option value="Áo ĐTQG">Áo ĐTQG</option>
+                                        <option value="Áo CLB">Áo CLB</option>
+                                        <option value="Áo Retro ĐTQG &amp; CLB">Áo Retro ĐTQG &amp; CLB</option>
+                                    </select>
+                                </div>
+                                <div class="form-group"><label>Tìm mẫu áo</label><input type="text" id="bcTim" placeholder="Tên hoặc mã gốc..."></div>
+                                <div class="form-group bc-check"><input type="checkbox" id="bcChua"><label for="bcChua" class="bc-check">Hiện cả mẫu chưa có đơn</label></div>
+                                <button type="button" class="bc-btn go" onclick="taiBaoCaoMau()"><i class="fa-solid fa-filter"></i> Xem báo cáo</button>
+                                <button type="button" class="bc-btn ghost" onclick="xoaLocBaoCao()">Xóa lọc</button>
+                            </div>
+                            <div class="bc-tabs">
+                                <button type="button" class="bc-tab on" id="bcTabDoanhThu" onclick="datSapXepBaoCao('doanhthu')"><i class="fa-solid fa-sack-dollar"></i> Theo doanh thu</button>
+                                <button type="button" class="bc-tab" id="bcTabSoLuong" onclick="datSapXepBaoCao('soluong')"><i class="fa-solid fa-boxes-stacked"></i> Theo số lượng đặt</button>
+                            </div>
+                            <div id="bcKetQua"><div class="bc-loading">Bấm "Xem báo cáo" để tải số liệu.</div></div>
+                        </div>
+                    </c:if>
                 </div>
             </div>
         </div>
@@ -800,7 +854,8 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
 
             function syncQtyInputState(cb) {
                 const qtyInput = getQtyInput(cb.value);
-                if (!qtyInput) return;
+                if (!qtyInput)
+                    return;
                 if (!cb.checked) {
                     qtyInput.value = "";
                 }
@@ -970,6 +1025,82 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
                     row.style.display = hienThi ? '' : 'none';
                 });
             }
+
+            // ===== Báo cáo doanh thu theo mẫu áo (nhúng) =====
+            let bcSapXep = 'doanhthu';
+            let bcDaTai = false;
+
+            function taiBaoCaoMau() {
+                const kq = document.getElementById('bcKetQua');
+                if (!kq) {
+                    return;
+                }
+                const q = new URLSearchParams();
+                q.set('fragment', '1');
+                q.set('sapxep', bcSapXep);
+                q.set('tuNgay', document.getElementById('bcTu').value);
+                q.set('denNgay', document.getElementById('bcDen').value);
+                q.set('danhmuc', document.getElementById('bcDanhMuc').value);
+                q.set('keyword', document.getElementById('bcTim').value.trim());
+                if (document.getElementById('bcChua').checked) {
+                    q.set('hienchua', '1');
+                }
+                kq.innerHTML = '<div class="bc-loading">Đang tải báo cáo...</div>';
+                fetch('${pageContext.request.contextPath}/baocaodoanhthumau?' + q.toString(), {credentials: 'same-origin'})
+                        .then(function (res) {
+                            // hết phiên đăng nhập -> servlet chuyển hướng về trang đăng nhập
+                            if (res.redirected || !res.ok) {
+                                window.location.reload();
+                                return null;
+                            }
+                            return res.text();
+                        })
+                        .then(function (html) {
+                            if (html !== null) {
+                                kq.innerHTML = html;
+                                bcDaTai = true;
+                            }
+                        })
+                        .catch(function () {
+                            kq.innerHTML = '<div class="bc-err">Không tải được báo cáo, thử lại sau.</div>';
+                        });
+            }
+
+            function datSapXepBaoCao(kieu) {
+                bcSapXep = kieu;
+                document.getElementById('bcTabDoanhThu').classList.toggle('on', kieu === 'doanhthu');
+                document.getElementById('bcTabSoLuong').classList.toggle('on', kieu === 'soluong');
+                taiBaoCaoMau();
+            }
+
+            function xoaLocBaoCao() {
+                document.getElementById('bcTu').value = '';
+                document.getElementById('bcDen').value = '';
+                document.getElementById('bcDanhMuc').value = '';
+                document.getElementById('bcTim').value = '';
+                document.getElementById('bcChua').checked = false;
+                taiBaoCaoMau();
+            }
+
+            function moBaoCaoMau(e) {
+                if (e) {
+                    e.preventDefault();
+                }
+                const s = document.getElementById('baoCaoMau');
+                if (!s) {
+                    return;
+                }
+                s.scrollIntoView({behavior: 'smooth', block: 'start'});
+                if (!bcDaTai) {
+                    taiBaoCaoMau();
+                }
+            }
+
+            document.addEventListener('DOMContentLoaded', function () {
+                if (window.location.hash === '#baoCaoMau') {
+                    moBaoCaoMau();
+                }
+            });
         </script>
     </body>
 </html>

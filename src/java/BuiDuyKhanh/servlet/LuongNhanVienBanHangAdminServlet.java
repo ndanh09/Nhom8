@@ -21,7 +21,7 @@ import util.AdminGuard;
  * Trang admin: Quản lý lương nhân viên bán hàng theo tháng.
  *
  * Quy tắc: 7.000.000đ cố định / người / tháng + 10% giá trị mỗi đơn được gán cho nhân viên
- * và khách đã nhận hàng. Admin gán đơn cho nhân viên ngay trên trang này, rồi "Chốt lương"
+ * và khách đã nhận hàng, trừ tiền phạt đi muộn (cứ 30 phút = 50.000đ, xem trang Quản lý ca làm). Admin gán đơn cho nhân viên ngay trên trang này, rồi "Chốt lương"
  * và "Đã thanh toán" (giống trang lương vận chuyển).
  */
 @WebServlet(name = "LuongNhanVienBanHangAdminServlet", urlPatterns = {"/luongnhanvienbanhang"})
@@ -75,6 +75,7 @@ public class LuongNhanVienBanHangAdminServlet extends HttpServlet {
         request.setAttribute("keyword", keyword);
         request.setAttribute("luongCoBan", LuongNhanVienBanHangDAO.LUONG_CO_BAN);
         request.setAttribute("tiLeHoaHong", LuongNhanVienBanHangDAO.TI_LE_HOA_HONG_PHAN_TRAM);
+        request.setAttribute("tienPhatMoiBuoc", modeldao.CaLamDAO.TIEN_PHAT_MOI_BUOC);
 
         request.getRequestDispatcher("/view/luongnhanvienbanhang.jsp").forward(request, response);
     }

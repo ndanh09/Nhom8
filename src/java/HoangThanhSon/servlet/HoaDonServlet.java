@@ -82,6 +82,7 @@ public class HoaDonServlet extends HttpServlet {
         request.setAttribute("chiTiet", chiTiet);
         request.setAttribute("tongTienHang", tongTienHang);
         request.setAttribute("isAdmin", isAdmin);
+        request.setAttribute("quaTangDonHang", new modeldao.QuaTangKemDAO().layQuaTangCuaDon(maDonHang));
 
         request.getRequestDispatcher("/view/hoadon.jsp").forward(request, response);
     }

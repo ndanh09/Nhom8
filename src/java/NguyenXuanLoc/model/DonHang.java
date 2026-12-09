@@ -155,4 +155,54 @@ public class DonHang {
     public DonHang() {
     }
 
+    // Phí và phương thức vận chuyển (migration_phi_van_chuyen.sql) - dùng bởi DonHangServlet / DonHangDAO
+    private java.math.BigDecimal phiVanChuyen = java.math.BigDecimal.ZERO;
+    private String phuongThucVanChuyen = "STANDARD";
+
+    public java.math.BigDecimal getPhiVanChuyen() {
+        return phiVanChuyen;
+    }
+
+    public void setPhiVanChuyen(java.math.BigDecimal phiVanChuyen) {
+        this.phiVanChuyen = phiVanChuyen == null ? java.math.BigDecimal.ZERO : phiVanChuyen;
+    }
+
+    public String getPhuongThucVanChuyen() {
+        return phuongThucVanChuyen;
+    }
+
+    public void setPhuongThucVanChuyen(String phuongThucVanChuyen) {
+        this.phuongThucVanChuyen = phuongThucVanChuyen;
+    }
+
+    // MÃ GIẢM GIÁ VẬN CHUYỂN (Lương Đức Anh, migration_magiamgia_vanchuyen.sql).
+    // phiVanChuyen ở trên là phí khách THỰC TRẢ (đã trừ mã); phiVanChuyenGoc là phí trước khi giảm.
+    // Đơn không dùng mã (hoặc DB chưa chạy migration): magiamgiavc = null, tiengiamvc = 0, phiVanChuyenGoc = null.
+    private String magiamgiavc;
+    private int tiengiamvc;
+    private java.math.BigDecimal phiVanChuyenGoc;
+
+    public String getMagiamgiavc() {
+        return magiamgiavc;
+    }
+
+    public void setMagiamgiavc(String magiamgiavc) {
+        this.magiamgiavc = magiamgiavc;
+    }
+
+    public int getTiengiamvc() {
+        return tiengiamvc;
+    }
+
+    public void setTiengiamvc(int tiengiamvc) {
+        this.tiengiamvc = tiengiamvc;
+    }
+
+    public java.math.BigDecimal getPhiVanChuyenGoc() {
+        return phiVanChuyenGoc;
+    }
+
+    public void setPhiVanChuyenGoc(java.math.BigDecimal phiVanChuyenGoc) {
+        this.phiVanChuyenGoc = phiVanChuyenGoc;
+    }
 }

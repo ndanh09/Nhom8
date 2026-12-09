@@ -4,6 +4,7 @@ import connect.dbconnect;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.sql.SQLException;
 import model.DonHang;
 
 public class DonHangDAO {
@@ -67,7 +68,30 @@ public class DonHangDAO {
         return false;
     }
 
+    /**
+     * MÃ GIẢM GIÁ VẬN CHUYỂN (Lương Đức Anh): đọc mã + số tiền giảm + phí gốc của đơn. Các cột này chỉ có khi database
+     * đã chạy migration_magiamgia_vanchuyen.sql; chưa có thì bỏ qua (đơn coi như không dùng mã), KHÔNG làm hỏng việc xem đơn.
+     */
+    private void docVanChuyen(ResultSet rs, DonHang dh) {
+        try {
+            dh.setMagiamgiavc(rs.getString("magiamgiavc"));
+            dh.setTiengiamvc(rs.getInt("tiengiamvc"));
+            dh.setPhiVanChuyenGoc(rs.getBigDecimal("phivanchuyengoc"));
+        } catch (SQLException e) {
+            // chưa có cột -> bỏ qua
+        }
+    }
+
     public boolean themDonHang(DonHang dh) {
+        try (Connection con = dbconnect.getConnection()) {
+            return themDonHang(con, dh, dh.getPhuongthucthanhtoan());
+        } catch (Exception e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+
+    public boolean themDonHang(Connection con, DonHang dh, String phuongThucThanhToan) throws SQLException {
 
         // FIX: mã đơn hàng (madonhang) là thông tin BẮT BUỘC, dùng ngay sau
         // đó để tạo các dòng chi tiết sản phẩm trong bảng "trangthai" (mỗi
@@ -87,13 +111,12 @@ public class DonHangDAO {
         // coi luôn là THẤT BẠI (thay vì âm thầm dùng id sai =0), để không
         // tạo ra đơn hàng "mồ côi" không có sản phẩm nào đi kèm.
         String sql = "DECLARE @InsertedId TABLE (madonhang INT); "
-                + "INSERT INTO donhang(makhachhang,hoten,sodienthoai,email,diachi,tinhthanh,ghichu,masanpham,tongtien,ngaydat) "
+                + "INSERT INTO donhang(makhachhang,hoten,sodienthoai,email,diachi,tinhthanh,ghichu,masanpham,tongtien,ngaydat,phivanchuyen,phuongthucvanchuyen,phuongthucthanhtoan) "
                 + "OUTPUT INSERTED.madonhang INTO @InsertedId "
-                + "VALUES (?,?,?,?,?,?,?,?,?,GETDATE()); "
+                + "VALUES (?,?,?,?,?,?,?,?,?,GETDATE(),?,?,?); "
                 + "SELECT madonhang FROM @InsertedId;";
 
-        try (Connection con = dbconnect.getConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
-
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setString(1, dh.getMakhachhang());
             ps.setString(2, dh.getHoten());
             ps.setString(3, dh.getSodienthoai());
@@ -103,6 +126,9 @@ public class DonHangDAO {
             ps.setString(7, dh.getGhichu());
             ps.setString(8, catChoVuaCot(con, dh.getMasanpham()));
             ps.setInt(9, dh.getTongtien());
+            ps.setBigDecimal(10, dh.getPhiVanChuyen());
+            ps.setString(11, dh.getPhuongThucVanChuyen());
+            ps.setString(12, phuongThucThanhToan);
 
             try (ResultSet rs = ps.executeQuery()) {
 
@@ -111,13 +137,7 @@ public class DonHangDAO {
                     return true;
                 }
             }
-
-        } catch (Exception e) {
-
-            e.printStackTrace();
-
         }
-
         return false;
     }
 
@@ -135,6 +155,8 @@ public class DonHangDAO {
                 dh.setEmail(rs.getString("email"));
                 dh.setDiachi(rs.getString("diachi"));
                 dh.setTinhthanh(rs.getString("tinhthanh"));
+                dh.setPhiVanChuyen(rs.getBigDecimal("phivanchuyen"));
+                dh.setPhuongThucVanChuyen(rs.getString("phuongthucvanchuyen"));
                 dh.setGhichu(rs.getString("ghichu"));
                 dh.setMasanpham(rs.getString("masanpham"));
                 dh.setTongtien(rs.getInt("tongtien"));
@@ -142,6 +164,7 @@ public class DonHangDAO {
                 dh.setMagiamgia(rs.getString("magiamgia"));
                 dh.setSotiengiam(rs.getInt("sotiengiam"));
                 dh.setTongtiensaugiam(rs.getInt("tongtiensaugiam"));
+                docVanChuyen(rs, dh);
                 return dh;
             }
         } catch (Exception e) {
@@ -164,6 +187,8 @@ public class DonHangDAO {
                 dh.setEmail(rs.getString("email"));
                 dh.setDiachi(rs.getString("diachi"));
                 dh.setTinhthanh(rs.getString("tinhthanh"));
+                dh.setPhiVanChuyen(rs.getBigDecimal("phivanchuyen"));
+                dh.setPhuongThucVanChuyen(rs.getString("phuongthucvanchuyen"));
                 dh.setGhichu(rs.getString("ghichu"));
                 dh.setMasanpham(rs.getString("masanpham"));
                 dh.setTongtien(rs.getInt("tongtien"));
@@ -171,6 +196,7 @@ public class DonHangDAO {
                 dh.setMagiamgia(rs.getString("magiamgia"));
                 dh.setSotiengiam(rs.getInt("sotiengiam"));
                 dh.setTongtiensaugiam(rs.getInt("tongtiensaugiam"));
+                docVanChuyen(rs, dh);
                 return dh;
             }
         } catch (Exception e) {
@@ -180,8 +206,17 @@ public class DonHangDAO {
     }
 
     public boolean capNhatThongTin(DonHang dh) {
+        try (Connection con = dbconnect.getConnection()) {
+            return capNhatThongTin(con, dh);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+
+    public boolean capNhatThongTin(Connection con, DonHang dh) throws SQLException {
         String sql = "UPDATE donhang SET hoten=?,sodienthoai=?,email=?,diachi=?,tinhthanh=?,ghichu=?,masanpham=?,tongtien=? WHERE madonhang=?";
-        try (Connection con = dbconnect.getConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setString(1, dh.getHoten());
             ps.setString(2, dh.getSodienthoai());
             ps.setString(3, dh.getEmail());
@@ -192,10 +227,19 @@ public class DonHangDAO {
             ps.setInt(8, dh.getTongtien());
             ps.setInt(9, dh.getMadonhang());
             return ps.executeUpdate() > 0;
-        } catch (Exception e) {
-            e.printStackTrace();
         }
-        return false;
+    }
+
+    public boolean capNhatPhuongThucThanhToan(int maDonHang, String phuongThuc) {
+        String sql = "UPDATE donhang SET phuongthucthanhtoan=? WHERE madonhang=?";
+        try (Connection con = dbconnect.getConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setString(1, phuongThuc);
+            ps.setInt(2, maDonHang);
+            return ps.executeUpdate() == 1;
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return false;
+        }
     }
 
     public boolean xoaDonHang(int maDonHang) {

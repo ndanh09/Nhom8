@@ -45,6 +45,10 @@ public class QuanLyTopYeuThichServlet extends HttpServlet {
         request.setAttribute("dsUngVien", dao.layUngVienGhim());
         request.setAttribute("tongLuot", dao.tongLuot());
         request.setAttribute("soTaiKhoan", dao.soTaiKhoanCoYeuThich());
+        double[] tk = dao.thongKeDanhGiaChung();
+        request.setAttribute("tongDanhGia", (int) tk[0]);
+        request.setAttribute("tong5Sao", (int) tk[1]);
+        request.setAttribute("soSpCo5Sao", (int) tk[2]);
         request.setAttribute("topHienThi", dao.layTopHienThiSo());
         request.setAttribute("topToiDa", YeuThichDAO.TOP_TOI_DA);
         request.setAttribute("keyword", keyword == null ? "" : keyword);
@@ -95,7 +99,7 @@ public class QuanLyTopYeuThichServlet extends HttpServlet {
                     }
                     case "boghim":
                         if (dao.boGhim(magoc)) {
-                            session.setAttribute("success", "Đã bỏ ghim - sản phẩm quay về xếp hạng theo lượt yêu thích.");
+                            session.setAttribute("success", "Đã bỏ ghim - sản phẩm quay về xếp hạng theo lượt chấm 5 sao.");
                         } else {
                             session.setAttribute("error", "Không bỏ ghim được sản phẩm này!");
                         }

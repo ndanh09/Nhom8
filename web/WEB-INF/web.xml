@@ -7,4 +7,12 @@
     <session-config>
         <session-timeout>120</session-timeout>
     </session-config>
+    <!-- Ép mọi trang JSP và fragment (.jspf, ví dụ _inan_dong.jspf) đọc bằng UTF-8 để tiếng Việt không bị lỗi font -->
+    <jsp-config>
+        <jsp-property-group>
+            <url-pattern>*.jsp</url-pattern>
+            <url-pattern>*.jspf</url-pattern>
+            <page-encoding>UTF-8</page-encoding>
+        </jsp-property-group>
+    </jsp-config>
 </web-app>

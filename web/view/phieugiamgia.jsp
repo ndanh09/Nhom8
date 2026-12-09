@@ -13,75 +13,75 @@
 <link rel="icon" type="image/png" href="${pageContext.request.contextPath}/image/favicon.png">
         
         <style>
-            * { margin:0; padding:0; box-sizing:border-box; font-family:'Inter', sans-serif; }
+            * { margin:0; padding:0; box-sizing:border-box; font-family:var(--font-body); }
             html { scroll-behavior:smooth; }
             body { background:#e7e2d2; color:#1c1b18; display:flex; flex-direction:column; min-height:100vh; position:relative; -webkit-font-smoothing:antialiased; }
             
             body::before { content:""; position:fixed; top:0; left:0; width:100%; height:100%; background-image:#ffffff; background-size:60px 60px; z-index:0; pointer-events:none; }
 
             /* HEADER */
-            .page-header { height:70px; display:flex; justify-content:space-between; align-items:center; padding:0 35px; background:linear-gradient(135deg, #f6edcf 0%, #c9a24b 50%, #8a6a1c 100%); border-bottom:2px solid #8a6a1c; box-shadow:0 4px 25px rgba(40,30,0,0.14); position:fixed; top:0; left:0; width:100%; z-index:1000; }
-            .page-header h1 { margin:0; font-family:'Playfair Display', serif; font-size:22px; font-weight:700; color:#111; letter-spacing:2px; text-transform:uppercase; text-shadow:0 1px 1px rgba(255,255,255,0.4); }
-            .header-admin { display:flex; align-items:center; gap:8px; background:rgba(15, 15, 15, 0.85); padding:8px 18px; border-radius:20px; color:#c9a24b; font-size:13px; font-weight:600; text-transform:uppercase; border:1px solid rgba(201,162,75,0.4); box-shadow:inset 0 1px 3px rgba(0,0,0,0.5); }
-            .header-admin i { color:#c9a24b; font-size:15px; }
+            .page-header { height:70px; display:flex; justify-content:space-between; align-items:center; padding:0 35px; background:#c9a227; border-bottom:2px solid #164a38; box-shadow:0 4px 25px rgba(40,30,0,0.14); position:fixed; top:0; left:0; width:100%; z-index:1000; }
+            .page-header h1 { margin:0; font-family:var(--font-head); font-size:22px; font-weight:700; color:#111; letter-spacing:2px; text-transform:uppercase; text-shadow:0 1px 1px rgba(255,255,255,0.4); }
+            .header-admin { display:flex; align-items:center; gap:8px; background:rgba(15, 15, 15, 0.85); padding:8px 18px; border-radius:0; color:#c9a227; font-size:13px; font-weight:600; text-transform:uppercase; border:1px solid rgba(201,162,39,0.4); box-shadow:inset 0 1px 3px rgba(0,0,0,0.5); }
+            .header-admin i { color:#c9a227; font-size:15px; }
 
             /* SIDEBAR */
-            .sidebar { width:275px; flex-shrink:0; background-color:#0d0d0e; position:fixed; top:70px; left:0; bottom:0; z-index:999; border-right:2px solid #c9a24b; display:flex; flex-direction:column; align-items:center; box-shadow:5px 0 25px rgba(0,0,0,0.5); overflow-y:auto; }
+            .sidebar { width:275px; flex-shrink:0; background-color:#141414; position:fixed; top:70px; left:0; bottom:0; z-index:999; border-right:1px solid #141414; display:flex; flex-direction:column; align-items:center; box-shadow:5px 0 25px rgba(0,0,0,0.5); overflow-y:auto; }
             .sidebar::-webkit-scrollbar { width:5px; }
-            .sidebar::-webkit-scrollbar-thumb { background:#0d0d0e; border-radius:10px; }
-            .sidebar::-webkit-scrollbar-thumb:hover { background:#c9a24b; }
+            .sidebar::-webkit-scrollbar-thumb { background:#141414; border-radius:0; }
+            .sidebar::-webkit-scrollbar-thumb:hover { background:#c9a227; }
 
-            .sidebar-logo { width:100%; display:flex; justify-content:center; align-items:center; padding:22px 15px; border-bottom:2px solid #c9a24b; margin-bottom:15px; background:rgba(255,255,255,0.01); }
-            .sidebar-logo img { max-width:130px; transition:transform 0.3s ease; filter:drop-shadow(0px 0px 10px rgba(201,162,75,0.4)); }
+            .sidebar-logo { width:100%; display:flex; justify-content:center; align-items:center; padding:22px 15px; border-bottom:1px solid #141414; margin-bottom:15px; background:rgba(255,255,255,0.01); }
+            .sidebar-logo img { max-width:130px; transition:transform 0.3s ease; filter:drop-shadow(0px 0px 10px rgba(201,162,39,0.4)); }
             .sidebar-logo img:hover { transform:scale(1.05); }
 
             .sidebar ul { list-style:none; width:100%; padding:0 12px; }
             .sidebar ul li { margin-bottom:4px; }
-            .sidebar ul li a { display:flex; align-items:center; gap:14px; padding:12px 16px; border-radius:10px; color:#a3a3a3; text-decoration:none; transition:all 0.25s ease-in-out; font-size:13.5px; font-weight:500; white-space:nowrap; }
-            .sidebar ul li a:hover { background:rgba(201,162,75,0.08); color:#ead594; transform:translateX(4px); }
-            .sidebar ul li a:hover .icon { color:#c9a24b; text-shadow:0 0 10px rgba(201,162,75,0.5); }
-            .sidebar ul li.active a { background:linear-gradient(135deg, rgba(201,162,75,0.2), rgba(201,162,75,0.05)); color:#ffffff; font-weight:600; border:1px solid rgba(201,162,75,0.5); box-shadow:0 4px 15px rgba(0,0,0,0.3); }
-            .sidebar ul li.active a .icon { color:#c9a24b; text-shadow:0 0 10px rgba(201,162,75,0.6); }
-            .icon { width:20px; text-align:center; font-size:15px; color:#8a6a1c; transition:color 0.25s ease; flex-shrink:0; }
+            .sidebar ul li a { display:flex; align-items:center; gap:14px; padding:12px 16px; border-radius:0; color:#a3a3a3; text-decoration:none; transition:all 0.25s ease-in-out; font-size:13.5px; font-weight:500; white-space:nowrap; }
+            .sidebar ul li a:hover { background:rgba(201,162,39,0.08); color:#e6c65a; transform:translateX(4px); }
+            .sidebar ul li a:hover .icon { color:#c9a227; text-shadow:0 0 10px rgba(201,162,39,0.5); }
+            .sidebar ul li.active a { background:linear-gradient(135deg, rgba(201,162,39,0.2), rgba(201,162,39,0.05)); color:#ffffff; font-weight:600; border:1px solid rgba(201,162,39,0.5); box-shadow:0 4px 15px rgba(0,0,0,0.3); }
+            .sidebar ul li.active a .icon { color:#c9a227; text-shadow:0 0 10px rgba(201,162,39,0.6); }
+            .icon { width:20px; text-align:center; font-size:15px; color:#164a38; transition:color 0.25s ease; flex-shrink:0; }
 
             /* CONTAINER & CONTENT */
             .container { margin-left:275px; width:calc(100% - 275px); padding:40px 45px; position:relative; z-index:2; margin-top:70px; max-width:none !important; }
-            .container h1 { font-family:'Playfair Display', serif; font-size:32px; letter-spacing:1px; text-transform:uppercase; color:#1c1b18; font-weight:700; margin-bottom:10px; background:none; -webkit-background-clip:text; -webkit-text-fill-color:#0d0d0e; }
-            .title-line { height:2px; background:linear-gradient(90deg, #c9a24b, transparent); margin-bottom:30px; }
+            .container h1 { font-family:var(--font-head); font-size:32px; letter-spacing:1px; text-transform:uppercase; color:#1c1b18; font-weight:700; margin-bottom:10px; background:none; -webkit-background-clip:text; -webkit-text-fill-color:#141414; }
+            .title-line { height:2px; background:linear-gradient(90deg, #c9a227, transparent); margin-bottom:30px; }
 
             /* FORM STYLING */
-            .admin-form { background:#f2efe4; border:2px solid #c9a24b; border-radius:12px; padding:30px; display:grid; grid-template-columns:1fr 1fr; gap:20px 30px; margin-bottom:35px; box-shadow:0 8px 30px rgba(40,30,0,0.14); width:100%; }
+            .admin-form { background:#f2efe4; border:1px solid #141414; border-radius:0; padding:30px; display:grid; grid-template-columns:1fr 1fr; gap:20px 30px; margin-bottom:35px; box-shadow:none; width:100%; }
             .form-group { display:flex; flex-direction:column; gap:6px; }
             .form-group label { font-size:12px; font-weight:600; color:#7d7a70; text-transform:uppercase; letter-spacing:0.5px; }
-            .form-group input, .form-group select { padding:12px 15px; background:#ebe6d6; border:1px solid rgba(201,162,75,0.4); border-radius:8px; color:#1c1b18; font-size:13.5px; outline:none; transition:all 0.3s ease; width:100%; }
-            .form-group input:focus, .form-group select:focus { border-color:#c9a24b; box-shadow:0 0 0 3px rgba(201,162,75,0.15); background:#ebe6d6; }
+            .form-group input, .form-group select { padding:12px 15px; background:#ebe6d6; border:1px solid rgba(201,162,39,0.4); border-radius:0; color:#1c1b18; font-size:13.5px; outline:none; transition:all 0.3s ease; width:100%; }
+            .form-group input:focus, .form-group select:focus { border-color:#c9a227; box-shadow:0 0 0 3px rgba(201,162,39,0.15); background:#ebe6d6; }
             .form-group input::placeholder { color:#555; }
 
             /* BUTTONS */
-            .btn-group { grid-column:span 2; display:flex; gap:15px; border-top:1px solid rgba(201,162,75,0.3); padding-top:20px; }
-            .btn-action { padding:11px 24px; border:none; border-radius:8px; cursor:pointer; font-weight:700; font-size:12.5px; text-transform:uppercase; letter-spacing:0.5px; transition:all 0.3s ease; }
-            .btn-them { background:linear-gradient(135deg, #c9a24b, #8a6a1c); color:#000; box-shadow:0 4px 15px rgba(201,162,75,0.3); }
+            .btn-group { grid-column:span 2; display:flex; gap:15px; border-top:1px solid rgba(201,162,39,0.3); padding-top:20px; }
+            .btn-action { padding:11px 24px; border:none; border-radius:0; cursor:pointer; font-weight:700; font-size:12.5px; text-transform:uppercase; letter-spacing:0.5px; transition:all 0.3s ease; }
+            .btn-them { background:#c9a227; color:#000; box-shadow:0 4px 15px rgba(201,162,39,0.3); }
             .btn-them:hover { opacity:0.9; transform:translateY(-2px); }
-            .btn-sua { background:transparent; border:1px solid #c9a24b; color:#8a6a1c; }
-            .btn-sua:hover { background:rgba(201,162,75,0.1); color:#8a6a1c; }
+            .btn-sua { background:transparent; border:1px solid #c9a227; color:#164a38; }
+            .btn-sua:hover { background:rgba(201,162,39,0.1); color:#164a38; }
             
             /* NÚT LÀM MỚI ĐÃ ĐƯỢC THAY ĐỔI MÀU SANG TRỌNG & HỢP TÔNG HƠN */
-            .btn-reset { background:linear-gradient(135deg, #2a2a2a, #f2efe4); border:1px solid rgba(201,162,75,0.35); color:#1c1b18; box-shadow:0 4px 15px rgba(40,30,0,0.14); }
-            .btn-reset:hover { background:linear-gradient(135deg, #333333, #f2efe4); border-color:#c9a24b; color:#8a6a1c; transform:translateY(-2px); }
+            .btn-reset { background:linear-gradient(135deg, #2a2a2a, #f2efe4); border:1px solid rgba(201,162,39,0.35); color:#1c1b18; box-shadow:0 4px 15px rgba(40,30,0,0.14); }
+            .btn-reset:hover { background:linear-gradient(135deg, #333333, #f2efe4); border-color:#c9a227; color:#164a38; transform:translateY(-2px); }
 
             /* TABLE STYLING */
-            .table-container { border-radius:12px; overflow-x:auto; border:2px solid #c9a24b; background:#f2efe4; box-shadow:0 8px 30px rgba(40,30,0,0.14); width:100%; }
+            .table-container { border-radius:0; overflow-x:auto; border:1px solid #141414; background:#f2efe4; box-shadow:none; width:100%; }
             table { width:100%; border-collapse:collapse; background:#f2efe4; min-width:1000px; }
-            table th { background:#0d0d0e; color:#c9a24b; padding:16px 18px; border-bottom:2px solid #c9a24b; border-right:1px solid rgba(201,162,75,0.2); text-transform:uppercase; font-size:12px; letter-spacing:0.5px; text-align:center; }
+            table th { background:#141414; color:#c9a227; padding:16px 18px; border-bottom:1px solid #141414; border-right:1px solid rgba(201,162,39,0.2); text-transform:uppercase; font-size:12px; letter-spacing:0.5px; text-align:center; }
             table th:last-child { border-right:none; }
-            table td { padding:15px 18px; border-bottom:1px solid rgba(201,162,75,0.2); border-right:1px solid rgba(201,162,75,0.15); color:#1c1b18; text-align:center; font-size:13.5px; white-space:nowrap; }
+            table td { padding:15px 18px; border-bottom:1px solid rgba(201,162,39,0.2); border-right:1px solid rgba(201,162,39,0.15); color:#1c1b18; text-align:center; font-size:13.5px; white-space:nowrap; }
             table td:last-child { border-right:none; }
             table tr:last-child td { border-bottom:none; }
-            table tr:hover { background:rgba(201,162,75,0.03); }
+            table tr:hover { background:rgba(201,162,39,0.03); }
 
             /* STATUS BADGES */
-            .badge-active { background:rgba(34, 197, 94, 0.1); color:#2f7d4a; border:1px solid rgba(34, 197, 94, 0.4); padding:5px 12px; border-radius:20px; font-size:11px; font-weight:700; text-transform:uppercase; }
-            .badge-stop { background:rgba(239, 68, 68, 0.1); color:#b3261e; border:1px solid rgba(239, 68, 68, 0.4); padding:5px 12px; border-radius:20px; font-size:11px; font-weight:700; text-transform:uppercase; }
+            .badge-active { background:rgba(34, 197, 94, 0.1); color:#2f7d4a; border:1px solid rgba(34, 197, 94, 0.4); padding:5px 12px; border-radius:0; font-size:11px; font-weight:700; text-transform:uppercase; }
+            .badge-stop { background:rgba(239, 68, 68, 0.1); color:#b3261e; border:1px solid rgba(239, 68, 68, 0.4); padding:5px 12px; border-radius:0; font-size:11px; font-weight:700; text-transform:uppercase; }
 
             @media (max-width: 992px) {
                 .container { margin-left:0; width:100%; padding:20px; }
@@ -107,30 +107,7 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
             </div>
         </div>
 
-        <div class="sidebar">
-            <div class="sidebar-logo">
-                <img src="${pageContext.request.contextPath}/image/logo.png" alt="Logo">
-            </div>
-            <ul>
-                <c:if test="${sessionScope.vaiTro == 'ADMIN'}"><li><a href="${pageContext.request.contextPath}/qtv"><i class="fa-solid fa-user-shield icon"></i><span>Quản trị viên</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'ADMIN'}"><li><a href="${pageContext.request.contextPath}/quanlyyeuthichtaikhoan"><i class="fa-solid fa-heart-circle-check icon"></i><span>Yêu thích theo tài khoản</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'QUANLY'}"><li><a href="${pageContext.request.contextPath}/nguoibanservlet"><i class="fa-solid fa-user-tag icon"></i><span>Quản lý sản phẩm</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'QUANLY'}"><li><a href="${pageContext.request.contextPath}/quanlytopyeuthich"><i class="fa-solid fa-heart icon"></i><span>Top sản phẩm yêu thích</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'QUANLY'}"><li><a href="${pageContext.request.contextPath}/quanlykhachhangservlet"><i class="fa-solid fa-users icon"></i><span>Quản lý đơn hàng</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'QUANLY'}"><li><a href="${pageContext.request.contextPath}/quanlykhohangservlet"><i class="fa-solid fa-warehouse icon"></i><span>Quản lý kho hàng</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'QUANLY'}"><li class="active"><a href="${pageContext.request.contextPath}/phieugiamgiaservlet"><i class="fa-solid fa-ticket icon"></i><span>Quản lý mã giảm giá</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'DOANHTHU'}"><li><a href="${pageContext.request.contextPath}/doanhthuservlet"><i class="fa-solid fa-chart-line icon"></i><span>Quản lý doanh thu</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'QUANLY'}"><li><a href="${pageContext.request.contextPath}/capnhattrangthaiservlet"><i class="fa-solid fa-box-open icon"></i><span>Cập nhật trạng thái đơn hàng</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'QUANLY'}"><li><a href="${pageContext.request.contextPath}/quanlyhoadonservlet"><i class="fa-solid fa-file-invoice icon"></i><span>Quản lý hóa đơn</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'ADMIN'}"><li><a href="${pageContext.request.contextPath}/quanlyvanchuyenadmin"><i class="fa-solid fa-truck-fast icon"></i><span>Quản lý vận chuyển</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'ADMIN'}"><li><a href="${pageContext.request.contextPath}/quanlynhanvienbanhang"><i class="fa-solid fa-user-tie icon"></i><span>Quản lý nhân viên bán hàng</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'ADMIN'}"><li><a href="${pageContext.request.contextPath}/luongvanchuyenadmin"><i class="fa-solid fa-sack-dollar icon"></i><span>Quản lý nhân sự và lương</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'ADMIN'}"><li><a href="${pageContext.request.contextPath}/quanlybanner"><i class="fa-solid fa-images icon"></i><span>Quản lý banner</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'ADMIN' || sessionScope.vaiTro == 'QUANLY'}"><li><a href="${pageContext.request.contextPath}/quanlydanhgia"><i class="fa-solid fa-star icon"></i><span>Quản lý đánh giá</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'DOANHTHU'}"><li><a href="${pageContext.request.contextPath}/quanlytrochuyen"><i class="fa-solid fa-comments icon"></i><span>Quản lý trò chuyện</span></a></li></c:if>
-                <li><a href="${pageContext.request.contextPath}/dangxuatservlet?admin=1"><i class="fa-solid fa-right-from-bracket icon"></i><span>Đăng xuất</span></a></li>
-            </ul>
-        </div>
+        <jsp:include page="_admin_sidebar.jsp"><jsp:param name="active" value="magiamgia"/></jsp:include>
 
         <div class="container">
             <h1>Mã giảm giá</h1>
@@ -236,7 +213,7 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
                         </c:if>
                         <c:forEach items="${listPhieu}" var="v">
                             <tr>
-                                <td><strong style="color:#8a6a1c;">${v.magiamgia}</strong></td>
+                                <td><strong style="color:#164a38;">${v.magiamgia}</strong></td>
                                 <td>${v.tenphieu}</td>
                                 <td>
                                     <c:choose>
@@ -303,4 +280,4 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
             capNhatDonViGiam();
         </script>
     </body>
-</html>
+</html>

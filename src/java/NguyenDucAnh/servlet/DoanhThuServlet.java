@@ -21,7 +21,7 @@ public class DoanhThuServlet extends HttpServlet {
             throws ServletException, IOException {
 
         // FIX: trang admin phải đăng nhập admin mới được vào/thao tác.
-        if (!AdminGuard.kiemTraDoanhThu(request, response)) {
+        if (!AdminGuard.kiemTraQuanLy(request, response)) {
             return;
         }
 

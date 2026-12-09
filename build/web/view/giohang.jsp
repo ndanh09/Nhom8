@@ -13,6 +13,8 @@
 <link rel="stylesheet" href="${pageContext.request.contextPath}/css/fonts.css">
 <link rel="stylesheet" href="${pageContext.request.contextPath}/css/lodi.css">
 <link rel="stylesheet" href="${pageContext.request.contextPath}/css/lodi-extra.css">
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/lodi-inan.css">
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/lodi-xem3d.css">
 </head>
 <body>
 <jsp:include page="_lodi_header.jsp"><jsp:param name="active" value="giohang"/></jsp:include>
@@ -25,7 +27,10 @@
     <c:remove var="toastType" scope="session"/>
   </c:if>
 
-  <h2 class="section-title">Giỏ hàng của bạn</h2>
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:18px;">
+    <h2 class="section-title" style="margin:0;">Giỏ hàng của bạn</h2>
+    <a class="btn" href="${pageContext.request.contextPath}/view/bangsize.jsp" style="text-decoration:none;">📏 Bảng size &amp; hướng dẫn chọn size</a>
+  </div>
 
   <%-- Form ẩn: gửi danh sách magiohang đang được tích chọn khi khách bấm "Xóa sản phẩm đã chọn" --%>
   <form id="formXoaDaChon" action="${pageContext.request.contextPath}/giohangservlet" method="post" style="display:none;">
@@ -51,7 +56,7 @@
           <tr>
             <th style="width:44px;"><input type="checkbox" id="chkAll" class="chk-master" ${allSelected ? 'checked' : ''} onclick="toggleAll(this)" title="Chọn tất cả"></th>
             <th>Sản phẩm</th>
-            <th>Size</th>
+            <th>Size <a href="${pageContext.request.contextPath}/view/bangsize.jsp" style="display:block;margin-top:4px;color:#e4c66e;font-size:11px;font-weight:500;text-decoration:underline;white-space:nowrap;">Xem hướng dẫn</a></th>
             <th>Đơn giá</th>
             <th>Số lượng</th>
             <th>Tồn kho</th>
@@ -64,9 +69,15 @@
             <tr class="cart-row" data-name="${not empty item.tensanpham ? item.tensanpham : item.masanpham}">
               <td><input type="checkbox" class="chk-item" data-magiohang="${item.magiohang}" ${selectedMap[item.magiohang] ? 'checked' : ''} onclick="onToggleItem()"></td>
               <td>
-                <div class="pi"><div>
+                <div class="pi">
+                  <img class="pi-img" src="${pageContext.request.contextPath}/image/${fn:escapeXml(not empty item.hinhanh ? item.hinhanh : 'default-prod.png')}"
+                       alt="<c:out value='${not empty item.tensanpham ? item.tensanpham : item.masanpham}'/>" loading="lazy"
+                       onerror="this.onerror=null;this.src='${pageContext.request.contextPath}/image/logo.png'">
+                  <div>
                   <b><c:choose><c:when test="${not empty item.tensanpham}">${item.tensanpham}</c:when><c:otherwise>${item.masanpham}</c:otherwise></c:choose></b><br>
                   <small>Mã: ${item.maSanPhamGoc}</small>
+                  <c:set var="inItem" value="${item}"/><c:set var="showTienDoIn" value="false"/>
+                  <%@ include file="_inan_dong.jspf" %>
                 </div></div>
               </td>
               <td>
@@ -102,6 +113,108 @@
                 </form>
               </td>
             </tr>
+
+            <c:set var="phiKieuDaLuu" value="0"/>
+            <c:forEach var="kDaLuu" items="${dsKieuIn}">
+              <c:if test="${item.mathietke == kDaLuu.makieu}"><c:set var="phiKieuDaLuu" value="${kDaLuu.phi}"/></c:if>
+            </c:forEach>
+            <c:set var="phiMauDaLuu" value="${item.phiin - phiKieuDaLuu}"/>
+            <c:if test="${not empty dsKieuIn and not khongInMap[item.magiohang]}">
+            <%-- ===== IN ÁO THEO YÊU CẦU (KHÔNG BẮT BUỘC): khách chọn ngay trong giỏ hàng, lúc chuẩn bị thanh toán. Phí in do SERVER tính lại ===== --%>
+            <tr class="in-row">
+              <td></td>
+              <td colspan="7">
+                <form class="in-box ${item.coIn ? 'on' : ''}" action="${pageContext.request.contextPath}/giohangservlet" method="post"
+                      data-coin="${item.coIn}" data-base="${item.giaban - item.phiin}" data-qty="soluong_${item.magiohang}">
+                  <input type="hidden" name="magiohang" value="${item.magiohang}">
+                  <label class="in-toggle"><input type="checkbox" class="in-chk" ${item.coIn ? 'checked' : ''}> &#9998; In tên &amp; số lên áo
+                    <span class="in-opt">(không bắt buộc &middot; từ <fmt:formatNumber value="${dsKieuIn[0].phi}" type="number" groupingUsed="true"/>đ/áo)</span></label>
+                  <div class="in-body">
+                    <div class="in-step">1. Chọn phông chữ &amp; màu in</div>
+                    <div class="in-kieu-list">
+                      <c:forEach var="k" items="${dsKieuIn}" varStatus="st">
+                        <label class="in-kieu">
+                          <input type="radio" name="mathietke" value="${k.makieu}" data-phi="${k.phi}" data-mau="<c:out value='${k.mauchu}'/>" data-font="<c:out value='${k.kieuchu}'/>"
+                                 ${item.coIn ? (item.mathietke == k.makieu ? 'checked' : '') : (st.first ? 'checked' : '')}>
+                          <span class="in-kn"><span class="in-sw" style="background:<c:out value='${k.mauchu}'/>"></span><c:out value="${k.tenkieu}"/></span>
+                          <span class="in-sample fb-<c:out value='${k.kieuchu}'/>" style="color:<c:out value='${k.mauchu}'/>">MESSI 10</span>
+                          <span class="in-kp">+<fmt:formatNumber value="${k.phi}" type="number" groupingUsed="true"/>đ / áo</span>
+                          <c:if test="${not empty k.mota}"><small><c:out value="${k.mota}"/></small></c:if>
+                        </label>
+                      </c:forEach>
+                    </div>
+                    <div class="in-step">2. Chọn thiết kế áo theo CLB (không bắt buộc)</div>
+                    <select name="thietKeClbId" class="in-design-select">
+                      <option value="" data-phi="${phiMauDaLuu gt 0 ? phiMauDaLuu : 0}" ${phiMauDaLuu gt 0 ? 'selected' : ''}>
+                        <c:choose>
+                          <c:when test="${phiMauDaLuu gt 0}">Giữ phụ phí mẫu đã lưu (+<fmt:formatNumber value="${phiMauDaLuu}" type="number"/>đ/áo)</c:when>
+                          <c:otherwise>Không dùng mẫu thiết kế có sẵn</c:otherwise>
+                        </c:choose>
+                      </option>
+                      <option value="0" data-phi="0" ${phiMauDaLuu le 0 ? 'selected' : ''}>Bỏ mẫu thiết kế và phụ phí mẫu</option>
+                      <c:forEach var="mau" items="${dsMauThietKeClb}">
+                        <option value="${mau.id}" data-phi="${mau.giain}" data-clb="<c:out value='${mau.clb}'/>" data-ten="<c:out value='${mau.tencauthu}'/>" data-so="${mau.soao}">
+                          <c:out value="${mau.clb}"/> · <c:out value="${mau.tencauthu}"/> #${mau.soao} · <c:out value="${mau.mua}"/> · +<fmt:formatNumber value="${mau.giain}" type="number"/>đ/áo
+                        </option>
+                      </c:forEach>
+                    </select>
+                    <div class="in-note">Chọn mẫu để tự điền tên và số cầu thủ. Bạn vẫn có thể chỉnh lại trước khi lưu; phụ phí thiết kế được lấy từ bảng giá của shop.</div>
+                    <div class="in-club-request">
+                      <label for="clbYeuCau_${item.magiohang}">Tên CLB theo yêu cầu</label>
+                      <input type="text" id="clbYeuCau_${item.magiohang}" class="in-clb-yeu-cau" maxlength="60" autocomplete="off" placeholder="VD: Real Madrid hoặc tên đội của bạn">
+                      <small>Tên này sẽ được in ở mặt trước trong file PDF.</small>
+                    </div>
+                    <div class="in-step">3. Kiểm tra tên &amp; số muốn in</div>
+                    <div class="in-fields">
+                      <div><label>Tên in (tối đa 12 ký tự)</label><input type="text" name="tenin" class="in-ten" maxlength="12" autocomplete="off" placeholder="VD: MESSI" value="<c:out value='${item.tenin}'/>"></div>
+                      <div><label>Số áo (0 - 99)</label><input type="text" name="soin" class="in-so" maxlength="2" inputmode="numeric" autocomplete="off" placeholder="10" value="<c:out value='${item.soin}'/>"></div>
+                    </div>
+                    <div class="in-preview fb-classic"><div class="pv-ten"></div><div class="pv-so"></div></div>
+                    <button type="button" class="btn3d js-3d-form">&#128085; Xem áo 3D (xoay, phóng to, đổi góc nhìn)</button>
+                    <button type="button" class="btn mini js-export-print-pdf">Xuất PDF</button>
+                    <div class="in-pdf-status" role="status" aria-live="polite"></div>
+                    <div class="in-note">Tên và số được in lên lưng áo <b>đúng như bạn nhập</b>. Có thể chỉ in tên hoặc chỉ in số. Áo in theo yêu cầu <b>không áp dụng đổi trả</b> và không hủy được khi đã đưa vào in. Số áo/tên áp dụng cho <b>tất cả áo trong dòng này</b>; muốn in tên khác, hãy thêm sản phẩm vào giỏ thành dòng riêng.</div>
+                    <div class="in-total"></div>
+                    <button type="submit" name="action" value="setPrint" class="btn mini">${item.coIn ? 'Cập nhật nội dung in' : 'Lưu yêu cầu in'}</button>
+                  </div>
+                </form>
+              </td>
+            </tr>
+            </c:if>
+            <c:if test="${not empty dsLoaiAo and not khongInMap[item.magiohang]}">
+            <%-- ===== LOẠI ÁO: dự phòng / thủ môn / đội trưởng / ban huấn luyện / không in tên và số. Phụ thu do SERVER lấy từ bảng loaiao ===== --%>
+            <tr class="loai-row">
+              <td></td>
+              <td colspan="7">
+                <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:8px 12px;border:1px dashed #b8c4d6;border-radius:0;background:rgba(80,110,160,.06);font-size:13px;">
+                  <form action="${pageContext.request.contextPath}/giohangservlet" method="post" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0;">
+                    <input type="hidden" name="action" value="setLoaiAo">
+                    <input type="hidden" name="magiohang" value="${item.magiohang}">
+                    <label style="font-weight:600;">&#9917; Loại áo</label>
+                    <select name="loaiao" onchange="var c=this.form.querySelector('.loai-cd');c.style.display=this.value==='BANHUANLUYEN'?'inline-block':'none';">
+                      <option value="">Áo cầu thủ thường</option>
+                      <c:forEach var="la" items="${dsLoaiAo}">
+                        <option value="${la.ma}" ${item.loaiao == la.ma ? 'selected' : ''}><c:out value="${la.ten}"/><c:if test="${la.phuthu > 0}"> (+<fmt:formatNumber value="${la.phuthu}" type="number" groupingUsed="true"/>đ/áo)</c:if></option>
+                      </c:forEach>
+                    </select>
+                    <input type="text" name="chucdanh" class="loai-cd" maxlength="30" autocomplete="off" placeholder="Chức danh (VD: HLV trưởng)"
+                           value="<c:out value='${item.chucdanh}'/>" style="display:${item.loaiao == 'BANHUANLUYEN' ? 'inline-block' : 'none'};min-width:190px;">
+                    <button type="submit" class="btn mini">Lưu loại áo</button>
+                  </form>
+                  <c:if test="${empty item.loaiao or item.loaiao == 'DUBI'}">
+                    <form action="${pageContext.request.contextPath}/giohangservlet" method="post" style="display:flex;gap:6px;align-items:center;margin:0;">
+                      <input type="hidden" name="action" value="duPhong">
+                      <input type="hidden" name="magiohang" value="${item.magiohang}">
+                      <input type="number" name="soluong" value="1" min="1" max="50" style="width:64px;">
+                      <button type="submit" class="btn mini" title="Tạo thêm dòng áo dự phòng giống dòng này (cùng size, cùng tên / số in)">+ Thêm áo dự phòng</button>
+                    </form>
+                  </c:if>
+                  <c:if test="${item.loaiao == 'KHONGIN'}"><small style="color:#7a5b00;">Áo trơn: không in tên, số. Muốn in hãy đổi loại áo.</small></c:if>
+                  <c:if test="${item.loaiao == 'BANHUANLUYEN'}"><small style="color:#7a5b00;">In tên + chức danh, không in số.</small></c:if>
+                </div>
+              </td>
+            </tr>
+            </c:if>
           </c:forEach>
         </tbody>
       </table>
@@ -110,6 +223,14 @@
 
     <div class="summary">
       <h3>Tóm tắt đơn hàng</h3>
+
+      <c:if test="${not empty quaTangDuocNhan}">
+        <div class="voucher-success" style="margin:10px 0;padding:12px;border:1px solid #d6c28e;border-radius:0;background:#fff9e8;color:#71520c">
+          <i class="fa-solid fa-gift"></i> Đơn hàng được tặng <b><c:out value="${quaTangDuocNhan.tenQua}"/></b>
+          <c:if test="${not empty quaTangDuocNhan.moTa}"><br><small><c:out value="${quaTangDuocNhan.moTa}"/></small></c:if>
+          <br><small>Quà sẽ được xác nhận cùng đơn hàng khi đặt thành công.</small>
+        </div>
+      </c:if>
 
       <%-- Mã giảm giá --%>
       <form class="voucher-form" action="${pageContext.request.contextPath}/giohangservlet" method="post">
@@ -212,7 +333,29 @@
                     alert("Vui lòng chọn ít nhất 1 sản phẩm để thanh toán!");
                     return false;
                 }
-                return true;
+                // Chạy hiệu ứng xe đẩy trước khi gửi form checkout như bình thường.
+                e.preventDefault();
+                if (window.checkoutAnimationRunning) return false;
+                window.checkoutAnimationRunning = true;
+
+                const checkoutForm = e.currentTarget;
+                const checkoutButton = checkoutForm.querySelector(".btn-checkout");
+                const overlay = document.createElement("div");
+                overlay.className = "checkout-overlay";
+                overlay.setAttribute("role", "status");
+                overlay.setAttribute("aria-live", "polite");
+                overlay.innerHTML = '<div class="checkout-message"><span class="checkout-kicker">LODI · CHECKOUT</span><b>Đang chuẩn bị đơn hàng</b><small>Bạn sắp đến bước nhập thông tin nhận hàng</small></div><div class="checkout-lane"><span class="checkout-lane-line"></span><span class="checkout-ball" aria-hidden="true">⚽</span><span class="checkout-cart" aria-hidden="true">🛒<i>LODI</i></span></div>';
+                document.body.appendChild(overlay);
+                if (checkoutButton) {
+                    checkoutButton.disabled = true;
+                    checkoutButton.textContent = "Đang chuyển đến thanh toán…";
+                }
+
+                const animationDelay = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 80 : 1500;
+                window.setTimeout(function () {
+                    checkoutForm.submit();
+                }, animationDelay);
+                return false;
             }
 
             // FIX MỚI: nút "Xóa sản phẩm đã chọn" ở phía trên bảng - dùng
@@ -264,6 +407,94 @@
                 input.value = n;
             }
 
+            // ============ IN ÁO THEO YÊU CẦU (chọn trong giỏ hàng, không bắt buộc) ============
+            // Chỉ để xem trước + gửi lên server; server kiểm tra lại toàn bộ và tự tính phí in.
+            function vnd(n) { return n.toLocaleString("vi-VN") + "đ"; }
+            function doSang(hex) {
+                const r = parseInt(hex.substr(1, 2), 16), g = parseInt(hex.substr(3, 2), 16), b = parseInt(hex.substr(5, 2), 16);
+                return (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+            }
+            document.querySelectorAll("form.in-box").forEach(function (box) {
+                const chk = box.querySelector(".in-chk");
+                const ten = box.querySelector(".in-ten"), so = box.querySelector(".in-so");
+                const pv = box.querySelector(".in-preview");
+                const pvTen = box.querySelector(".pv-ten"), pvSo = box.querySelector(".pv-so");
+                const total = box.querySelector(".in-total");
+                const mauThietKe = box.querySelector(".in-design-select");
+                const base = parseInt(box.getAttribute("data-base"), 10) || 0;
+                const qtyInput = document.getElementById(box.getAttribute("data-qty"));
+                const kieuChon = () => box.querySelector('input[name="mathietke"]:checked');
+
+                function render() {
+                    const k = kieuChon();
+                    box.querySelectorAll(".in-kieu").forEach(l => l.classList.toggle("sel", !!k && l.contains(k)));
+                    pvTen.textContent = ten.value.trim() || "TÊN IN";
+                    pvSo.textContent = so.value.trim() || "10";
+                    pvTen.style.opacity = ten.value.trim() ? 1 : 0.3;
+                    pvSo.style.opacity = so.value.trim() ? 1 : 0.3;
+                    if (k) {
+                        const mau = k.getAttribute("data-mau");
+                        pvTen.style.color = mau; pvSo.style.color = mau;
+                        pv.className = "in-preview fb-" + k.getAttribute("data-font");
+                        pv.style.background = doSang(mau) < 0.4 ? "#e9e6dd" : "#2a2a2e";
+                        const phiKieu = parseInt(k.getAttribute("data-phi"), 10) || 0;
+                        const phiMau = mauThietKe && mauThietKe.selectedOptions.length
+                                ? (parseInt(mauThietKe.selectedOptions[0].getAttribute("data-phi"), 10) || 0) : 0;
+                        const phi = phiKieu + phiMau;
+                        const qty = qtyInput ? (parseInt(qtyInput.value, 10) || 1) : 1;
+                        total.textContent = "Phí kiểu in +" + vnd(phiKieu) + " · thiết kế +" + vnd(phiMau) + "/áo · Đơn giá sau khi in: " + vnd(base + phi)
+                                + " \u00B7 Tạm tính (" + qty + " áo): " + vnd((base + phi) * qty);
+                    }
+                }
+
+                chk.addEventListener("change", function () {
+                    if (chk.checked) {
+                        box.classList.add("on");
+                        render();
+                    } else if (box.getAttribute("data-coin") === "true") {
+                        // Đang có in mà khách bỏ tích -> bỏ in luôn (server trừ lại phí in khỏi đơn giá)
+                        if (confirm("Bỏ in tên & số cho sản phẩm này?")) {
+                            const h = document.createElement("input");
+                            h.type = "hidden"; h.name = "action"; h.value = "clearPrint";
+                            box.appendChild(h);
+                            box.submit();
+                        } else {
+                            chk.checked = true;
+                        }
+                    } else {
+                        box.classList.remove("on");
+                    }
+                });
+                box.querySelectorAll('input[name="mathietke"]').forEach(r => r.addEventListener("change", render));
+                if (mauThietKe) {
+                    mauThietKe.addEventListener("change", function () {
+                        const mau = mauThietKe.selectedOptions[0];
+                        const clbInput = box.querySelector(".in-clb-yeu-cau");
+                        if (clbInput && mau && mau.dataset.clb) clbInput.value = mau.dataset.clb;
+                        if (mau && mau.dataset.ten) {
+                            ten.value = mau.dataset.ten;
+                            so.value = mau.dataset.so || "";
+                        }
+                        render();
+                    });
+                }
+                ten.addEventListener("input", function () {
+                    ten.value = ten.value.toUpperCase().replace(/[^\p{L} .'\-]/gu, "");
+                    render();
+                });
+                so.addEventListener("input", function () { so.value = so.value.replace(/\D/g, ""); render(); });
+                if (qtyInput) qtyInput.addEventListener("input", render);
+                box.addEventListener("submit", function (e) {
+                    const act = e.submitter ? e.submitter.value : "setPrint";
+                    if (act !== "setPrint") return;
+                    const t = ten.value.trim().replace(/\s+/g, " "), n = so.value.trim();
+                    if (!kieuChon()) { e.preventDefault(); alert("Vui lòng chọn một kiểu in."); return; }
+                    if (!t && !n) { e.preventDefault(); alert("Hãy nhập tên hoặc số áo muốn in."); return; }
+                    if (t && !/^[\p{L} .'\-]+$/u.test(t)) { e.preventDefault(); alert("Tên in chỉ gồm chữ cái, khoảng trắng và dấu . ' -"); return; }
+                    if (n && !/^\d{1,2}$/.test(n)) { e.preventDefault(); alert("Số áo phải là số từ 0 đến 99."); }
+                });
+                render();
+            });
             // ============ USER MENU DROPDOWN (đồng bộ) ============
             const userMenu = document.getElementById("userMenu");
             if (userMenu) {
@@ -332,5 +563,8 @@
                 });
             }
         </script>
+<script src="${pageContext.request.contextPath}/js/jspdf.umd.min.js"></script>
+<script src="${pageContext.request.contextPath}/js/lodi-giohang-pdf.js"></script>
+<script src="${pageContext.request.contextPath}/js/lodi-xem3d.js" charset="UTF-8"></script>
 </body>
 </html>

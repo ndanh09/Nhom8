@@ -7,6 +7,9 @@ public class dangkytaikhoan {
     private String sodienthoai; // Thêm thuộc tính mới
     private String diachi; // Địa chỉ nhận hàng mặc định (lưu để tự điền lần thanh toán sau)
     private String trangthai; // Trạng thái tài khoản: "Đang hoạt động" / "Đã khóa"
+    private String avatar; // Tên file ảnh đại diện (NULL = dùng ảnh mặc định). Xem migration_hoso_khachhang.sql
+    private java.util.Date updatedAt; // Thời điểm khách cập nhật hồ sơ gần nhất (NULL = chưa cập nhật)
+    private int diem; // Điểm thưởng (chỉ đọc, hiển thị ở trang cá nhân)
 
     public dangkytaikhoan() {
     }
@@ -73,5 +76,29 @@ public class dangkytaikhoan {
 
     public void setDiachi(String diachi) {
         this.diachi = diachi;
+    }
+
+    public String getAvatar() {
+        return avatar;
+    }
+
+    public void setAvatar(String avatar) {
+        this.avatar = avatar;
+    }
+
+    public java.util.Date getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public void setUpdatedAt(java.util.Date updatedAt) {
+        this.updatedAt = updatedAt;
+    }
+
+    public int getDiem() {
+        return diem;
+    }
+
+    public void setDiem(int diem) {
+        this.diem = diem;
     }
 }

@@ -22,7 +22,6 @@ import util.AdminGuard;
 public class nguoibanservlet extends HttpServlet {
 
     nguoibandao dao = new nguoibandao();
-    modeldao.quanlykhohangdao khoDao = new modeldao.quanlykhohangdao();
 
     // Đọc giá tiền từ form: bỏ dấu chấm/phẩy ngăn cách ("1.500.000" -> 1500000).
     // Sai định dạng hoặc <= 0 thì ném IllegalArgumentException để hiện thông báo rõ ràng.
@@ -48,6 +47,7 @@ public class nguoibanservlet extends HttpServlet {
         if (!AdminGuard.kiemTraQuanLy(request, response)) {
             return;
         }
+        request.setAttribute("csrfToken", util.CsrfToken.getOrCreate(request));
 
         // Danh sách đã GỘP theo mã gốc: mỗi sản phẩm chỉ còn 1 dòng đại diện,
         // không hiện riêng từng size nữa (xem chi tiết size ở trang Quản lý size).
@@ -63,6 +63,10 @@ public class nguoibanservlet extends HttpServlet {
         if (!AdminGuard.kiemTraQuanLy(request, response)) {
             return;
         }
+        if (!util.CsrfToken.isValid(request)) {
+            response.sendError(HttpServletResponse.SC_FORBIDDEN, "Yêu cầu không hợp lệ.");
+            return;
+        }
 
         request.setCharacterEncoding("UTF-8");
         response.setCharacterEncoding("UTF-8");
@@ -75,10 +79,13 @@ public class nguoibanservlet extends HttpServlet {
                 if (magoc == null || magoc.trim().isEmpty()) {
                     magoc = request.getParameter("masanpham");
                 }
-                dao.xoaNhom(magoc);
-                // Sản phẩm bị xóa thì dọn luôn lượt yêu thích + cấu hình Top của sản phẩm đó.
-                new YeuThichDAO().xoaTheoMagoc(magoc);
-                session.setAttribute("success", "Xoá sản phẩm thành công (đã xoá toàn bộ các size)!");
+                if (dao.xoaNhomVaKho(magoc)) {
+                    // Sản phẩm bị xóa thì dọn luôn lượt yêu thích + cấu hình Top của sản phẩm đó.
+                    new YeuThichDAO().xoaTheoMagoc(magoc);
+                    session.setAttribute("success", "Xoá sản phẩm thành công (đã xoá toàn bộ size và dòng kho liên quan)!");
+                } else {
+                    session.setAttribute("error", "Không xóa được sản phẩm hoặc kho liên quan, vui lòng thử lại.");
+                }
             } else if ("update".equals(action)) {
                 // Sửa ở trang Quản lý sản phẩm chỉ sửa thông tin CHUNG (tên, ảnh, danh
                 // mục, giá, ngày bán, trạng thái) và áp dụng cho TẤT CẢ size cùng lúc.
@@ -162,13 +169,10 @@ public class nguoibanservlet extends HttpServlet {
                         }
                         nguoiban spMoi = new nguoiban(masanphamBienThe, masanpham, tensanpham, filename, soluongSize, kichco, giasanpham, ngayban, trangthai, danhmuc);
                         // FIX: trước đây dao.them() nuốt lỗi SQL nên vẫn báo "thêm thành công" dù chưa lưu được.
-                        if (!dao.them(spMoi)) {
+                        if (!dao.themVaTaoKho(spMoi, "Người bán")) {
                             thatBai.add(masanphamBienThe);
                             continue;
                         }
-                        // Đồng bộ: sản phẩm/size vừa thêm sẽ tự tạo (hoặc cộng dồn) dòng
-                        // tương ứng trong Kho hàng, SL Nhập lấy đúng số lượng người bán vừa nhập.
-                        khoDao.themHoacCongDon(masanphamBienThe, soluongSize, "Người bán");
                         daThem.add(kichco);
                     }
                     if (!thatBai.isEmpty()) {

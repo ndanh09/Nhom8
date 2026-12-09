@@ -149,11 +149,13 @@ public class QuanLySizeServlet extends HttpServlet {
                             soluongMoi, spCu.getKichco(), giaMoi, spCu.getNgayban(), spCu.getTrangthai(), spCu.getDanhmuc());
                     dao.sua(spCapNhat);
 
-                    // Chỉ đồng bộ Kho hàng khi số lượng TĂNG (coi như 1 đợt nhập hàng mới).
+                    // Số lượng TĂNG = coi như 1 đợt nhập mới (cộng SL nhập). Sau đó luôn ép SL tồn của dòng kho
+                    // bằng đúng số vừa sửa ở đây (kể cả khi giảm) để Kho hàng và Quản lý sản phẩm không lệch nhau.
                     int chenhLech = soluongMoi - spCu.getSoluongsanpham();
                     if (chenhLech > 0) {
                         khoDao.themHoacCongDon(masanpham, chenhLech, "Người bán");
                     }
+                    khoDao.dongBoTon(masanpham);
                     session.setAttribute("success", "Cập nhật size \"" + spCu.getKichco() + "\" thành công!");
                 }
             } else if ("delete".equals(action)) {

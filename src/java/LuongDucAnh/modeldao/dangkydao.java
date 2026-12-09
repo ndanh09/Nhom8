@@ -21,8 +21,9 @@ public class dangkydao {
     public ArrayList<dangkytaikhoan> dktk(String keyword){
         ArrayList<dangkytaikhoan> list = new ArrayList<>();
         boolean coTuKhoa = keyword != null && !keyword.trim().isEmpty();
-        // Lấy rõ tên cột kể cả diachi để tránh lệch cột khi bảng có thêm cột mới
-        String sql = "SELECT email, hoten, matkhau, sodienthoai, diachi, trangthai FROM dangky "
+        // Lấy rõ tên cột kể cả diachi để tránh lệch cột khi bảng có thêm cột mới.
+        // KHÔNG lấy cột matkhau: danh sách này chỉ để hiển thị cho Admin (trang /qtv), không được lộ mật khẩu.
+        String sql = "SELECT email, hoten, sodienthoai, diachi, trangthai FROM dangky "
                 + (coTuKhoa ? "WHERE hoten LIKE ? OR email LIKE ? " : "");
         try (Connection con = dbconnect.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
@@ -36,7 +37,7 @@ public class dangkydao {
                     dangkytaikhoan kh = new dangkytaikhoan(
                             rs.getString("email"),
                             rs.getString("hoten"),
-                            rs.getString("matkhau"),
+                            null,
                             rs.getString("sodienthoai"),
                             rs.getString("diachi"));
                     kh.setTrangthai(rs.getString("trangthai"));
@@ -51,15 +52,17 @@ public class dangkydao {
 
     // FIX: trả về boolean (trước đây void và nuốt lỗi nên servlet luôn báo "đăng ký thành công").
     public boolean dk(dangkytaikhoan dktk){
-        // Khai báo rõ tên cột (bao gồm diachi) thay vì INSERT INTO dangky VALUES(?,?,?,?)
-        String sql = "INSERT INTO dangky (email, hoten, matkhau, sodienthoai, diachi) VALUES(?,?,?,?,?)";
+        String sql = "INSERT INTO dangky (email, hoten, matkhau, sodienthoai, diachi) "
+                + "SELECT ?,?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM dangky WHERE LOWER(email)=LOWER(?))";
         try (Connection con = dbconnect.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
+            con.setTransactionIsolation(Connection.TRANSACTION_SERIALIZABLE);
             ps.setString(1, dktk.getEmail());
             ps.setString(2, dktk.getHoten());
             ps.setString(3, dktk.getMatkhau());
             ps.setString(4, dktk.getSodienthoai());
-            ps.setString(5, dktk.getDiachi()); // Có thể null nếu form không nhập
+            ps.setString(5, dktk.getDiachi());
+            ps.setString(6, dktk.getEmail());
             return ps.executeUpdate() > 0;
         } catch (Exception e) {
             e.printStackTrace();
@@ -114,7 +117,8 @@ public class dangkydao {
 
     // Lấy thông tin đã lưu của khách hàng (họ tên, sđt, địa chỉ) để tự điền lúc thanh toán
     public dangkytaikhoan layThongTin(String email){
-        String sql = "SELECT email, hoten, matkhau, sodienthoai, diachi FROM dangky WHERE email = ?";
+        // Không lấy matkhau: chỉ dùng để tự điền họ tên / sđt / địa chỉ lúc thanh toán.
+        String sql = "SELECT email, hoten, sodienthoai, diachi FROM dangky WHERE email = ?";
         try (Connection con = dbconnect.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setString(1, email);
@@ -123,7 +127,7 @@ public class dangkydao {
                     return new dangkytaikhoan(
                             rs.getString("email"),
                             rs.getString("hoten"),
-                            rs.getString("matkhau"),
+                            null,
                             rs.getString("sodienthoai"),
                             rs.getString("diachi")
                     );

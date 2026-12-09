@@ -98,6 +98,7 @@
 .badge{display:inline-block;padding:4px 12px;border-radius:20px;font-size:12.5px;font-weight:bold;border:1px solid;white-space:nowrap}
 .badge.status-pending{color:#8a6a1c;background:#fbf3dc;border-color:#ead594}
 .badge.status-shipping{color:#17407a;background:#eaf1fb;border-color:#b5cdee}
+.badge.status-confirmed{color:#0f5b52;background:#e6f6f3;border-color:#a9dcd4}
 .badge.status-delivered{color:#6b4a05;background:#fff6e0;border-color:#f0d58a}
 .badge.status-completed{color:#17502c;background:#e8f5ec;border-color:#a9d9b8}
 .badge.status-cancelled{color:#7a1c16;background:#fdecea;border-color:#f3b6b1}

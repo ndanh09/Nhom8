@@ -228,6 +228,56 @@ public class nguoidungservlet extends HttpServlet {
                     return;
                 }
 
+                // FLASH SALE: giá sp.getGiasanpham() bên dưới đã là giá sau giảm (do nguoidungdao áp dụng ở server).
+                // Sản phẩm có giới hạn suất thì không cho thêm quá số suất còn lại.
+                if (sp.isFlash() && sp.getConlaiflash() >= 0 && soluong > sp.getConlaiflash()) {
+                    out.print(jsonLoi("Chương trình Flash Sale chỉ còn " + sp.getConlaiflash() + " suất cho sản phẩm này!"));
+                    out.flush();
+                    return;
+                }
+
+                // IN ÁO THEO YÊU CẦU (tùy chọn): tên + số + kiểu in. Kiểm tra và tính phí hoàn toàn ở server.
+                String tenIn = "";
+                String soIn = "";
+                model.KieuIn kieuIn = null;
+                String tenInRaw = request.getParameter("tenin");
+                String soInRaw = request.getParameter("soin");
+                String kieuRaw = request.getParameter("mathietke");
+                boolean muonIn = (kieuRaw != null && !kieuRaw.trim().isEmpty())
+                        || (tenInRaw != null && !tenInRaw.trim().isEmpty())
+                        || (soInRaw != null && !soInRaw.trim().isEmpty());
+                if (muonIn) {
+                    String tenChuan = modeldao.InAnDAO.chuanHoaTen(tenInRaw);
+                    String soChuan = modeldao.InAnDAO.chuanHoaSo(soInRaw);
+                    if (tenChuan == null) {
+                        out.print(jsonLoi("Tên in không hợp lệ! Tối đa " + modeldao.InAnDAO.TEN_TOI_DA
+                                + " ký tự, chỉ gồm chữ cái, khoảng trắng và dấu . ' -"));
+                        out.flush();
+                        return;
+                    }
+                    if (soChuan == null) {
+                        out.print(jsonLoi("Số áo phải là số từ 0 đến 99!"));
+                        out.flush();
+                        return;
+                    }
+                    if (tenChuan.isEmpty() && soChuan.isEmpty()) {
+                        out.print(jsonLoi("Hãy nhập tên hoặc số áo muốn in!"));
+                        out.flush();
+                        return;
+                    }
+                    try {
+                        kieuIn = new modeldao.InAnDAO().layKieu(Integer.parseInt(kieuRaw.trim()));
+                    } catch (Exception e) {
+                        kieuIn = null;
+                    }
+                    if (kieuIn == null || !kieuIn.isTrangthai()) {
+                        out.print(jsonLoi("Kiểu in đã chọn không còn được bán, vui lòng chọn kiểu khác!"));
+                        out.flush();
+                        return;
+                    }
+                    tenIn = tenChuan;
+                    soIn = soChuan;
+                }
                 HttpSession session = request.getSession();
                 String makhachhang = (String) session.getAttribute("email");
 
@@ -258,7 +308,17 @@ public class nguoidungservlet extends HttpServlet {
                             soluong,
                             kichco,
                             sp.getGiasanpham()
+
                     );
+
+                    // IN ÁO THEO YÊU CẦU: phí in cộng thẳng vào đơn giá của dòng giỏ (giaban).
+                    if (kieuIn != null) {
+                        item.setTenin(tenIn);
+                        item.setSoin(soIn);
+                        item.setMathietke(kieuIn.getMakieu());
+                        item.setPhiin(kieuIn.getPhi());
+                        item.setGiaban(sp.getGiasanpham() + kieuIn.getPhi());
+                    }
 
                     if (ghDAO.activeThemGioHang(item)) {
                         out.print("{\"success\":true}");
@@ -294,4 +354,4 @@ public class nguoidungservlet extends HttpServlet {
     public String getServletInfo() {
         return "Short description";
     }
-}
+}

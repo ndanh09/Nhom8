@@ -19,6 +19,7 @@ import model.GioHang;
 import model.PhieuGiamGia;
 import model.nguoidung;
 
+import modeldao.FlashSaleDAO;
 import modeldao.GioHangDAO;
 import modeldao.PhieuGiamGiaDAO;
 import modeldao.nguoidungdao;
@@ -28,7 +29,9 @@ import modeldao.nguoidungdao;
 public class giohangservlet extends HttpServlet {
 
     private GioHangDAO ghDAO = new GioHangDAO();
+    private FlashSaleDAO flashDAO = new FlashSaleDAO();   // FLASH SALE
     private PhieuGiamGiaDAO pggDAO = new PhieuGiamGiaDAO();
+    private modeldao.QuaTangKemDAO quaTangDAO = new modeldao.QuaTangKemDAO();
     private nguoidungdao spDAO = new nguoidungdao();
 
     // Gom danh sách sản phẩm về 1 dòng đại diện / 1 tên sản phẩm,
@@ -88,6 +91,11 @@ public class giohangservlet extends HttpServlet {
             return;
         }
 
+        // FLASH SALE: đưa giá từng dòng trong giỏ về đúng giá hiện tại (Flash Sale vừa bắt đầu / đã kết thúc / hết suất).
+        if (flashDAO.dongBoGiaGioHang(makhachhang) > 0) {
+            toastInfo(request, "Giá một số sản phẩm trong giỏ đã được cập nhật theo chương trình Flash Sale hiện tại.");
+        }
+
         ArrayList<GioHang> listCart = ghDAO.getDanhSachGioHang(makhachhang);
 
         // FIX: với mỗi dòng trong giỏ, tra đúng danh sách size mà sản phẩm
@@ -105,6 +113,18 @@ public class giohangservlet extends HttpServlet {
         }
 
         request.setAttribute("sizeMap", sizeMap);
+        // IN ÁO THEO YÊU CẦU (không bắt buộc): các kiểu in đang bán để khách chọn ngay trong giỏ hàng.
+        request.setAttribute("dsKieuIn", new modeldao.InAnDAO().layKieuDangBan());
+        // LOẠI ÁO: dự phòng / thủ môn / đội trưởng / ban huấn luyện / không in (cấu hình ở bảng loaiao)
+        request.setAttribute("dsLoaiAo", new modeldao.LoaiAoDAO().layDangBan());
+        request.setAttribute("dsMauThietKeClb", new modeldao.ThietKeInDAO().layDanhSachMauDangBan());
+        // Phụ kiện không in được tên / số -> JSP ẩn khung in ở các dòng này.
+        java.util.Set<String> maPhuKien = ghDAO.layMaPhuKien();
+        Map<Integer, Boolean> khongInMap = new HashMap<>();
+        for (GioHang it : listCart) {
+            khongInMap.put(it.getMagiohang(), maPhuKien.contains(it.getMasanpham()));
+        }
+        request.setAttribute("khongInMap", khongInMap);
 
         // Toàn bộ danh sách sản phẩm (bên trang nguoidung) để ô tìm kiếm
         // gợi ý theo sản phẩm toàn hệ thống, không chỉ sản phẩm trong giỏ.
@@ -151,12 +171,15 @@ public class giohangservlet extends HttpServlet {
         // FIX: tổng tiền hàng / giảm giá / thành tiền chỉ tính trên các sản
         // phẩm ĐANG ĐƯỢC CHỌN, không phải toàn bộ giỏ hàng.
         int totalCartPrice = 0;
+        int selectedQuantity = 0;
 
         for (GioHang item : listCart) {
             if (selectedIds.contains(item.getMagiohang())) {
                 totalCartPrice += item.getGiaban() * item.getSoluong();
+                if (!maPhuKien.contains(item.getMasanpham())) selectedQuantity += item.getSoluong();
             }
         }
+        request.setAttribute("quaTangDuocNhan", quaTangDAO.layQuaTangApDung(selectedQuantity, totalCartPrice));
 
         String maGiamGia = (String) session.getAttribute("maGiamGia");
 
@@ -247,7 +270,8 @@ public class giohangservlet extends HttpServlet {
 
                     if (masanphamMoi != null) {
                         int tonKho = ghDAO.getTonKho(masanphamMoi);
-                        if (soluong > tonKho) {
+                        int cacDongKhac = ghDAO.tongSoLuongTrongGio(makhachhang, masanphamMoi, magiohang);
+                        if (soluong + cacDongKhac > tonKho) {
                             conHang = false;
                         }
                     } else {
@@ -272,6 +296,146 @@ public class giohangservlet extends HttpServlet {
                 } else {
                     toastError(request, "Cập nhật giỏ hàng thất bại! Số lượng không hợp lệ.");
                 }
+
+            } else if ("setPrint".equals(action)) {
+
+                // IN ÁO THEO YÊU CẦU: khách chọn in cho 1 dòng trong giỏ (kiểu in/font + tên + số).
+                // Mọi thứ đều được kiểm tra lại ở server, phí in lấy từ bảng kieuin chứ không tin dữ liệu từ form.
+                int magiohang = Integer.parseInt(request.getParameter("magiohang"));
+                String ten = modeldao.InAnDAO.chuanHoaTen(request.getParameter("tenin"));
+                String so = modeldao.InAnDAO.chuanHoaSo(request.getParameter("soin"));
+
+                model.KieuIn kieu = null;
+                try {
+                    kieu = new modeldao.InAnDAO().layKieu(Integer.parseInt(request.getParameter("mathietke").trim()));
+                } catch (Exception ignore) {
+                }
+
+                Integer phiMauThietKe = null; // null = giữ phụ phí mẫu đang lưu trong giỏ
+                String idMau = request.getParameter("thietKeClbId");
+                String loiMau = null;
+                if (idMau != null && !idMau.trim().isEmpty()) {
+                    try {
+                        int id = Integer.parseInt(idMau.trim());
+                        if (id == 0) {
+                            phiMauThietKe = 0; // khách chủ động bỏ phụ phí thiết kế CLB
+                        } else if (id > 0) {
+                            model.ThietKeIn mau = new modeldao.ThietKeInDAO().layTheoId(id);
+                            if (mau == null || !mau.isDangBan()) {
+                                loiMau = "Mẫu áo đã ngừng bán hoặc không còn tồn tại. Vui lòng chọn mẫu khác.";
+                            } else {
+                                phiMauThietKe = mau.getGiain();
+                            }
+                        } else {
+                            loiMau = "Mẫu thiết kế không hợp lệ.";
+                        }
+                    } catch (NumberFormatException e) {
+                        loiMau = "Mẫu thiết kế không hợp lệ.";
+                    }
+                }
+
+                GioHang dongHienTai = ghDAO.layMotDong(magiohang, makhachhang);
+                String loaiHienTai = dongHienTai == null ? null : dongHienTai.getLoaiao();
+
+                if (ghDAO.laDongPhuKien(magiohang, makhachhang)) {
+                    toastError(request, "Phụ kiện không hỗ trợ in tên / số!");
+                } else if (model.LoaiAo.KHONG_IN.equals(loaiHienTai)) {
+                    toastError(request, "Dòng này đang là \"Áo không in tên và số\". Hãy đổi loại áo trước nếu muốn in.");
+                } else if (model.LoaiAo.BAN_HUAN_LUYEN.equals(loaiHienTai) && so != null && !so.isEmpty()) {
+                    toastError(request, "Áo ban huấn luyện không in số áo. Hãy để trống ô số, chỉ in tên và chức danh.");
+                } else if (ten == null) {
+                    toastError(request, "Tên in không hợp lệ! Tối đa " + modeldao.InAnDAO.TEN_TOI_DA
+                            + " ký tự, chỉ gồm chữ cái, khoảng trắng và dấu . ' -");
+                } else if (so == null) {
+                    toastError(request, "Số áo phải là số từ 0 đến 99!");
+                } else if (ten.isEmpty() && so.isEmpty()) {
+                    toastError(request, "Hãy nhập tên hoặc số áo muốn in!");
+                } else if (kieu == null || !kieu.isTrangthai()) {
+                    toastError(request, "Kiểu in đã chọn không còn được bán, vui lòng chọn kiểu khác!");
+                } else if (loiMau != null) {
+                    toastError(request, loiMau);
+                } else if (ghDAO.datIn(magiohang, makhachhang, ten, so, kieu, phiMauThietKe)) {
+                    toastSuccess(request, "Đã lưu yêu cầu in. Phụ phí được tính từ kiểu in và mẫu thiết kế CLB đã chọn.");
+                } else {
+                    toastError(request, "Không lưu được yêu cầu in, vui lòng thử lại!");
+                }
+
+            } else if ("setLoaiAo".equals(action)) {
+
+                // LOẠI ÁO: khách chọn loại cho 1 dòng giỏ. Phụ thu lấy từ bảng loaiao, không tin dữ liệu form.
+                int magiohang = Integer.parseInt(request.getParameter("magiohang"));
+                String ma = request.getParameter("loaiao") == null ? "" : request.getParameter("loaiao").trim();
+                String chucDanh = modeldao.LoaiAoDAO.chuanHoaChucDanh(request.getParameter("chucdanh"));
+                modeldao.LoaiAoDAO loaiDAO = new modeldao.LoaiAoDAO();
+                model.LoaiAo loai = ma.isEmpty() ? null : loaiDAO.layTheoMa(ma);
+                GioHang dong = ghDAO.layMotDong(magiohang, makhachhang);
+
+                if (dong == null) {
+                    toastError(request, "Không tìm thấy sản phẩm trong giỏ hàng!");
+                } else if (ghDAO.laDongPhuKien(magiohang, makhachhang)) {
+                    toastError(request, "Phụ kiện không có loại áo!");
+                } else if (!ma.isEmpty() && (loai == null || !loai.isTrangthai())) {
+                    toastError(request, "Loại áo đã chọn không còn được bán, vui lòng chọn loại khác!");
+                } else if (chucDanh == null) {
+                    toastError(request, "Chức danh không hợp lệ! Tối đa " + modeldao.LoaiAoDAO.CHUC_DANH_TOI_DA
+                            + " ký tự, chỉ gồm chữ cái, khoảng trắng và dấu . ' -");
+                } else if (loai != null && model.LoaiAo.BAN_HUAN_LUYEN.equals(loai.getMa()) && chucDanh.isEmpty()) {
+                    toastError(request, "Áo ban huấn luyện cần nhập chức danh (VD: HLV trưởng, Trợ lý HLV).");
+                } else if (loai != null && model.LoaiAo.BAN_HUAN_LUYEN.equals(loai.getMa())
+                        && dong.getSoin() != null && !dong.getSoin().isEmpty()) {
+                    toastError(request, "Áo ban huấn luyện không in số áo. Hãy bỏ in rồi in lại chỉ tên và chức danh.");
+                } else if (ghDAO.datLoaiAo(magiohang, makhachhang, loai, chucDanh)) {
+                    toastSuccess(request, loai == null
+                            ? "Đã bỏ loại áo, dòng này về áo cầu thủ thường."
+                            : "Đã chọn loại \"" + loai.getTen() + "\" cho dòng này."
+                              + (loai.getPhuthu() > 0 ? " Phụ thu " + String.format("%,d", loai.getPhuthu()) + "đ/áo đã được cộng vào đơn giá." : "")
+                              + (model.LoaiAo.KHONG_IN.equals(loai.getMa()) ? " Nội dung in (nếu có) đã được bỏ." : ""));
+                } else {
+                    toastError(request, "Không lưu được loại áo, vui lòng thử lại!");
+                }
+
+            } else if ("duPhong".equals(action)) {
+
+                // LOẠI ÁO: thêm áo DỰ PHÒNG = tạo dòng mới sao chép sản phẩm / size / nội dung in của dòng đang chọn.
+                int magiohang = Integer.parseInt(request.getParameter("magiohang"));
+                int soLuong;
+                try {
+                    soLuong = Integer.parseInt(request.getParameter("soluong").trim());
+                } catch (Exception e) {
+                    soLuong = 0;
+                }
+                model.LoaiAo duPhong = new modeldao.LoaiAoDAO().layTheoMa(model.LoaiAo.DU_BI);
+                GioHang dong = ghDAO.layMotDong(magiohang, makhachhang);
+
+                if (dong == null) {
+                    toastError(request, "Không tìm thấy sản phẩm trong giỏ hàng!");
+                } else if (ghDAO.laDongPhuKien(magiohang, makhachhang)) {
+                    toastError(request, "Phụ kiện không có áo dự phòng!");
+                } else if (soLuong < 1 || soLuong > 50) {
+                    toastError(request, "Số áo dự phòng phải từ 1 đến 50!");
+                } else if (duPhong == null || !duPhong.isTrangthai()) {
+                    toastError(request, "Loại \"Áo dự phòng\" hiện không được bán.");
+                } else if (dong.isCoLoai() && !model.LoaiAo.DU_BI.equals(dong.getLoaiao())) {
+                    toastError(request, "Chỉ thêm áo dự phòng từ dòng áo thường hoặc dòng đã là áo dự phòng.");
+                } else if (ghDAO.tongSoLuongTrongGio(makhachhang, dong.getMasanpham(), -1) + soLuong
+                           > ghDAO.getTonKho(dong.getMasanpham())) {
+                    toastError(request, "Không đủ tồn kho để thêm áo dự phòng! Tổng số lượng trong giỏ đã vượt tồn kho.");
+                } else if (ghDAO.nhanBanDuPhong(magiohang, makhachhang, duPhong.getPhuthu(), soLuong)) {
+                    toastSuccess(request, "Đã thêm " + soLuong + " áo dự phòng (giống dòng đang chọn) vào giỏ hàng.");
+                } else {
+                    toastError(request, "Không thêm được áo dự phòng, vui lòng thử lại!");
+                }
+
+            } else if ("clearPrint".equals(action)) {
+
+                int magiohang = Integer.parseInt(request.getParameter("magiohang"));
+
+                if (ghDAO.boIn(magiohang, makhachhang)) {
+                    toastSuccess(request, "Đã bỏ in cho sản phẩm này.");
+                } else {
+                    toastError(request, "Không bỏ được yêu cầu in, vui lòng thử lại!");
+                }
+
 
             } else if ("delete".equals(action)) {
 
@@ -362,14 +526,8 @@ public class giohangservlet extends HttpServlet {
 
                 if (voucher != null) {
 
-                    String maDangDung = (String) session.getAttribute("maGiamGia");
-
-                    // Chỉ trừ số lượng khi đây thực sự là mã MỚI được
-                    // thêm vào (tránh bị trừ nhiều lần nếu người dùng
-                    // bấm "Áp dụng" lại đúng mã đang dùng hoặc load lại trang)
-                    if (maDangDung == null || !maDangDung.equalsIgnoreCase(maGiamGia.trim())) {
-                        pggDAO.giamLuotSuDung(maGiamGia.trim());
-                    }
+                    // KHÔNG trừ lượt ở đây nữa: khách áp mã rồi đổi ý (vào thanh toán rồi quay lại, hoặc bỏ đi) thì mã không bị mất lượt.
+                    // Lượt chỉ bị trừ khi đặt hàng THÀNH CÔNG (DonHangServlet, cùng transaction tạo đơn).
 
                     session.setAttribute("maGiamGia", maGiamGia.trim());
 
@@ -383,6 +541,8 @@ public class giohangservlet extends HttpServlet {
                 }
 
             } else if ("checkout".equals(action)) {
+
+                flashDAO.dongBoGiaGioHang(makhachhang);   // FLASH SALE: chốt đúng giá hiện tại trước khi thanh toán
 
                 ArrayList<GioHang> listCart = ghDAO.getDanhSachGioHang(makhachhang);
 
@@ -412,14 +572,15 @@ public class giohangservlet extends HttpServlet {
                     return;
                 }
 
-                // Kiểm tra tồn kho trước khi thanh toán (chỉ với sp đã chọn)
+                // Kiểm tra tồn kho trước khi thanh toán (chỉ với sp đã chọn).
+                // Gộp theo mã sản phẩm: áo thường + áo dự phòng cùng sản phẩm/size phải cộng dồn.
+                java.util.Map<String, Integer> tongTheoSP = new java.util.LinkedHashMap<>();
                 for (GioHang item : selectedCart) {
-
-                    int tonKho = ghDAO.getTonKho(item.getMasanpham());
-
-                    if (item.getSoluong() > tonKho) {
-
-                        toastError(request, "Sản phẩm " + item.getMasanpham() + " không đủ số lượng!");
+                    tongTheoSP.merge(item.getMasanpham(), item.getSoluong(), Integer::sum);
+                }
+                for (java.util.Map.Entry<String, Integer> e : tongTheoSP.entrySet()) {
+                    if (e.getValue() > ghDAO.getTonKho(e.getKey())) {
+                        toastError(request, "Sản phẩm " + e.getKey() + " không đủ số lượng! (đã chọn " + e.getValue() + ", tồn kho " + ghDAO.getTonKho(e.getKey()) + ")");
                         response.sendRedirect(request.getContextPath() + "/giohangservlet");
                         return;
                     }

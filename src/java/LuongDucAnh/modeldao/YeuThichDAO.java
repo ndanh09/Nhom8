@@ -95,18 +95,72 @@ public class YeuThichDAO {
         return kq;
     }
 
+    /**
+     * Điều kiện SQL "đánh giá còn hợp lệ để tính vào Top" (bí danh d của bảng danhgia): có chấm sao, đang hiển thị
+     * (admin chưa ẩn) và khách vẫn còn dòng ĐÃ NHẬN HÀNG của sản phẩm đó (hoàn trả hết thì không còn được tính).
+     */
+    public static String dkHopLe() {
+        // Đánh giá đã bị admin xác nhận vi phạm (báo cáo đánh giá) không được tính vào điểm sao.
+        // BaoCaoSchema.dkKhongViPham trả về chuỗi trống nếu database chưa chạy migration_baocao_danhgia.sql.
+        return "d.sosao IS NOT NULL AND d.trangthai = 1 " + util.BaoCaoSchema.dkKhongViPham("d.")
+                + "AND EXISTS (SELECT 1 FROM trangthai t "
+                + "INNER JOIN nguoiban nb ON nb.masanpham = t.masanpham "
+                + "WHERE t.makhachhang = d.makhachhang AND nb.magoc = d.magoc AND t.tinhtrang = 2 "
+                + "AND (d.madonhang IS NULL OR t.madonhang = d.madonhang))";
+    }
+
+    /** Số liệu đánh giá hợp lệ theo mã gốc: [0] = số lượt đánh giá, [1] = tổng số sao, [2] = số lượt 5 sao. */
+    private Map<String, int[]> thongKeDanhGia() {
+        Map<String, int[]> kq = new HashMap<>();
+        String sql = "SELECT d.magoc, COUNT(*) AS solan, SUM(d.sosao) AS tongsao, "
+                + "SUM(CASE WHEN d.sosao = 5 THEN 1 ELSE 0 END) AS so5sao FROM danhgia d "
+                + "WHERE " + dkHopLe() + " GROUP BY d.magoc";
+        try (Connection con = dbconnect.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                kq.put(rs.getString("magoc"), new int[]{rs.getInt("solan"), rs.getInt("tongsao"), rs.getInt("so5sao")});
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return kq;
+    }
+
+    /** Tổng số lượng đã bán (các đơn đã nhận hàng, tinhtrang = 2) theo mã gốc. */
+    private Map<String, Integer> demDaBanTheoMagoc() {
+        Map<String, Integer> kq = new HashMap<>();
+        String sql = "SELECT nb.magoc, SUM(t.soluong) AS daban FROM trangthai t "
+                + "INNER JOIN nguoiban nb ON nb.masanpham = t.masanpham "
+                + "WHERE t.tinhtrang = 2 AND nb.magoc IS NOT NULL GROUP BY nb.magoc";
+        try (Connection con = dbconnect.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                kq.put(rs.getString("magoc"), rs.getInt("daban"));
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return kq;
+    }
+
     private static String dinhDangNgay(Timestamp t) {
         return t == null ? "" : new SimpleDateFormat("dd/MM/yyyy HH:mm").format(t);
     }
 
     /**
-     * Toàn bộ sản phẩm đã có lượt yêu thích hoặc đã được quản lý ghim/ẩn, sắp theo thứ tự Top:
-     * ghim trước (theo thutu), sau đó theo số lượt yêu thích giảm dần, rồi theo tên.
+     * Toàn bộ sản phẩm đã có lượt chấm 5 sao hoặc đã được quản lý ghim/ẩn, sắp theo thứ tự Top:
+     * ghim trước (theo thutu), sau đó số lượt 5 sao giảm dần, rồi điểm sao trung bình giảm dần,
+     * rồi số lượt đánh giá giảm dần, rồi số lượng đã bán giảm dần, cuối cùng theo tên.
+     * (Lượt yêu thích của khách vẫn được lưu/đếm và dùng cho trang Yêu thích; chỉ không còn là căn cứ xếp Top.)
      * Đồng thời gán hạng (hang) và cờ trongTop cho các sản phẩm đủ điều kiện hiển thị.
      */
     private ArrayList<SanPhamYeuThich> xepHang() {
         LinkedHashMap<String, SanPhamYeuThich> sanPham = layMapSanPham();
         Map<String, Integer> dem = demTheoMagoc();
+        Map<String, int[]> danhGia = thongKeDanhGia();
+        Map<String, Integer> daBan = demDaBanTheoMagoc();
 
         // cấu hình ghim / ẩn của quản lý
         String sql = "SELECT magoc, ghim, thutu, an FROM top_yeuthich";
@@ -129,14 +183,26 @@ public class YeuThichDAO {
         for (SanPhamYeuThich g : sanPham.values()) {
             Integer n = dem.get(g.getMagoc());
             g.setSoluotyeuthich(n == null ? 0 : n);
-            if (g.getSoluotyeuthich() > 0 || g.isGhim() || g.isAn()) {
+            int[] tk = danhGia.get(g.getMagoc());
+            if (tk != null && tk[0] > 0) {
+                g.setSoDanhGia(tk[0]);
+                g.setDiemTrungBinh(tk[1] / (double) tk[0]);
+                g.setSo5Sao(tk[2]);
+            }
+            Integer b = daBan.get(g.getMagoc());
+            g.setDaBan(b == null ? 0 : b);
+            // Vào Top khi có ít nhất 1 lượt khách chấm 5 sao (hoặc quản lý đã ghim/ẩn thủ công).
+            if (g.getSo5Sao() > 0 || g.isGhim() || g.isAn()) {
                 ds.add(g);
             }
         }
         ds.sort(Comparator
                 .comparing((SanPhamYeuThich g) -> !g.isGhim())
                 .thenComparingInt(g -> g.isGhim() ? g.getThutu() : 0)
-                .thenComparing((a, b) -> Integer.compare(b.getSoluotyeuthich(), a.getSoluotyeuthich()))
+                .thenComparing((a, b) -> Integer.compare(b.getSo5Sao(), a.getSo5Sao()))
+                .thenComparing((a, b) -> Double.compare(b.getDiemTrungBinh(), a.getDiemTrungBinh()))
+                .thenComparing((a, b) -> Integer.compare(b.getSoDanhGia(), a.getSoDanhGia()))
+                .thenComparing((a, b) -> Integer.compare(b.getDaBan(), a.getDaBan()))
                 .thenComparing(g -> g.getTensanpham() == null ? "" : g.getTensanpham().toLowerCase()));
 
         int soTop = layTopHienThiSo();
@@ -290,6 +356,7 @@ public class YeuThichDAO {
         } catch (Exception e) {
             e.printStackTrace();
         }
+        new FlashSaleDAO().apDungGiaYeuThich(kq);   // FLASH SALE
         return kq;
     }
 
@@ -301,6 +368,7 @@ public class YeuThichDAO {
                 kq.add(g);
             }
         }
+        new FlashSaleDAO().apDungGiaYeuThich(kq);   // FLASH SALE
         return kq;
     }
 
@@ -369,6 +437,26 @@ public class YeuThichDAO {
                 + "WHEN MATCHED THEN UPDATE SET giatri = ? "
                 + "WHEN NOT MATCHED THEN INSERT (khoa, giatri) VALUES (s.khoa, ?);";
         return chay(sql, KHOA_TOP, v, v);
+    }
+
+    /**
+     * Thống kê đánh giá toàn cửa hàng cho trang quản lý Top:
+     * [0] = tổng số lượt đánh giá hợp lệ, [1] = tổng số lượt chấm 5 sao,
+     * [2] = số sản phẩm đã có ít nhất 1 lượt 5 sao (tức đủ điều kiện vào Top).
+     */
+    public double[] thongKeDanhGiaChung() {
+        String sql = "SELECT COUNT(*) AS tong, ISNULL(SUM(CASE WHEN d.sosao = 5 THEN 1 ELSE 0 END), 0) AS so5, "
+                + "COUNT(DISTINCT CASE WHEN d.sosao = 5 THEN d.magoc END) AS sosp FROM danhgia d WHERE " + dkHopLe();
+        try (Connection con = dbconnect.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            if (rs.next()) {
+                return new double[]{rs.getInt("tong"), rs.getInt("so5"), rs.getInt("sosp")};
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return new double[]{0, 0, 0};
     }
 
     /** Tổng số lượt yêu thích của toàn cửa hàng. */
@@ -450,6 +538,7 @@ public class YeuThichDAO {
         }
         chay("DELETE FROM yeuthich WHERE magoc = ?", magoc);
         chay("DELETE FROM top_yeuthich WHERE magoc = ?", magoc);
+        chay("DELETE FROM danhgia WHERE magoc = ?", magoc);   // đánh giá sao của sản phẩm đó cũng bị xóa theo
     }
 
     // ------------------------------------------------------------------

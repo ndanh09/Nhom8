@@ -20,6 +20,8 @@ import util.ChatbotLive;
  *   GET  /quanlytrochuyen[?id=..&keyword=..]  -> danh sách cuộc trò chuyện + xem lịch sử chat của 1 khách
  *   POST /quanlytrochuyen  action=reply       -> admin trả lời khách (tuỳ chọn tatbot=1: tắt chatbot với khách này sau khi gửi)
  *   POST /quanlytrochuyen  action=bot&bat=0|1 -> tắt / bật chatbot riêng cho khách này
+ *   GET  /quanlytrochuyen?tkmo=1&tk=..        -> tìm mọi tài khoản trong hệ thống để nhắn tin mới
+ *   POST /quanlytrochuyen  action=mo&email=.. -> mở (hoặc tạo) cuộc trò chuyện với tài khoản đó rồi nhắn trước
  *
  * Khi chatbot bị tắt, tin nhắn của khách vẫn được lưu nhưng chatbot không trả lời; chỉ admin trả lời.
  */
@@ -33,7 +35,7 @@ public class QuanLyTroChuyenServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         if ("poll".equals(req.getParameter("action"))) {   // trang chat gọi định kỳ: có tin mới chưa?
-            if (!AdminGuard.laDoanhThu(req)) {
+            if (!AdminGuard.laCskh(req)) {
                 resp.sendError(HttpServletResponse.SC_UNAUTHORIZED);
                 return;
             }
@@ -48,13 +50,17 @@ public class QuanLyTroChuyenServlet extends HttpServlet {
             resp.getWriter().write("{\"sig\":" + sig + "}");
             return;
         }
-        if (!AdminGuard.kiemTraDoanhThu(req, resp)) return;
+        if (!AdminGuard.kiemTraCskh(req, resp)) return;
         req.setCharacterEncoding("UTF-8");
         String keyword = req.getParameter("keyword");
         int id = parseId(req.getParameter("id"));
         try {
             req.setAttribute("chatSig", ChatDAO.idMoiNhatTatCa());
             if (id > 0) ChatDAO.daDoc(id);                 // mở cuộc trò chuyện = đã đọc
+            // Panel "Nhắn tin mới": luôn hiện sẵn danh sách tài khoản trong hệ thống (lọc theo ô tìm tk)
+            String tk = req.getParameter("tk");
+            req.setAttribute("tk", tk == null ? "" : tk);
+            req.setAttribute("dsTaiKhoan", ChatDAO.timTaiKhoan(tk));
             List<ChatHoiThoai> ds = ChatDAO.danhSach(keyword);
             req.setAttribute("dsHoiThoai", ds);
             if (id > 0) {
@@ -75,11 +81,21 @@ public class QuanLyTroChuyenServlet extends HttpServlet {
 
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        if (!AdminGuard.kiemTraDoanhThu(req, resp)) return;
+        if (!AdminGuard.kiemTraCskh(req, resp)) return;
         req.setCharacterEncoding("UTF-8");
         String action = req.getParameter("action");
         String keyword = req.getParameter("keyword");
         int id = parseId(req.getParameter("id"));
+        if ("mo".equals(action)) {   // CSKH chủ động nhắn tin cho 1 tài khoản bất kỳ trong hệ thống
+            int moi = 0;
+            try {
+                moi = ChatDAO.moChoTaiKhoan(req.getParameter("email"));
+            } catch (SQLException e) {
+                e.printStackTrace();
+            }
+            resp.sendRedirect(req.getContextPath() + "/quanlytrochuyen" + (moi > 0 ? "?id=" + moi : ""));
+            return;
+        }
         if (id > 0) {
             try {
                 if ("reply".equals(action)) {

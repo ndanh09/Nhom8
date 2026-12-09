@@ -39,6 +39,7 @@ public class quantrivien extends HttpServlet {
         }
         request.setAttribute("listqtv", dao.getAll(keyword));
         request.setAttribute("listkh", khdao.dktk(keyword));
+        request.setAttribute("thongKeKh", new modeldao.KhachHangThongKeDAO().thongKe());
         request.setAttribute("keyword", keyword);
         request.getRequestDispatcher("/view/quantrivien.jsp").forward(request, response);
     }
@@ -118,6 +119,13 @@ public class quantrivien extends HttpServlet {
                     }
                 } else {
                     if (khdao.capNhatTrangThai(email, "Đã khóa")) {
+                        // Ghi lịch sử để thống kê "số lần bị khóa" của khách (lỗi ở đây không làm hỏng việc khóa)
+                        try {
+                            new modeldao.TaiKhoanViPhamDAO().ghiNhanKhoaThuCong(email,
+                                    (String) request.getSession().getAttribute("email"));
+                        } catch (Exception ignore) {
+                            // bỏ qua
+                        }
                         request.setAttribute("success", "Đã khóa tài khoản khách hàng!");
                     } else {
                         request.setAttribute("error", "Không khóa được tài khoản khách hàng này!");
@@ -138,6 +146,14 @@ public class quantrivien extends HttpServlet {
                     }
                 } else {
                     if (khdao.capNhatTrangThai(email, "Đang hoạt động")) {
+                        // Khách bị khóa vì đủ 3 lần cảnh cáo: đặt lại số lần cảnh cáo + ghi lịch sử + báo cho khách.
+                        // Lỗi ở bước này KHÔNG được làm hỏng việc mở khóa của chức năng cũ.
+                        try {
+                            new modeldao.TaiKhoanViPhamDAO().ghiNhanMoKhoaThuCong(email,
+                                    (String) request.getSession().getAttribute("email"));
+                        } catch (Exception ignore) {
+                            // bỏ qua
+                        }
                         request.setAttribute("success", "Đã mở khóa tài khoản khách hàng!");
                     } else {
                         request.setAttribute("error", "Không mở khóa được tài khoản khách hàng này!");
@@ -176,6 +192,7 @@ public class quantrivien extends HttpServlet {
         String keyword = request.getParameter("keyword");
         request.setAttribute("listqtv", dao.getAll(keyword));
         request.setAttribute("listkh", khdao.dktk(keyword));
+        request.setAttribute("thongKeKh", new modeldao.KhachHangThongKeDAO().thongKe());
         request.setAttribute("keyword", keyword);
         request.getRequestDispatcher("/view/quantrivien.jsp").forward(request, response);
     }

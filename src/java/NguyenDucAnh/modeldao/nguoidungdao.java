@@ -11,10 +11,14 @@ public class nguoidungdao {
         // FIX: list cục bộ cho từng lần gọi. Trước đây là field của DAO (dùng chung giữa mọi request
         // vì DAO nằm trong field của servlet) nên request này clear() list đang được request khác duyệt.
         ArrayList<nguoidung> listsp = new ArrayList<>();
-        String sql = "SELECT * FROM nguoidung";
+        // Phụ kiện có trang riêng (PhuKienServlet) nên không lẫn vào danh sách áo đấu ở đây.
+        // "Áo thiết kế riêng" là áo nền để khách mua áo tự thiết kế màu (trang /thietkemauao) nên cũng không hiện ở đây.
+        String sql = "SELECT * FROM nguoidung WHERE ISNULL(danhmuc, '') <> ? AND ISNULL(danhmuc, '') <> ?";
         Connection con = dbconnect.getConnection();
         try {
             PreparedStatement ps = con.prepareStatement(sql);
+            ps.setString(1, PhuKienDAO.DANH_MUC);
+            ps.setString(2, ThietKeMauAoDAO.DANH_MUC_AO_NEN);
             ResultSet rs = ps.executeQuery();
             while (rs.next()) {
                 // Gọi dữ liệu bằng tên cột để tránh lỗi lệch thứ tự index
@@ -41,6 +45,8 @@ public class nguoidungdao {
                 e.printStackTrace();
             }
         }
+        // FLASH SALE: sản phẩm đang trong chương trình thì giasanpham = giá sau giảm (giagoc giữ giá cũ).
+        new FlashSaleDAO().apDungGia(listsp);
         return listsp;
     }
 
@@ -75,6 +81,7 @@ public class nguoidungdao {
                 e.printStackTrace();
             }
         }
+        new FlashSaleDAO().apDungGia(sp);   // FLASH SALE
         return sp;
     }
 
@@ -109,6 +116,7 @@ public class nguoidungdao {
                 e.printStackTrace();
             }
         }
+        new FlashSaleDAO().apDungGia(list);   // FLASH SALE
         return list;
     }
-}
+}

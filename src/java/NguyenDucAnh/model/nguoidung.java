@@ -102,4 +102,47 @@ public class nguoidung {
     public void setTrangthai(String trangthai) {
         this.trangthai = trangthai;
     }
+
+    // ==== FLASH SALE (do FlashSaleDAO.apDungGia điền; giasanpham lúc này đã là GIÁ SAU GIẢM) ====
+    private int giagoc;            // giá gốc trước Flash Sale (0 = không có Flash Sale)
+    private int phantramflash;     // % giảm đang áp dụng
+    private int conlaiflash = -1;  // số suất Flash Sale còn lại (-1 = không giới hạn)
+    private int flashgiay;         // số giây đến lúc Flash Sale kết thúc
+
+    public int getGiagoc() {
+        return giagoc;
+    }
+
+    public void setGiagoc(int giagoc) {
+        this.giagoc = giagoc;
+    }
+
+    public int getPhantramflash() {
+        return phantramflash;
+    }
+
+    public void setPhantramflash(int phantramflash) {
+        this.phantramflash = phantramflash;
+    }
+
+    public int getConlaiflash() {
+        return conlaiflash;
+    }
+
+    public void setConlaiflash(int conlaiflash) {
+        this.conlaiflash = conlaiflash;
+    }
+
+    public int getFlashgiay() {
+        return flashgiay;
+    }
+
+    public void setFlashgiay(int flashgiay) {
+        this.flashgiay = flashgiay;
+    }
+
+    /** true nếu sản phẩm đang được bán theo giá Flash Sale. */
+    public boolean isFlash() {
+        return giagoc > 0 && giagoc > giasanpham;
+    }
 }

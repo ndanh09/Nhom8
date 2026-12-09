@@ -1,6 +1,7 @@
 package modeldao;
 
 import connect.dbconnect;
+import NguyenXuanLoc.modeldao.DiemThuongDao;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -20,7 +21,7 @@ public class TrangThaiDAO {
      * (để gọi trong transaction cùng với việc đổi trạng thái). Kho đã bị trừ 1 lần lúc thanh toán
      * (GioHangDAO.truTonKho) nên mọi đường hủy/hoàn trả đều phải cộng lại đúng 1 lần.
      * Sản phẩm đang "Hết hàng" ('2') được chuyển lại "Còn hàng" ('1'); "Ngừng bán" ('0') giữ nguyên.
-     * Package-private để CapNhatTrangThaiDAO và VanChuyenDAO dùng chung.
+     * Package-private để CapNhatTrangThaiDAO dùng chung.
      */
     static void hoanKho(Connection conn, String maSanPham, int soLuong) throws SQLException {
         String sqlNguoiBan = "UPDATE nguoiban SET soluongsanpham = soluongsanpham + ?, "
@@ -29,13 +30,154 @@ public class TrangThaiDAO {
         try (PreparedStatement ps = conn.prepareStatement(sqlNguoiBan)) {
             ps.setInt(1, soLuong);
             ps.setString(2, maSanPham);
-            ps.executeUpdate();
+            if (ps.executeUpdate() != 1) {
+                throw new SQLException("Không cập nhật được tồn người bán cho " + maSanPham);
+            }
         }
         String sqlKho = "UPDATE khohang SET soluongton = soluongton + ? WHERE masanpham=?";
         try (PreparedStatement ps = conn.prepareStatement(sqlKho)) {
             ps.setInt(1, soLuong);
             ps.setString(2, maSanPham);
-            ps.executeUpdate();
+            if (ps.executeUpdate() != 1) {
+                throw new SQLException("Không cập nhật được tồn kho cho " + maSanPham);
+            }
+        }
+    }
+
+    /**
+     * Sau khi hủy 1 dòng: đồng bộ lại tổng tiền của đơn (tiền hàng còn lại + phí vận chuyển, hoặc 0 nếu
+     * không còn dòng nào). Chỉ chạy khi DB đã có cột phivanchuyen (migration_phi_van_chuyen.sql).
+     * Tham số actor giữ lại cho tương thích với các nơi gọi, hiện không dùng.
+     */
+    static void dongBoSauKhiHuyDong(Connection conn, int maDonHang, String actor) throws SQLException {
+        try (PreparedStatement ps = conn.prepareStatement(
+                "SELECT CASE WHEN COL_LENGTH('dbo.donhang','phivanchuyen') IS NOT NULL THEN 1 ELSE 0 END");
+                ResultSet rs = ps.executeQuery()) {
+            if (!rs.next() || rs.getInt(1) != 1) {
+                return;
+            }
+        }
+
+        boolean noLiveLines;
+        try (PreparedStatement ps = conn.prepareStatement(
+                "SELECT CASE WHEN EXISTS(SELECT 1 FROM dbo.trangthai WHERE madonhang=? AND tinhtrang<>3) THEN 0 ELSE 1 END")) {
+            ps.setInt(1, maDonHang);
+            try (ResultSet rs = ps.executeQuery()) {
+                rs.next();
+                noLiveLines = rs.getInt(1) == 1;
+            }
+        }
+
+        try (PreparedStatement ps = conn.prepareStatement(
+                "UPDATE dbo.donhang SET tongtien=CASE WHEN ?=1 THEN 0 ELSE "
+                + "ISNULL((SELECT SUM(CAST(t.giaban AS BIGINT)*t.soluong) "
+                + "FROM dbo.trangthai t WHERE t.madonhang=donhang.madonhang AND t.tinhtrang<>3),0)+ISNULL(phivanchuyen,0) END "
+                + "WHERE madonhang=?")) {
+            ps.setBoolean(1, noLiveLines);
+            ps.setInt(2, maDonHang);
+            if (ps.executeUpdate() != 1) {
+                throw new SQLException("Không đồng bộ được tổng tiền của đơn " + maDonHang);
+            }
+        }
+    }
+
+    static void dieuChinhThanhToanChoDongBiHuy(Connection conn, int maDonHang) throws SQLException {
+        try (PreparedStatement ps = conn.prepareStatement(
+                "SELECT CASE WHEN OBJECT_ID('dbo.thanhtoan_online','U') IS NULL THEN 0 ELSE 1 END");
+                ResultSet rs = ps.executeQuery()) {
+            if (!rs.next() || rs.getInt(1) != 1) {
+                return;
+            }
+        }
+        try (PreparedStatement ps = conn.prepareStatement(
+                "SELECT COUNT(*) FROM dbo.thanhtoan_online WITH(UPDLOCK,HOLDLOCK) "
+                + "WHERE madonhang=? AND trangthai IN (N'Chờ xác nhận',N'Đã thanh toán')")) {
+            ps.setInt(1, maDonHang);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next() && rs.getInt(1) > 0) {
+                    throw new SQLException("Không thể hủy dòng: giao dịch chuyển khoản đã được báo hoặc xác nhận thanh toán");
+                }
+            }
+        }
+        int pendingPayments;
+        try (PreparedStatement ps = conn.prepareStatement(
+                "SELECT COUNT(*) FROM dbo.thanhtoan_online WITH(UPDLOCK,HOLDLOCK) "
+                + "WHERE madonhang=? AND trangthai=N'Chờ thanh toán'")) {
+            ps.setInt(1, maDonHang);
+            try (ResultSet rs = ps.executeQuery()) {
+                rs.next();
+                pendingPayments = rs.getInt(1);
+            }
+        }
+        if (pendingPayments == 0) {
+            return;
+        }
+
+        // Tổng đơn sau khi bỏ các dòng đã hủy = tiền hàng còn lại + phí vận chuyển (0 nếu không còn dòng nào).
+        int conDong;
+        long tienHang;
+        try (PreparedStatement ps = conn.prepareStatement(
+                "SELECT COUNT(*),ISNULL(SUM(CAST(giaban AS BIGINT)*soluong),0) FROM dbo.trangthai "
+                + "WHERE madonhang=? AND tinhtrang<>3")) {
+            ps.setInt(1, maDonHang);
+            try (ResultSet rs = ps.executeQuery()) {
+                rs.next();
+                conDong = rs.getInt(1);
+                tienHang = rs.getLong(2);
+            }
+        }
+        long phiVanChuyen = 0;
+        try (PreparedStatement ps = conn.prepareStatement("SELECT ISNULL(phivanchuyen,0) FROM dbo.donhang WHERE madonhang=?")) {
+            ps.setInt(1, maDonHang);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    phiVanChuyen = rs.getLong(1);
+                }
+            }
+        }
+        long tongMoi = conDong > 0 ? tienHang + phiVanChuyen : 0;
+
+        if (conDong == 0) {
+            // không còn dòng nào: giao dịch chưa thanh toán thành "Thất bại" với số tiền 0
+            try (PreparedStatement ps = conn.prepareStatement(
+                    "UPDATE dbo.thanhtoan_online SET sotien=0,trangthai=N'Thất bại' "
+                    + "WHERE madonhang=? AND trangthai=N'Chờ thanh toán'")) {
+                ps.setInt(1, maDonHang);
+                if (ps.executeUpdate() != pendingPayments) {
+                    throw new SQLException("Không cập nhật được số tiền giao dịch chuyển khoản cho đơn " + maDonHang);
+                }
+            }
+            return;
+        }
+
+        // ĐẶT CỌC: giao dịch cọc chỉ thu tỉ lệ % của tổng đơn mới (giống ThanhToanOnline.tinhTienCoc),
+        // giao dịch toàn bộ thu đủ tổng đơn mới. Chưa chạy migration_datcoc.sql thì mọi giao dịch là "toàn bộ".
+        boolean coCotCoc;
+        try (PreparedStatement ps = conn.prepareStatement(
+                "SELECT CASE WHEN COL_LENGTH('dbo.thanhtoan_online','hinhthuc') IS NOT NULL "
+                + "AND COL_LENGTH('dbo.thanhtoan_online','tiledatcoc') IS NOT NULL THEN 1 ELSE 0 END");
+                ResultSet rs = ps.executeQuery()) {
+            rs.next();
+            coCotCoc = rs.getInt(1) == 1;
+        }
+        String sql = coCotCoc
+                ? "UPDATE dbo.thanhtoan_online SET sotien=CASE WHEN hinhthuc=N'DATCOC' "
+                + "THEN (CAST(? AS BIGINT)*ISNULL(tiledatcoc,?))/100 ELSE ? END "
+                + "WHERE madonhang=? AND trangthai=N'Chờ thanh toán'"
+                : "UPDATE dbo.thanhtoan_online SET sotien=? WHERE madonhang=? AND trangthai=N'Chờ thanh toán'";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            if (coCotCoc) {
+                ps.setLong(1, tongMoi);
+                ps.setInt(2, model.ThanhToanOnline.TI_LE_COC);
+                ps.setLong(3, tongMoi);
+                ps.setInt(4, maDonHang);
+            } else {
+                ps.setLong(1, tongMoi);
+                ps.setInt(2, maDonHang);
+            }
+            if (ps.executeUpdate() != pendingPayments) {
+                throw new SQLException("Không cập nhật được số tiền giao dịch chuyển khoản cho đơn " + maDonHang);
+            }
         }
     }
 
@@ -74,6 +216,10 @@ public class TrangThaiDAO {
             if (maGiamGia != null && !maGiamGia.trim().isEmpty()) {
                 phieuGiamGiaDAO.tangLuotSuDung(maGiamGia.trim());
             }
+
+            // MÃ GIẢM GIÁ VẬN CHUYỂN (Lương Đức Anh): cả đơn đã hủy / hoàn trả -> trả lại 1 lượt dùng mã vận chuyển
+            // (cờ donhang.vchoanluot đảm bảo mỗi đơn chỉ hoàn 1 lần; đơn không dùng mã thì không làm gì).
+            new MaVanChuyenDAO().hoanLuotChoDon(maDonHang);
 
         } catch (SQLException e) {
             e.printStackTrace();
@@ -124,7 +270,10 @@ public class TrangThaiDAO {
         // tên sản phẩm và tính năng tìm kiếm/nhấp nháy đồng bộ ở trang đơn hàng.
         String sql = "SELECT t.matrangthai, t.magiohang, t.makhachhang, t.masanpham, "
                 + "t.soluong, t.kichco, t.giaban, t.ngaymua, t.tinhtrang, t.madonhang, "
-                + "nd.tensanpham, "
+                + "nd.tensanpham, " + InAnDAO.COT_IN + ", "
+                + "CASE WHEN EXISTS (SELECT 1 FROM nguoiban n JOIN danhgia dg ON dg.magoc = n.magoc "
+                + " AND dg.makhachhang = t.makhachhang AND dg.madonhang = t.madonhang "
+                + " WHERE n.masanpham = t.masanpham) THEN 1 ELSE 0 END AS dadanhgia, "
                 + "CASE WHEN dh.trangthai = N'Đã khóa' THEN 1 ELSE 0 END AS dakhoa "
                 + "FROM trangthai t "
                 + "LEFT JOIN nguoidung nd ON nd.masanpham = t.masanpham "
@@ -144,10 +293,12 @@ public class TrangThaiDAO {
                 tt.setSoluong(rs.getInt("soluong"));
                 tt.setKichco(rs.getString("kichco"));
                 tt.setGiaban(rs.getInt("giaban"));
+                InAnDAO.docIn(rs, tt);   // IN ÁO THEO YÊU CẦU
                 tt.setNgaymua(rs.getTimestamp("ngaymua"));
                 tt.setTinhtrang(rs.getInt("tinhtrang"));
                 tt.setMadonhang(rs.getInt("madonhang"));
                 tt.setDonhangKhoa(rs.getInt("dakhoa") == 1);
+                tt.setDaDanhGia(rs.getInt("dadanhgia") == 1);
                 list.add(tt);
             }
         } catch (SQLException e) {
@@ -164,7 +315,7 @@ public class TrangThaiDAO {
         List<TrangThai> list = new ArrayList<>();
         String sql = "SELECT t.matrangthai, t.magiohang, t.makhachhang, t.masanpham, "
                 + "t.soluong, t.kichco, t.giaban, t.ngaymua, t.tinhtrang, t.madonhang, "
-                + "nd.tensanpham, nd.hinhanh "
+                + "nd.tensanpham, nd.hinhanh, " + InAnDAO.COT_IN + " "
                 + "FROM trangthai t "
                 + "LEFT JOIN nguoidung nd ON nd.masanpham = t.masanpham "
                 + "WHERE t.madonhang = ? "
@@ -181,6 +332,7 @@ public class TrangThaiDAO {
                 tt.setSoluong(rs.getInt("soluong"));
                 tt.setKichco(rs.getString("kichco"));
                 tt.setGiaban(rs.getInt("giaban"));
+                InAnDAO.docIn(rs, tt);   // IN ÁO THEO YÊU CẦU
                 tt.setNgaymua(rs.getTimestamp("ngaymua"));
                 tt.setTinhtrang(rs.getInt("tinhtrang"));
                 tt.setMadonhang(rs.getInt("madonhang"));
@@ -196,13 +348,13 @@ public class TrangThaiDAO {
 
     /**
      * Khách hàng tự xác nhận ĐÃ NHẬN hàng: chỉ cho phép khi đơn đang ở trạng
-     * thái Đã giao (4) - tức người vận chuyển đã giao tới nơi và đang chờ
+     * thái Đã giao (4) - tức người bán đã xác nhận giao tới nơi và đang chờ
      * khách xác nhận. CHỈ đổi trạng thái đơn, KHÔNG trừ kho ở bước này vì
      * kho đã được trừ đúng 1 lần rồi tại thời điểm thanh toán
      * (GioHangDAO.truTonKho). Trừ thêm ở đây sẽ gây trừ kho 2 lần.
      */
     public boolean khachXacNhanDaNhan(int matrangthai, String maKH) {
-        String sqlGet = "SELECT tinhtrang, makhachhang FROM trangthai WHERE matrangthai=?";
+        String sqlGet = "SELECT tinhtrang, makhachhang, madonhang, giaban, soluong FROM trangthai WHERE matrangthai=?";
 
         try (Connection conn = dbconnect.getConnection()) {
 
@@ -212,10 +364,14 @@ public class TrangThaiDAO {
 
             int tinhTrangCu;
             String makhachhangDon;
+            int maDonHang;
+            long tienThucTra;
 
             if (rs.next()) {
                 tinhTrangCu = rs.getInt("tinhtrang");
                 makhachhangDon = rs.getString("makhachhang");
+                maDonHang = rs.getInt("madonhang");
+                tienThucTra = (long) rs.getInt("giaban") * rs.getInt("soluong");
             } else {
                 return false;
             }
@@ -237,10 +393,22 @@ public class TrangThaiDAO {
             // ở khachHoanTraHang() bên dưới vẫn giữ nguyên vì đó là cộng trả cho
             // một lượt trả hàng thật, cân bằng đúng với lần trừ duy nhất lúc mua.)
             String sqlUpdate = "UPDATE trangthai SET tinhtrang=2 WHERE matrangthai=? AND tinhtrang=4" + DK_KHONG_KHOA;
-            PreparedStatement psUpdate = conn.prepareStatement(sqlUpdate);
-            psUpdate.setInt(1, matrangthai);
-
-            return psUpdate.executeUpdate() > 0;
+            boolean ok;
+            conn.setAutoCommit(false);
+            try {
+                try (PreparedStatement psUpdate = conn.prepareStatement(sqlUpdate)) {
+                    psUpdate.setInt(1, matrangthai);
+                    ok = psUpdate.executeUpdate() > 0;
+                }
+                if (ok) {
+                    DiemThuongDao.congDiemKhiNhanHang(conn, maKH, maDonHang, matrangthai, tienThucTra);
+                }
+                conn.commit();
+            } catch (SQLException | RuntimeException e) {
+                conn.rollback();
+                throw e;
+            }
+            return ok;
 
         } catch (Exception e) {
             e.printStackTrace();
@@ -300,6 +468,8 @@ public class TrangThaiDAO {
                 }
                 if (ok) {
                     hoanKho(conn, maSanPham, soLuong);
+                    DiemThuongDao.xuLyDiemKhiHuy(conn, maDonHang, matrangthai);
+                    dongBoSauKhiHuyDong(conn, maDonHang, maKH);
                 }
                 conn.commit();
             } catch (SQLException | RuntimeException e) {
@@ -323,29 +493,47 @@ public class TrangThaiDAO {
     }
 
     public boolean huyDonHang(int matrangthai) {
-        String sqlGet = "SELECT madonhang FROM trangthai WHERE matrangthai=?";
-        String sqlUpdate = "UPDATE trangthai SET tinhtrang = 3 WHERE matrangthai = ? AND tinhtrang IN (0,1)" + DK_KHONG_KHOA;
+        String sqlGet = "SELECT madonhang,masanpham,soluong,tinhtrang FROM trangthai WITH(UPDLOCK,HOLDLOCK) WHERE matrangthai=?";
+        String sqlUpdate = "UPDATE trangthai SET tinhtrang=3 "
+                + "WHERE matrangthai=? AND tinhtrang IN (0,5,1)" + DK_KHONG_KHOA;
         try (Connection conn = dbconnect.getConnection()) {
-
-            PreparedStatement psGet = conn.prepareStatement(sqlGet);
-            psGet.setInt(1, matrangthai);
-            ResultSet rs = psGet.executeQuery();
-            if (!rs.next()) {
-                return false;
+            conn.setAutoCommit(false);
+            try {
+                int maDonHang;
+                String maSanPham;
+                int soLuong;
+                try (PreparedStatement psGet = conn.prepareStatement(sqlGet)) {
+                    psGet.setInt(1, matrangthai);
+                    try (ResultSet rs = psGet.executeQuery()) {
+                        if (!rs.next() || (rs.getInt("tinhtrang") != 0 && rs.getInt("tinhtrang") != 5 && rs.getInt("tinhtrang") != 1)) {
+                            conn.rollback();
+                            return false;
+                        }
+                        maDonHang = rs.getInt("madonhang");
+                        maSanPham = rs.getString("masanpham");
+                        soLuong = rs.getInt("soluong");
+                    }
+                }
+                boolean ok;
+                try (PreparedStatement ps = conn.prepareStatement(sqlUpdate)) {
+                    ps.setInt(1, matrangthai);
+                    ok = ps.executeUpdate() == 1;
+                }
+                if (ok) {
+                    hoanKho(conn, maSanPham, soLuong);
+                    DiemThuongDao.xuLyDiemKhiHuy(conn, maDonHang, matrangthai);
+                    dieuChinhThanhToanChoDongBiHuy(conn, maDonHang);
+                    dongBoSauKhiHuyDong(conn, maDonHang, null);
+                }
+                conn.commit();
+                if (ok) {
+                    hoanLaiMaGiamGiaNeuHetHieuLuc(maDonHang);
+                }
+                return ok;
+            } catch (SQLException | RuntimeException e) {
+                conn.rollback();
+                throw e;
             }
-            int maDonHang = rs.getInt("madonhang");
-
-            PreparedStatement ps = conn.prepareStatement(sqlUpdate);
-            ps.setInt(1, matrangthai);
-            boolean ok = ps.executeUpdate() > 0;
-
-            if (ok) {
-                // Hoàn lại lượt dùng mã giảm giá của hóa đơn này (nếu hóa đơn
-                // đã hết sản phẩm còn hiệu lực)
-                hoanLaiMaGiamGiaNeuHetHieuLuc(maDonHang);
-            }
-
-            return ok;
         } catch (SQLException e) {
             e.printStackTrace();
         }
@@ -375,6 +563,8 @@ public class TrangThaiDAO {
                 tt.setKichco(rs.getString("kichco"));
                 tt.setGiaban(rs.getInt("giaban"));
                 tt.setTinhtrang(rs.getInt("tinhtrang"));
+                tt.setMadonhang(rs.getInt("madonhang"));   // để trang đánh giá biết đúng đơn (xem DanhGiaServlet)
+                tt.setMotamau(rs.getString("motamau"));    // áo thiết kế màu: không chuyển sang trang đánh giá sản phẩm
                 return tt;
             }
         } catch (Exception e) {
@@ -389,8 +579,8 @@ public class TrangThaiDAO {
      */
     public TrangThai getChiTietSanPham(int maTrangThai) {
         String sql = "SELECT t.matrangthai, t.magiohang, t.makhachhang, t.masanpham, t.soluong, t.kichco, "
-                + "t.giaban, t.ngaymua, t.tinhtrang, t.madonhang, t.emailvanchuyen, "
-                + "nd.tensanpham, nd.hinhanh, nb.danhmuc, "
+                + "t.giaban, t.ngaymua, t.tinhtrang, t.madonhang, "
+                + "nd.tensanpham, nd.hinhanh, nb.danhmuc, " + InAnDAO.COT_IN + ", "
                 + "CASE WHEN dh.trangthai = N'Đã khóa' THEN 1 ELSE 0 END AS dakhoa "
                 + "FROM trangthai t "
                 + "LEFT JOIN nguoidung nd ON nd.masanpham = t.masanpham "
@@ -409,10 +599,10 @@ public class TrangThaiDAO {
                     tt.setSoluong(rs.getInt("soluong"));
                     tt.setKichco(rs.getString("kichco"));
                     tt.setGiaban(rs.getInt("giaban"));
+                    InAnDAO.docIn(rs, tt);   // IN ÁO THEO YÊU CẦU
                     tt.setNgaymua(rs.getTimestamp("ngaymua"));
                     tt.setTinhtrang(rs.getInt("tinhtrang"));
                     tt.setMadonhang(rs.getInt("madonhang"));
-                    tt.setEmailVanChuyen(rs.getString("emailvanchuyen"));
                     tt.setTensanpham(rs.getString("tensanpham"));
                     tt.setHinhanh(rs.getString("hinhanh"));
                     tt.setDanhmuc(rs.getString("danhmuc"));

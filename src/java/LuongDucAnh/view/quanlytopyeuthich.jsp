@@ -110,6 +110,11 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
             .act input[type=number] { width:64px; padding:5px 8px; background-color:#ebe6d6; border:1px solid rgba(201,162,75,0.4); border-radius:6px; font-size:12.5px; }
             .btn-wide { width:auto !important; padding:0 12px !important; white-space:nowrap; }
             .empty-row { padding:30px; color:#7d7a70; }
+            /* Dải sao đánh giá: --p = % sao tô vàng (4.7 sao -> 94%) */
+            .stars { --p:0%; display:inline-block; font-size:17px; line-height:1; letter-spacing:2px; color:transparent; background:linear-gradient(90deg,#d9a21b var(--p),#d8d3c4 var(--p)); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; vertical-align:middle; }
+            .rate-pt { font-weight:700; color:#8a6a1c; font-size:15px; }
+            .rate-n { font-size:11.5px; color:#7d7a70; }
+            .rule-note { margin:-18px 0 24px; font-size:13px; color:#7d7a70; }
             .panel-title { font-family:'Playfair Display', serif; font-size:22px; font-weight:700; margin:34px 0 14px; color:#0d0d0e; }
             .row-selected { background-color:rgba(201,162,75,0.15) !important; }
             .check-inline { display:flex; align-items:center; gap:8px; font-size:13px; color:#1c1b18; padding-bottom:10px; }
@@ -124,33 +129,11 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
             </div>
         </div>
         
-        <div class="sidebar">
-            <div class="sidebar-logo">
-                <img src="${pageContext.request.contextPath}/image/logo.png" alt="Logo">
-            </div>           
-            <ul>               
-                <c:if test="${sessionScope.vaiTro == 'ADMIN'}"><li><a href="${pageContext.request.contextPath}/qtv"><i class="fa-solid fa-user-shield icon"></i><span>Quản trị viên</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'ADMIN'}"><li><a href="${pageContext.request.contextPath}/quanlyyeuthichtaikhoan"><i class="fa-solid fa-heart-circle-check icon"></i><span>Yêu thích theo tài khoản</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'QUANLY'}"><li><a href="${pageContext.request.contextPath}/nguoibanservlet"><i class="fa-solid fa-user-tag icon"></i><span>Quản lý sản phẩm</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'QUANLY'}"><li class="active"><a href="#"><i class="fa-solid fa-heart icon"></i><span>Top sản phẩm yêu thích</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'QUANLY'}"><li><a href="${pageContext.request.contextPath}/quanlykhachhangservlet"><i class="fa-solid fa-users icon"></i><span>Quản lý đơn hàng</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'QUANLY'}"><li><a href="${pageContext.request.contextPath}/quanlykhohangservlet"><i class="fa-solid fa-warehouse icon"></i><span>Quản lý kho hàng</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'QUANLY'}"><li><a href="${pageContext.request.contextPath}/phieugiamgiaservlet"><i class="fa-solid fa-ticket icon"></i><span>Quản lý mã giảm giá</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'DOANHTHU'}"><li><a href="${pageContext.request.contextPath}/doanhthuservlet"><i class="fa-solid fa-chart-line icon"></i><span>Quản lý doanh thu</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'QUANLY'}"><li><a href="${pageContext.request.contextPath}/capnhattrangthaiservlet"><i class="fa-solid fa-box-open icon"></i><span>Cập nhật trạng thái đơn hàng</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'QUANLY'}"><li><a href="${pageContext.request.contextPath}/quanlyhoadonservlet"><i class="fa-solid fa-file-invoice icon"></i><span>Quản lý hóa đơn</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'ADMIN'}"><li><a href="${pageContext.request.contextPath}/quanlyvanchuyenadmin"><i class="fa-solid fa-truck-fast icon"></i><span>Quản lý vận chuyển</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'ADMIN'}"><li><a href="${pageContext.request.contextPath}/quanlynhanvienbanhang"><i class="fa-solid fa-user-tie icon"></i><span>Quản lý nhân viên bán hàng</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'ADMIN'}"><li><a href="${pageContext.request.contextPath}/luongvanchuyenadmin"><i class="fa-solid fa-sack-dollar icon"></i><span>Quản lý nhân sự và lương</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'ADMIN'}"><li><a href="${pageContext.request.contextPath}/quanlybanner"><i class="fa-solid fa-images icon"></i><span>Quản lý banner</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'ADMIN' || sessionScope.vaiTro == 'QUANLY'}"><li><a href="${pageContext.request.contextPath}/quanlydanhgia"><i class="fa-solid fa-star icon"></i><span>Quản lý đánh giá</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'DOANHTHU'}"><li><a href="${pageContext.request.contextPath}/quanlytrochuyen"><i class="fa-solid fa-comments icon"></i><span>Quản lý trò chuyện</span></a></li></c:if>
-                <li><a href="${pageContext.request.contextPath}/dangxuatservlet?admin=1"><i class="fa-solid fa-right-from-bracket icon"></i><span>Đăng xuất</span></a></li>
-            </ul>
-        </div>
+        <jsp:include page="_admin_sidebar.jsp"><jsp:param name="active" value="topyeuthich"/></jsp:include>
         
         <div class="container">
             <h1>Top Sản Phẩm Yêu Thích</h1>
+            <p class="rule-note"><i class="fa-solid fa-star"></i> Khách <b>nhận hàng xong</b> sẽ chấm sao cho sản phẩm. Sản phẩm được khách chấm <b>5 sao</b> thì được đẩy lên Top; càng nhiều lượt 5 sao càng đứng cao (bằng nhau thì xét điểm trung bình, rồi số lượng đã bán). Chấm 1-4 sao thì không vào Top. Sản phẩm ghim luôn đứng đầu.</p>
             <div class="title-line"></div>
 
             <c:if test="${not empty sessionScope.success}">
@@ -167,6 +150,9 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
             </c:if>
 
             <div class="stat-row">
+                <div class="stat"><div class="n"><c:out value="${tongDanhGia}"/></div><div class="l">Tổng lượt đánh giá</div></div>
+                <div class="stat"><div class="n"><c:out value="${tong5Sao}"/> <span style="font-size:18px;">&#9733;</span></div><div class="l">Tổng lượt chấm 5 sao</div></div>
+                <div class="stat"><div class="n"><c:out value="${soSpCo5Sao}"/></div><div class="l">Sản phẩm đã có 5 sao (đủ vào Top)</div></div>
                 <div class="stat"><div class="n"><c:out value="${tongLuot}"/></div><div class="l">Tổng lượt yêu thích</div></div>
                 <div class="stat"><div class="n"><c:out value="${soTaiKhoan}"/></div><div class="l">Tài khoản có yêu thích</div></div>
                 <div class="stat"><div class="n"><c:out value="${topHienThi}"/></div><div class="l">Vị trí Top hiển thị ở trang chủ</div></div>
@@ -184,7 +170,7 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
                 <button type="submit" class="btn-action btn-them"><i class="fa-solid fa-floppy-disk"></i> Lưu</button>
             </form>
 
-            <%-- Ghim thêm sản phẩm (kể cả sản phẩm chưa có lượt yêu thích nào) --%>
+            <%-- Ghim thêm sản phẩm (kể cả sản phẩm chưa có đánh giá 5 sao nào) --%>
             <form action="${pageContext.request.contextPath}/quanlytopyeuthich" method="POST" class="admin-form">
                 <input type="hidden" name="action" value="ghim">
                 <input type="hidden" name="keyword" value="<c:out value='${keyword}'/>">
@@ -227,7 +213,7 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
             <div class="table-container">
                 <table>
                     <thead>
-                        <tr><th>Hạng</th><th>Ảnh</th><th>Sản phẩm</th><th>Danh mục</th><th>Giá</th><th>Tồn kho</th><th>Lượt yêu thích</th><th>Trạng thái Top</th><th>Chức năng</th></tr>
+                        <tr><th>Hạng</th><th>Ảnh</th><th>Sản phẩm</th><th>Danh mục</th><th>Giá</th><th>Tồn kho</th><th>Lượt 5 sao</th><th>Đánh giá TB</th><th>Đã bán</th><th>Lượt yêu thích</th><th>Trạng thái Top</th><th>Chức năng</th></tr>
                     </thead>
                     <tbody>
                         <c:forEach var="t" items="${dsTop}">
@@ -243,6 +229,17 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
                                 <td><c:out value="${t.danhmuc}"/></td>
                                 <td><fmt:formatNumber value="${t.giasanpham}" type="number" groupingUsed="true"/>đ</td>
                                 <td>${t.tongsoluong}</td>
+                                <td><span class="rate-pt">${t.so5Sao}</span> <span class="stars" style="--p:100%;font-size:13px;">&#9733;</span></td>
+                                <td>
+                                    <c:choose>
+                                        <c:when test="${t.soDanhGia > 0}">
+                                            <span class="stars" style="--p:${t.phanTramSao}%">&#9733;&#9733;&#9733;&#9733;&#9733;</span><br>
+                                            <span class="rate-pt">${t.diemText}</span> <span class="rate-n">(${t.soDanhGia} đánh giá)</span>
+                                        </c:when>
+                                        <c:otherwise><span class="rate-n">Chưa có đánh giá</span></c:otherwise>
+                                    </c:choose>
+                                </td>
+                                <td>${t.daBan}</td>
                                 <td><span class="love-n">&#9829; ${t.soluotyeuthich}</span></td>
                                 <td>
                                     <c:if test="${t.trongTop}"><span class="badge badge-top">Đang hiện ở trang chủ</span><br></c:if>
@@ -297,7 +294,7 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
                                             </c:choose>
                                             <c:if test="${t.ghim or t.an}">
                                                 <button type="submit" name="action" value="datlai" class="btn-update btn-wide"
-                                                        title="Xóa ghim/ẩn, xếp hạng tự động theo lượt yêu thích">Đặt lại</button>
+                                                        title="Xóa ghim/ẩn, xếp hạng tự động theo lượt chấm 5 sao">Đặt lại</button>
                                             </c:if>
                                         </form>
                                     </div>
@@ -305,7 +302,7 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
                             </tr>
                         </c:forEach>
                         <c:if test="${empty dsTop}">
-                            <tr><td colspan="9" class="empty-row">Chưa có sản phẩm nào được khách yêu thích hoặc ghim.</td></tr>
+                            <tr><td colspan="12" class="empty-row">Chưa có sản phẩm nào được khách chấm 5 sao hoặc được ghim.</td></tr>
                         </c:if>
                     </tbody>
                 </table>

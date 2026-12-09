@@ -8,6 +8,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Hóa Đơn #ORD-${donHang.madonhang}</title>
         <link rel="stylesheet" href="${pageContext.request.contextPath}/css/fonts.css">
+        <link rel="stylesheet" href="${pageContext.request.contextPath}/css/lodi-inan.css">
 <link rel="icon" type="image/png" href="${pageContext.request.contextPath}/image/favicon.png">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 <style>
@@ -15,7 +16,7 @@
                 margin:0;
                 padding:0;
                 box-sizing:border-box;
-                font-family:'Inter',sans-serif;
+                font-family:var(--font-body);
             }
             body {
                 background:#f6f3ec;
@@ -32,7 +33,7 @@
             }
             .header .role-title {
                 color:#ead594;
-                font-family:'Playfair Display', serif;
+                font-family:var(--font-head);
                 font-size:21px;
                 font-weight:700;
                 text-transform:uppercase;
@@ -82,7 +83,7 @@
                 max-width:110px;
             }
             .invoice-top .store-name {
-                font-family:'Playfair Display', serif;
+                font-family:var(--font-head);
                 color:#8a6a1c;
                 font-size:22px;
                 font-weight:700;
@@ -92,7 +93,7 @@
                 text-align:right;
             }
             .invoice-title h2 {
-                font-family:'Playfair Display', serif;
+                font-family:var(--font-head);
                 color:#8a6a1c;
                 font-size:26px;
                 text-transform:uppercase;
@@ -262,6 +263,9 @@
                         <c:if test="${not empty donHang.magiamgia}">
                             <p>Mã giảm giá: <strong>${donHang.magiamgia}</strong></p>
                         </c:if>
+                        <c:if test="${not empty donHang.magiamgiavc}">
+                            <p>Mã giảm giá vận chuyển: <strong><c:out value="${donHang.magiamgiavc}"/></strong></p>
+                        </c:if>
                         <c:if test="${not empty donHang.ghichu}">
                             <p>Ghi chú: ${donHang.ghichu}</p>
                         </c:if>
@@ -288,6 +292,8 @@
                                         <div>
                                             <div>${not empty ct.tensanpham ? ct.tensanpham : ct.masanpham}</div>
                                             <div style="color:#5a574d; font-size:11px;">Mã SP: ${ct.masanpham}</div>
+<c:set var="inItem" value="${ct}"/><c:set var="showTienDoIn" value="true"/>
+<%@ include file="_inan_dong.jspf" %>
                                         </div>
                                     </div>
                                 </td>
@@ -311,6 +317,9 @@
                 </table>
 
                 <div class="summary">
+                    <c:forEach var="quaTang" items="${quaTangDonHang}">
+                        <div style="color:#85651b"><span><i class="fa-solid fa-gift"></i> Quà tặng kèm</span><strong><c:out value="${quaTang}"/></strong></div>
+                    </c:forEach>
                     <div>
                         <span>Tổng tiền hàng</span>
                         <span><fmt:formatNumber value="${tongTienHang}" type="number" groupingUsed="true"/>đ</span>
@@ -319,6 +328,17 @@
                         <div>
                             <span>Giảm giá</span>
                             <span>- <fmt:formatNumber value="${donHang.sotiengiam}" type="number" groupingUsed="true"/>đ</span>
+                        </div>
+                    </c:if>
+                    <%-- MÃ GIẢM GIÁ VẬN CHUYỂN (Lương Đức Anh): phí gốc, phần được giảm; "Tổng thanh toán" bên dưới đã là phí sau giảm --%>
+                    <c:if test="${donHang.tiengiamvc > 0}">
+                        <div>
+                            <span>Phí vận chuyển</span>
+                            <span><fmt:formatNumber value="${donHang.phiVanChuyenGoc}" type="number" groupingUsed="true"/>đ</span>
+                        </div>
+                        <div>
+                            <span>Giảm phí vận chuyển (<c:out value="${donHang.magiamgiavc}"/>)</span>
+                            <span>- <fmt:formatNumber value="${donHang.tiengiamvc}" type="number" groupingUsed="true"/>đ</span>
                         </div>
                     </c:if>
                     <div class="total">

@@ -8,6 +8,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Hóa Đơn #ORD-${donHang.madonhang}</title>
         <link rel="stylesheet" href="${pageContext.request.contextPath}/css/fonts.css">
+        <link rel="stylesheet" href="${pageContext.request.contextPath}/css/lodi-inan.css">
 <link rel="icon" type="image/png" href="${pageContext.request.contextPath}/image/favicon.png">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 <style>
@@ -15,15 +16,15 @@
                 margin:0;
                 padding:0;
                 box-sizing:border-box;
-                font-family:'Inter',sans-serif;
+                font-family:var(--font-body);
             }
             body {
-                background:#f6f3ec;
+                background:#f4efe3;
                 color:#1c1b18;
             }
             .header {
                 height:60px;
-                background:#0d0d0e;
+                background:#141414;
                 display:flex;
                 justify-content:space-between;
                 align-items:center;
@@ -31,19 +32,19 @@
                 box-shadow:0 2px 10px rgba(0, 0, 0, 0.3);
             }
             .header .role-title {
-                color:#ead594;
-                font-family:'Playfair Display', serif;
+                color:#e6c65a;
+                font-family:var(--font-head);
                 font-size:21px;
                 font-weight:700;
                 text-transform:uppercase;
                 letter-spacing:2px;
             }
             .header .actions a, .header .actions button {
-                background:#0d0d0e;
-                color:#c9a24b;
+                background:#141414;
+                color:#c9a227;
                 border:1px solid rgba(255,255,255,0.15);
                 padding:8px 18px;
-                border-radius:8px;
+                border-radius:0;
                 font-size:12px;
                 font-weight:bold;
                 text-transform:uppercase;
@@ -53,7 +54,7 @@
                 cursor:pointer;
             }
             .header .actions a:hover, .header .actions button:hover {
-                background:#c9a24b;
+                background:#c9a227;
                 color:#0c0c0c;
             }
             .content {
@@ -65,8 +66,8 @@
                 width:100%;
                 max-width:850px;
                 background:#ffffff;
-                border:2px solid #c9a24b;
-                border-radius:12px;
+                border:1px solid #141414;
+                border-radius:0;
                 padding:40px;
                 box-shadow:0 0 15px rgba(241, 202, 107, 0.2), inset 0 0 10px rgba(241, 202, 107, 0.05);
             }
@@ -74,7 +75,7 @@
                 display:flex;
                 justify-content:space-between;
                 align-items:flex-start;
-                border-bottom:2px solid #ead594;
+                border-bottom:2px solid #e6c65a;
                 padding-bottom:20px;
                 margin-bottom:25px;
             }
@@ -82,8 +83,8 @@
                 max-width:110px;
             }
             .invoice-top .store-name {
-                font-family:'Playfair Display', serif;
-                color:#8a6a1c;
+                font-family:var(--font-head);
+                color:#164a38;
                 font-size:22px;
                 font-weight:700;
                 margin-top:8px;
@@ -92,8 +93,8 @@
                 text-align:right;
             }
             .invoice-title h2 {
-                font-family:'Playfair Display', serif;
-                color:#8a6a1c;
+                font-family:var(--font-head);
+                color:#164a38;
                 font-size:26px;
                 text-transform:uppercase;
                 letter-spacing:1.5px;
@@ -115,7 +116,7 @@
                 min-width:240px;
             }
             .info-block h4 {
-                color:#8a6a1c;
+                color:#164a38;
                 font-size:12px;
                 text-transform:uppercase;
                 letter-spacing:1px;
@@ -144,7 +145,7 @@
                 font-weight:bold;
                 text-transform:uppercase;
                 letter-spacing:0.5px;
-                border-bottom:1px solid #8a6a1c;
+                border-bottom:1px solid #164a38;
                 text-align:left;
             }
             td {
@@ -162,16 +163,16 @@
                 width:42px;
                 height:42px;
                 object-fit:cover;
-                border-radius:8px;
+                border-radius:0;
                 border:1px solid rgba(241, 202, 107, 0.3);
             }
             .text-right { text-align:right; }
             .btn-detail {
                 display:inline-block;
-                background:#0d0d0e;
-                color:#ead594;
+                background:#141414;
+                color:#e6c65a;
                 padding:6px 12px;
-                border-radius:6px;
+                border-radius:0;
                 font-size:11px;
                 font-weight:700;
                 text-transform:uppercase;
@@ -179,7 +180,7 @@
                 text-decoration:none;
                 white-space:nowrap;
             }
-            .btn-detail:hover { background:#c9a24b; color:#0c0c0c; }
+            .btn-detail:hover { background:#c9a227; color:#0c0c0c; }
             .summary {
                 margin-left:auto;
                 width:320px;
@@ -192,12 +193,12 @@
                 color:#3a372f;
             }
             .summary div.total {
-                border-top:2px solid #c9a24b;
+                border-top:1px solid #141414;
                 margin-top:6px;
                 padding-top:14px;
                 font-size:17px;
                 font-weight:700;
-                color:#8a6a1c;
+                color:#164a38;
             }
             .footer-note {
                 margin-top:30px;
@@ -216,6 +217,8 @@
                 .content { padding:0; }
             }
         </style>
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/fonts-retro.css">
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/lodi-admin-retro.css">
     </head>
     <body>
         <div class="header">
@@ -243,7 +246,7 @@
                     </div>
                     <div class="invoice-title">
                         <h2>Hóa Đơn Bán Hàng</h2>
-                        <p>Mã đơn hàng: <strong style="color:#8a6a1c;">#ORD-${donHang.madonhang}</strong></p>
+                        <p>Mã đơn hàng: <strong style="color:#164a38;">#ORD-${donHang.madonhang}</strong></p>
                         <p>Ngày đặt: <fmt:formatDate value="${donHang.ngaydat}" pattern="dd/MM/yyyy HH:mm"/></p>
                     </div>
                 </div>
@@ -261,6 +264,9 @@
                         <p>Phương thức: <strong>${donHang.phuongthucthanhtoan}</strong></p>
                         <c:if test="${not empty donHang.magiamgia}">
                             <p>Mã giảm giá: <strong>${donHang.magiamgia}</strong></p>
+                        </c:if>
+                        <c:if test="${not empty donHang.magiamgiavc}">
+                            <p>Mã giảm giá vận chuyển: <strong><c:out value="${donHang.magiamgiavc}"/></strong></p>
                         </c:if>
                         <c:if test="${not empty donHang.ghichu}">
                             <p>Ghi chú: ${donHang.ghichu}</p>
@@ -288,13 +294,15 @@
                                         <div>
                                             <div>${not empty ct.tensanpham ? ct.tensanpham : ct.masanpham}</div>
                                             <div style="color:#5a574d; font-size:11px;">Mã SP: ${ct.masanpham}</div>
+<c:set var="inItem" value="${ct}"/><c:set var="showTienDoIn" value="true"/>
+<%@ include file="_inan_dong.jspf" %>
                                         </div>
                                     </div>
                                 </td>
                                 <td>${ct.kichco}</td>
                                 <td>${ct.soluong}</td>
                                 <td class="text-right"><fmt:formatNumber value="${ct.giaban}" type="number" groupingUsed="true"/>đ</td>
-                                <td class="text-right" style="color:#8a6a1c; font-weight:600;">
+                                <td class="text-right" style="color:#164a38; font-weight:600;">
                                     <fmt:formatNumber value="${ct.giaban * ct.soluong}" type="number" groupingUsed="true"/>đ
                                 </td>
                                 <td class="no-print" style="text-align:center;">
@@ -311,6 +319,9 @@
                 </table>
 
                 <div class="summary">
+                    <c:forEach var="quaTang" items="${quaTangDonHang}">
+                        <div style="color:#85651b"><span><i class="fa-solid fa-gift"></i> Quà tặng kèm</span><strong><c:out value="${quaTang}"/></strong></div>
+                    </c:forEach>
                     <div>
                         <span>Tổng tiền hàng</span>
                         <span><fmt:formatNumber value="${tongTienHang}" type="number" groupingUsed="true"/>đ</span>
@@ -319,6 +330,17 @@
                         <div>
                             <span>Giảm giá</span>
                             <span>- <fmt:formatNumber value="${donHang.sotiengiam}" type="number" groupingUsed="true"/>đ</span>
+                        </div>
+                    </c:if>
+                    <%-- MÃ GIẢM GIÁ VẬN CHUYỂN (Lương Đức Anh): phí gốc, phần được giảm; "Tổng thanh toán" bên dưới đã là phí sau giảm --%>
+                    <c:if test="${donHang.tiengiamvc > 0}">
+                        <div>
+                            <span>Phí vận chuyển</span>
+                            <span><fmt:formatNumber value="${donHang.phiVanChuyenGoc}" type="number" groupingUsed="true"/>đ</span>
+                        </div>
+                        <div>
+                            <span>Giảm phí vận chuyển (<c:out value="${donHang.magiamgiavc}"/>)</span>
+                            <span>- <fmt:formatNumber value="${donHang.tiengiamvc}" type="number" groupingUsed="true"/>đ</span>
                         </div>
                     </c:if>
                     <div class="total">

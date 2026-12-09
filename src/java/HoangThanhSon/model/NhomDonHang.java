@@ -13,6 +13,7 @@ public class NhomDonHang {
 
     private final int madonhang;
     private final List<TrangThai> dong = new ArrayList<>();
+    private final List<String> quaTang = new ArrayList<>();
 
     public NhomDonHang(int madonhang) {
         this.madonhang = madonhang;
@@ -42,6 +43,14 @@ public class NhomDonHang {
 
     public int getSoDong() {
         return dong.size();
+    }
+
+    public void themQuaTang(String tenQua) {
+        if (tenQua != null && !tenQua.trim().isEmpty()) quaTang.add(tenQua);
+    }
+
+    public List<String> getQuaTang() {
+        return quaTang;
     }
 
     public Date getNgaymua() {

@@ -1,6 +1,7 @@
 package modeldao;
 
 import connect.dbconnect;
+import NguyenXuanLoc.modeldao.DiemThuongDao;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -18,9 +19,11 @@ public class CapNhatTrangThaiDAO {
     public List<TrangThai> getAllDanhSachDonHang() {
         List<TrangThai> list = new ArrayList<>();
         String sql = "SELECT t.matrangthai, t.magiohang, t.makhachhang, t.masanpham, t.soluong, t.kichco, t.giaban, "
-                + "t.ngaymua, t.tinhtrang, t.madonhang, "
+                + "t.ngaymua, t.tinhtrang, t.madonhang, " + InAnDAO.COT_IN + ", "
                 + "CASE WHEN d.trangthai = N'Đã khóa' THEN 1 ELSE 0 END AS dakhoa "
                 + "FROM trangthai t LEFT JOIN donhang d ON d.madonhang = t.madonhang "
+                // ÁO THIẾT KẾ: chỉ đơn QTV đã DUYỆT (ở trang Thiết kế màu áo) mới được đẩy sang đây để cập nhật trạng thái.
+                + "WHERE ISNULL(t.trangthaimau, 1) = 1 "
                 + "ORDER BY t.ngaymua DESC";
 
         try (Connection conn = dbconnect.getConnection(); PreparedStatement ps = conn.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
@@ -34,6 +37,7 @@ public class CapNhatTrangThaiDAO {
                 tt.setSoluong(rs.getInt("soluong"));
                 tt.setKichco(rs.getString("kichco"));
                 tt.setGiaban(rs.getInt("giaban"));
+                InAnDAO.docIn(rs, tt);   // IN ÁO THEO YÊU CẦU
                 tt.setNgaymua(rs.getTimestamp("ngaymua"));
                 tt.setTinhtrang(rs.getInt("tinhtrang"));
                 tt.setMadonhang(rs.getInt("madonhang"));
@@ -48,24 +52,49 @@ public class CapNhatTrangThaiDAO {
     }
 
     /**
-     * Kiểm tra thứ tự chuyển trạng thái có hợp lệ không (dành cho ADMIN):
-     * 0 Chờ xác nhận -> 1 Đang giao (duyệt đơn, chuyển cho vận chuyển xử lý)
-     *                    hoặc 3 Hủy đơn
-     * 1 Đang giao    -> CHỈ được 3 Hủy đơn. Việc chuyển sang "Đã giao" (4) là
-     *                    của người vận chuyển (VanChuyenDAO.capNhatDaGiao),
-     *                    admin không còn quyền tự đánh dấu đã giao nữa.
-     * 4 Đã giao      -> CHỈ được 3 Hủy đơn (admin chỉ xem hoặc hủy, không tự
-     *                    xác nhận thay khách). Việc chuyển sang "Đã nhận" (2)
-     *                    là của khách hàng (TrangThaiDAO.khachXacNhanDaNhan).
-     * 2 Đã nhận      -> 3 Hủy đơn (cho phép hủy/trả hàng sau khi đã nhận)
-     * 3 Hủy đơn là trạng thái cuối, không đổi được nữa.
+     * Lấy mã các dòng (trangthai.matrangthai) của MỘT đơn hàng đang ở đúng trạng thái tinhTrang.
+     * Dùng để xác nhận / đổi trạng thái CẢ ĐƠN chỉ bằng 1 lần bấm (đơn có nhiều sản phẩm / nhiều size
+     * được lưu thành nhiều dòng cùng madonhang). Chỉ lấy dòng đã hiển thị ở trang này
+     * (áo thiết kế phải được duyệt mẫu, giống getAllDanhSachDonHang).
+     */
+    public List<Integer> layDongTheoDon(int maDonHang, int tinhTrang) {
+        List<Integer> ds = new ArrayList<>();
+        String sql = "SELECT matrangthai FROM trangthai "
+                + "WHERE madonhang = ? AND tinhtrang = ? AND ISNULL(trangthaimau, 1) = 1 "
+                + "ORDER BY matrangthai";
+        try (Connection conn = dbconnect.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, maDonHang);
+            ps.setInt(2, tinhTrang);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    ds.add(rs.getInt(1));
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return ds;
+    }
+
+    /**
+     * Kiểm tra thứ tự chuyển trạng thái có hợp lệ không (dành cho NGƯỜI BÁN / quản lý).
+     * Luồng đơn hàng (KHÔNG còn shipper, người bán tự làm hết các bước giao):
+     *   0 Chờ xác nhận -> 5 Đã xác nhận (người bán xác nhận đơn)  hoặc 3 Hủy đơn
+     *   5 Đã xác nhận  -> 1 Đang giao (người bán xác nhận ĐÃ ĐƯA HÀNG CHO ĐƠN VỊ VẬN CHUYỂN)  hoặc 3 Hủy đơn
+     *   1 Đang giao    -> 4 Đã giao (người bán xác nhận ĐÃ GIAO tới khách)  hoặc 3 Hủy đơn
+     *   4 Đã giao      -> CHỈ được 3 Hủy đơn. Việc chuyển sang "Đã nhận" (2) là của KHÁCH HÀNG
+     *                     (TrangThaiDAO.khachXacNhanDaNhan), người bán không tự xác nhận thay khách.
+     *   2 Đã nhận      -> 3 Hủy đơn (cho phép hủy/trả hàng sau khi đã nhận)
+     *   3 Hủy đơn là trạng thái cuối, không đổi được nữa.
      */
     private boolean chuyenTrangThaiHopLe(int tinhTrangCu, int tinhTrangMoi) {
         switch (tinhTrangCu) {
             case 0:
+                return tinhTrangMoi == 5 || tinhTrangMoi == 3;
+            case 5:
                 return tinhTrangMoi == 1 || tinhTrangMoi == 3;
             case 1:
-                return tinhTrangMoi == 3;
+                return tinhTrangMoi == 4 || tinhTrangMoi == 3;
             case 4:
                 return tinhTrangMoi == 3;
             case 2:
@@ -105,6 +134,16 @@ public class CapNhatTrangThaiDAO {
                 return false;
             }
 
+            // ÁO THIẾT KẾ: chưa được QTV duyệt thì không xử lý (đường request trực tiếp cũng bị chặn).
+            if (ThietKeMauAoDAO.chuaDuocDuyetMau(maTrangThai)) {
+                return false;
+            }
+
+            // IN ÁO THEO YÊU CẦU: dòng có in phải "Đã in xong" mới được xác nhận đơn (0 -> 5).
+            if (tinhTrangMoi == 5 && new InAnDAO().chuaInXong(maTrangThai)) {
+                return false;
+            }
+
             // Lưu ý (giữ nguyên từ bản trước): KHÔNG trừ kho khi chuyển sang "Đã nhận" vì kho đã được
             // trừ đúng 1 lần ngay lúc thanh toán (GioHangDAO.truTonKho).
             //
@@ -117,15 +156,19 @@ public class CapNhatTrangThaiDAO {
             boolean ok;
             conn.setAutoCommit(false);
             try {
-                String sqlUpdate = "UPDATE trangthai SET tinhtrang=? WHERE matrangthai=? AND tinhtrang=?" + TrangThaiDAO.DK_KHONG_KHOA;
+                String sqlUpdate = "UPDATE trangthai SET tinhtrang=? "
+                        + "WHERE matrangthai=? AND tinhtrang=?" + TrangThaiDAO.DK_KHONG_KHOA;
                 try (PreparedStatement psUpdate = conn.prepareStatement(sqlUpdate)) {
                     psUpdate.setInt(1, tinhTrangMoi);
                     psUpdate.setInt(2, maTrangThai);
                     psUpdate.setInt(3, tinhTrangCu);
-                    ok = psUpdate.executeUpdate() > 0;
+                    ok = psUpdate.executeUpdate() == 1;
                 }
                 if (ok && tinhTrangMoi == 3) {
                     TrangThaiDAO.hoanKho(conn, maSanPham, soLuong);
+                    DiemThuongDao.xuLyDiemKhiHuy(conn, maDonHang, maTrangThai);
+                    TrangThaiDAO.dieuChinhThanhToanChoDongBiHuy(conn, maDonHang);
+                    TrangThaiDAO.dongBoSauKhiHuyDong(conn, maDonHang, "ADMIN");
                 }
                 conn.commit();
             } catch (SQLException | RuntimeException e) {

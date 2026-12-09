@@ -19,7 +19,7 @@
                 margin:0;
                 padding:0;
                 box-sizing:border-box;
-                font-family:'Inter', sans-serif;
+                font-family:var(--font-body);
             }
             body {
                 background:#e7e2d2;
@@ -48,7 +48,7 @@
             .top-header {
                 width:100%;
                 height:70px;
-                background:#0d0d0e;
+                background:#141414;
                 display:flex;
                 justify-content:space-between;
                 align-items:center;
@@ -58,13 +58,13 @@
                 top:0;
                 left:0;
                 z-index:1000;
-                border-bottom:2px solid #8a6a1c;
+                border-bottom:2px solid #164a38;
             }
             .top-header .header-title {
-                font-family:'Playfair Display', serif;
+                font-family:var(--font-head);
                 font-size:22px;
                 font-weight:700;
-                color:#ead594;
+                color:#e6c65a;
                 letter-spacing:2px;
                 text-transform:uppercase;
                 text-shadow:none;
@@ -75,16 +75,16 @@
                 gap:8px;
                 background:rgba(15, 15, 15, 0.85);
                 padding:8px 18px;
-                border-radius:20px;
-                color:#c9a24b;
+                border-radius:0;
+                color:#c9a227;
                 font-size:13px;
                 font-weight:600;
                 text-transform:uppercase;
-                border:1px solid rgba(201,162,75,0.4);
+                border:1px solid rgba(201,162,39,0.4);
                 box-shadow:inset 0 1px 3px rgba(0,0,0,0.5);
             }
             .header-admin i {
-                color:#c9a24b;
+                color:#c9a227;
                 font-size:15px;
             }
 
@@ -99,8 +99,8 @@
             /* SIDEBAR ĐỒNG BỘ */
             .sidebar {
                 width:275px;
-                background:#0d0d0e;
-                border-right:2px solid #c9a24b;
+                background:#141414;
+                border-right:1px solid #141414;
                 flex-shrink:0;
                 position:fixed;
                 top:70px;
@@ -111,13 +111,13 @@
                 box-shadow:5px 0 25px rgba(0,0,0,0.5);
             }
             .sidebar::-webkit-scrollbar { width:5px; }
-            .sidebar::-webkit-scrollbar-thumb { background:#0d0d0e; border-radius:10px; }
-            .sidebar::-webkit-scrollbar-thumb:hover { background:#c9a24b; }
+            .sidebar::-webkit-scrollbar-thumb { background:#141414; border-radius:0; }
+            .sidebar::-webkit-scrollbar-thumb:hover { background:#c9a227; }
 
             .sidebar-logo {
                 text-align:center;
                 padding:22px 15px;
-                border-bottom:2px solid #c9a24b;
+                border-bottom:1px solid #141414;
                 display:flex;
                 justify-content:center;
                 align-items:center;
@@ -128,7 +128,7 @@
                 max-width:130px;
                 height:auto;
                 object-fit:contain;
-                filter:drop-shadow(0px 0px 10px rgba(201,162,75,0.4));
+                filter:drop-shadow(0px 0px 10px rgba(201,162,39,0.4));
                 transition:transform 0.3s ease;
             }
             .sidebar-logo img:hover { transform:scale(1.05); }
@@ -151,36 +151,36 @@
                 font-weight:500;
                 text-decoration:none;
                 transition:all 0.25s ease-in-out;
-                border-radius:10px;
+                border-radius:0;
                 white-space:nowrap;
             }
             .sidebar ul li a .icon {
                 font-size:15px;
                 width:20px;
                 text-align:center;
-                color:#c9a24b;
+                color:#c9a227;
                 flex-shrink:0;
                 transition:color 0.25s ease;
             }
             .sidebar ul li a:hover {
-                background:rgba(201,162,75,0.08);
-                color:#ead594;
+                background:rgba(201,162,39,0.08);
+                color:#e6c65a;
                 transform:translateX(4px);
             }
             .sidebar ul li a:hover .icon {
-                color:#c9a24b;
-                text-shadow:0 0 10px rgba(201,162,75,0.5);
+                color:#c9a227;
+                text-shadow:0 0 10px rgba(201,162,39,0.5);
             }
             .sidebar ul li.active a {
-                background:linear-gradient(135deg, rgba(201,162,75,0.2), rgba(201,162,75,0.05));
+                background:linear-gradient(135deg, rgba(201,162,39,0.2), rgba(201,162,39,0.05));
                 color:#ffffff;
                 font-weight:600;
-                border:1px solid rgba(201,162,75,0.5);
+                border:1px solid rgba(201,162,39,0.5);
                 box-shadow:0 4px 15px rgba(0,0,0,0.3);
             }
             .sidebar ul li.active a .icon {
-                color:#c9a24b;
-                text-shadow:0 0 10px rgba(201,162,75,0.6);
+                color:#c9a227;
+                text-shadow:0 0 10px rgba(201,162,39,0.6);
             }
 
             /* VÙNG NỘI DUNG CHÍNH */
@@ -192,18 +192,18 @@
             }
 
             .main-container-box {
-                border:2px solid #c9a24b;
-                border-radius:12px;
+                border:1px solid #141414;
+                border-radius:0;
                 padding:35px;
                 background:#f2efe4;
-                box-shadow:0 8px 30px rgba(40,30,0,0.14);
+                box-shadow:none;
                 width:100%;
             }
 
             .main-container-box h2 {
                 text-align:left;
                 color:#1c1b18;
-                font-family:'Playfair Display', serif;
+                font-family:var(--font-head);
                 font-size:32px;
                 font-weight:700;
                 letter-spacing:1px;
@@ -211,11 +211,11 @@
                 text-transform:uppercase;
                 background:none;
                 -webkit-background-clip:text;
-                -webkit-text-fill-color:#0d0d0e;
+                -webkit-text-fill-color:#141414;
             }
             .title-line {
                 height:2px;
-                background:linear-gradient(90deg, #c9a24b, transparent);
+                background:linear-gradient(90deg, #c9a227, transparent);
                 margin-bottom:30px;
             }
 
@@ -223,7 +223,7 @@
             .card-form {
                 background:transparent;
                 padding:0 0 30px 0;
-                border-bottom:1px solid rgba(201,162,75,0.2);
+                border-bottom:1px solid rgba(201,162,39,0.2);
                 margin-bottom:35px;
             }
             .form-grid {
@@ -245,18 +245,18 @@
             }
             .form-group input {
                 background:#ebe6d6;
-                border:1px solid rgba(201,162,75,0.4);
+                border:1px solid rgba(201,162,39,0.4);
                 padding:12px 15px;
                 color:#1c1b18;
-                border-radius:8px;
+                border-radius:0;
                 font-size:13.5px;
                 outline:none;
                 transition:all 0.3s ease;
                 width:100%;
             }
             .form-group input:focus {
-                border-color:#c9a24b;
-                box-shadow:0 0 0 3px rgba(201,162,75,0.15);
+                border-color:#c9a227;
+                box-shadow:0 0 0 3px rgba(201,162,39,0.15);
                 background:#ebe6d6;
             }
             .btn-group {
@@ -268,7 +268,7 @@
 
             /* NÚT THAO TÁC SANG TRỌNG */
             .btn-gold {
-                background:linear-gradient(135deg, #c9a24b, #8a6a1c);
+                background:#c9a227;
                 color:#000;
                 border:none;
                 padding:11px 24px;
@@ -276,10 +276,10 @@
                 font-size:12.5px;
                 text-transform:uppercase;
                 cursor:pointer;
-                border-radius:8px;
+                border-radius:0;
                 letter-spacing:0.5px;
                 transition:all 0.3s ease;
-                box-shadow:0 4px 15px rgba(201,162,75,0.3);
+                box-shadow:0 4px 15px rgba(201,162,39,0.3);
             }
             .btn-gold:hover {
                 opacity:0.9;
@@ -288,37 +288,37 @@
             .btn-outline {
                 background:linear-gradient(135deg, #2a2a2a, #f2efe4);
                 color:#1c1b18;
-                border:1px solid rgba(201,162,75,0.35);
+                border:1px solid rgba(201,162,39,0.35);
                 padding:11px 24px;
                 font-weight:700;
                 font-size:12.5px;
                 text-transform:uppercase;
                 cursor:pointer;
-                border-radius:8px;
+                border-radius:0;
                 letter-spacing:0.5px;
                 transition:all 0.3s ease;
                 box-shadow:0 4px 15px rgba(40,30,0,0.14);
             }
             .btn-outline:hover {
                 background:linear-gradient(135deg, #333333, #f2efe4);
-                border-color:#c9a24b;
-                color:#8a6a1c;
+                border-color:#c9a227;
+                color:#164a38;
                 transform:translateY(-2px);
             }
 
             /* KHUNG BIỂU ĐỒ */
             .chart-container {
                 background:#f2efe4;
-                border:2px solid #c9a24b;
-                border-radius:12px;
+                border:1px solid #141414;
+                border-radius:0;
                 padding:25px;
                 margin-bottom:35px;
-                box-shadow:0 8px 30px rgba(40,30,0,0.14);
+                box-shadow:none;
                 width:100%;
             }
             .chart-container h3 {
-                color:#8a6a1c;
-                font-family:'Playfair Display', serif;
+                color:#164a38;
+                font-family:var(--font-head);
                 font-size:20px;
                 font-weight:600;
                 letter-spacing:1px;
@@ -332,9 +332,9 @@
                 flex-wrap:wrap;
             }
             .chart-summary .summary-item {
-                background:rgba(201,162,75,0.05);
-                border:1px solid rgba(201,162,75,0.2);
-                border-radius:8px;
+                background:rgba(201,162,39,0.05);
+                border:1px solid rgba(201,162,39,0.2);
+                border-radius:0;
                 padding:15px 20px;
                 flex:1;
                 min-width:200px;
@@ -373,10 +373,10 @@
             /* BẢNG BIỂU DOANH THU */
             .table-container {
                 background:#f2efe4;
-                border:2px solid #c9a24b;
-                border-radius:12px;
+                border:1px solid #141414;
+                border-radius:0;
                 overflow-x:auto;
-                box-shadow:0 8px 30px rgba(40,30,0,0.14);
+                box-shadow:none;
                 width:100%;
             }
             table {
@@ -385,16 +385,16 @@
                 min-width:900px;
             }
             th {
-                background:#0d0d0e;
-                color:#c9a24b;
+                background:#141414;
+                color:#c9a227;
                 padding:16px 18px;
                 font-size:12px;
                 font-weight:600;
                 text-transform:uppercase;
                 letter-spacing:0.5px;
                 text-align:center;
-                border-bottom:2px solid #c9a24b;
-                border-right:1px solid rgba(201,162,75,0.2);
+                border-bottom:1px solid #141414;
+                border-right:1px solid rgba(201,162,39,0.2);
             }
             th:last-child {
                 border-right:none;
@@ -405,8 +405,8 @@
                 font-size:13.5px;
                 font-weight:500;
                 text-align:center;
-                border-bottom:1px solid rgba(201,162,75,0.2);
-                border-right:1px solid rgba(201,162,75,0.15);
+                border-bottom:1px solid rgba(201,162,39,0.2);
+                border-right:1px solid rgba(201,162,39,0.15);
                 white-space:nowrap;
             }
             td:last-child {
@@ -416,22 +416,22 @@
                 border-bottom:none !important;
             }
             tr:hover td {
-                background:rgba(201,162,75,0.03);
+                background:rgba(201,162,39,0.03);
                 color:#1c1b18;
             }
             .txt-gold {
-                color:#8a6a1c;
+                color:#164a38;
                 font-weight:700;
             }
             .status-badge-custom {
                 display:inline-block;
-                background:rgba(201,162,75,0.1);
-                color:#8a6a1c !important;
+                background:rgba(201,162,39,0.1);
+                color:#164a38 !important;
                 padding:5px 14px;
-                border-radius:20px;
+                border-radius:0;
                 font-size:12px;
                 font-weight:700;
-                border:1px solid rgba(201,162,75,0.4);
+                border:1px solid rgba(201,162,39,0.4);
             }
 
             @media (max-width: 992px) {
@@ -457,30 +457,7 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
         </div>
 
         <div class="wrapper">
-            <div class="sidebar">
-                <div class="sidebar-logo">
-                    <img src="${pageContext.request.contextPath}/image/logo.png" alt="Logo">
-                </div>
-                <ul>                   
-                    <c:if test="${sessionScope.vaiTro == 'ADMIN'}"><li><a href="${pageContext.request.contextPath}/qtv"><i class="fa-solid fa-user-shield icon"></i><span>Quản trị viên</span></a></li></c:if>
-                    <c:if test="${sessionScope.vaiTro == 'ADMIN'}"><li><a href="${pageContext.request.contextPath}/quanlyyeuthichtaikhoan"><i class="fa-solid fa-heart-circle-check icon"></i><span>Yêu thích theo tài khoản</span></a></li></c:if>
-                    <c:if test="${sessionScope.vaiTro == 'QUANLY'}"><li><a href="${pageContext.request.contextPath}/nguoibanservlet"><i class="fa-solid fa-user-tag icon"></i><span>Quản lý sản phẩm</span></a></li></c:if>
-                    <c:if test="${sessionScope.vaiTro == 'QUANLY'}"><li><a href="${pageContext.request.contextPath}/quanlytopyeuthich"><i class="fa-solid fa-heart icon"></i><span>Top sản phẩm yêu thích</span></a></li></c:if>
-                    <c:if test="${sessionScope.vaiTro == 'QUANLY'}"><li><a href="${pageContext.request.contextPath}/quanlykhachhangservlet"><i class="fa-solid fa-users icon"></i><span>Quản lý đơn hàng</span></a></li></c:if>
-                    <c:if test="${sessionScope.vaiTro == 'QUANLY'}"><li><a href="${pageContext.request.contextPath}/quanlykhohangservlet"><i class="fa-solid fa-warehouse icon"></i><span>Quản lý kho hàng</span></a></li></c:if>
-                    <c:if test="${sessionScope.vaiTro == 'QUANLY'}"><li><a href="${pageContext.request.contextPath}/phieugiamgiaservlet"><i class="fa-solid fa-ticket icon"></i><span>Quản lý mã giảm giá</span></a></li></c:if>
-                    <c:if test="${sessionScope.vaiTro == 'DOANHTHU'}"><li class="active"><a href="${pageContext.request.contextPath}/doanhthuservlet"><i class="fa-solid fa-chart-line icon"></i><span>Quản lý doanh thu</span></a></li></c:if>
-                    <c:if test="${sessionScope.vaiTro == 'QUANLY'}"><li><a href="${pageContext.request.contextPath}/capnhattrangthaiservlet"><i class="fa-solid fa-box-open icon"></i><span>Cập nhật trạng thái đơn hàng</span></a></li></c:if>
-                    <c:if test="${sessionScope.vaiTro == 'QUANLY'}"><li><a href="${pageContext.request.contextPath}/quanlyhoadonservlet"><i class="fa-solid fa-file-invoice icon"></i><span>Quản lý hóa đơn</span></a></li></c:if>
-                    <c:if test="${sessionScope.vaiTro == 'ADMIN'}"><li><a href="${pageContext.request.contextPath}/quanlyvanchuyenadmin"><i class="fa-solid fa-truck-fast icon"></i><span>Quản lý vận chuyển</span></a></li></c:if>
-                    <c:if test="${sessionScope.vaiTro == 'ADMIN'}"><li><a href="${pageContext.request.contextPath}/quanlynhanvienbanhang"><i class="fa-solid fa-user-tie icon"></i><span>Quản lý nhân viên bán hàng</span></a></li></c:if>
-                    <c:if test="${sessionScope.vaiTro == 'ADMIN'}"><li><a href="${pageContext.request.contextPath}/luongvanchuyenadmin"><i class="fa-solid fa-sack-dollar icon"></i><span>Quản lý nhân sự và lương</span></a></li></c:if>
-                    <c:if test="${sessionScope.vaiTro == 'ADMIN'}"><li><a href="${pageContext.request.contextPath}/quanlybanner"><i class="fa-solid fa-images icon"></i><span>Quản lý banner</span></a></li></c:if>
-                    <c:if test="${sessionScope.vaiTro == 'ADMIN' || sessionScope.vaiTro == 'QUANLY'}"><li><a href="${pageContext.request.contextPath}/quanlydanhgia"><i class="fa-solid fa-star icon"></i><span>Quản lý đánh giá</span></a></li></c:if>
-                    <c:if test="${sessionScope.vaiTro == 'DOANHTHU'}"><li><a href="${pageContext.request.contextPath}/quanlytrochuyen"><i class="fa-solid fa-comments icon"></i><span>Quản lý trò chuyện</span></a></li></c:if>
-                    <li><a href="${pageContext.request.contextPath}/dangxuatservlet?admin=1"><i class="fa-solid fa-right-from-bracket icon"></i><span>Đăng xuất</span></a></li>
-                </ul>
-            </div>
+            <jsp:include page="_admin_sidebar.jsp"><jsp:param name="active" value="doanhthu"/></jsp:include>
 
             <div class="content">               
                 <div class="main-container-box">                  
@@ -492,11 +469,11 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
                             <div class="form-grid">
                                 <div class="form-group">
                                     <label>Từ ngày:</label>
-                                    <input type="date" name="tuNgay" value="${param.tuNgay}">
+                                    <input type="date" name="tuNgay" value="<c:out value='${param.tuNgay}'/>">
                                 </div>
                                 <div class="form-group">
                                     <label>Đến ngày:</label>
-                                    <input type="date" name="denNgay" value="${param.denNgay}">
+                                    <input type="date" name="denNgay" value="<c:out value='${param.denNgay}'/>">
                                 </div>
                             </div>
                             <div class="btn-group">
@@ -531,7 +508,7 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
 
                         <c:if test="${empty listDoanhThu}">
                             <div class="chart-empty">
-                                <i class="fa-solid fa-chart-simple" style="font-size:24px; color:#8a6a1c; margin-bottom:10px; display:block;"></i>
+                                <i class="fa-solid fa-chart-simple" style="font-size:24px; color:#164a38; margin-bottom:10px; display:block;"></i>
                                 Không có dữ liệu để hiển thị biểu đồ.
                             </div>
                         </c:if>
@@ -567,7 +544,7 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
                                 <c:if test="${empty listDoanhThu}">
                                     <tr>
                                         <td colspan="4" style="padding:50px; color:#7d7a70; font-style:italic; border-bottom:none;">
-                                            <i class="fa-solid fa-folder-open" style="font-size:24px; color:#8a6a1c; margin-bottom:10px; display:block;"></i>
+                                            <i class="fa-solid fa-folder-open" style="font-size:24px; color:#164a38; margin-bottom:10px; display:block;"></i>
                                             Không tìm thấy dữ liệu doanh thu hợp lệ trong khoảng thời gian này.
                                         </td>
                                     </tr>
@@ -627,9 +604,10 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
             function drawRevenueChart() {
                 var ctx = document.getElementById('revenueChart').getContext('2d');
                 var goldGradient = ctx.createLinearGradient(0, 0, 0, 320);
-                goldGradient.addColorStop(0, 'rgba(201,162,75,0.35)');
-                goldGradient.addColorStop(1, 'rgba(201,162,75,0)');
+                goldGradient.addColorStop(0, 'rgba(201,162,39,0.35)');
+                goldGradient.addColorStop(1, 'rgba(201,162,39,0)');
 
+                Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
                 new Chart(ctx, {
                     type: 'line',
                     data: {
@@ -637,11 +615,11 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
                         datasets: [{
                             label: 'Doanh thu theo ngày (đ)',
                             data: chartData,
-                            borderColor: '#c9a24b',
+                            borderColor: '#c9a227',
                             backgroundColor: goldGradient,
                             borderWidth: 2,
                             pointBackgroundColor: '#0c0c0c',
-                            pointBorderColor: '#c9a24b',
+                            pointBorderColor: '#c9a227',
                             pointBorderWidth: 2,
                             pointRadius: 4,
                             pointHoverRadius: 6,
@@ -657,9 +635,9 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
                             legend: { display: false },
                             tooltip: {
                                 backgroundColor: '#121212',
-                                titleColor: '#c9a24b',
+                                titleColor: '#c9a227',
                                 bodyColor: '#ffffff',
-                                borderColor: 'rgba(201,162,75,0.4)',
+                                borderColor: 'rgba(201,162,39,0.4)',
                                 borderWidth: 1,
                                 padding: 12,
                                 callbacks: {
@@ -672,7 +650,7 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
                         scales: {
                             x: {
                                 ticks: { color: '#9d9d9d', font: { size: 11 } },
-                                grid: { color: 'rgba(201,162,75,0.08)' }
+                                grid: { color: 'rgba(201,162,39,0.08)' }
                             },
                             y: {
                                 beginAtZero: true,
@@ -683,7 +661,7 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
                                         return value.toLocaleString('vi-VN');
                                     }
                                 },
-                                grid: { color: 'rgba(201,162,75,0.08)' }
+                                grid: { color: 'rgba(201,162,39,0.08)' }
                             }
                         }
                     }

@@ -15,7 +15,12 @@ public class SanPhamYeuThich {
     private int giasanpham;
     private String trangthai;      // '1' còn bán, '0' ngừng bán, '2' hết hàng (theo đại diện)
     private int tongsoluong;
-    private int soluotyeuthich;    // số tài khoản đang yêu thích
+    private int soluotyeuthich;     // số tài khoản đang yêu thích
+    // ==== Đánh giá sao của khách đã mua (căn cứ xếp hạng Top) ====
+    private double diemTrungBinh;  // điểm sao trung bình 1..5 (0 = chưa có đánh giá)
+    private int soDanhGia;         // số lượt đánh giá hợp lệ
+    private int so5Sao;            // số lượt khách chấm ĐÚNG 5 SAO - căn cứ chính để đẩy lên Top
+    private int daBan;             // tổng số lượng đã bán (đơn đã nhận hàng)
     private boolean ghim;
     private int thutu;
     private boolean an;
@@ -70,4 +75,39 @@ public class SanPhamYeuThich {
 
     public String getNgaythem() { return ngaythem; }
     public void setNgaythem(String ngaythem) { this.ngaythem = ngaythem; }
+
+    // ==== FLASH SALE (do FlashSaleDAO.apDungGiaYeuThich điền; giasanpham lúc này đã là GIÁ SAU GIẢM) ====
+    private int giagoc;
+    private int phantramflash;
+
+    public int getGiagoc() { return giagoc; }
+    public void setGiagoc(int giagoc) { this.giagoc = giagoc; }
+
+    public int getPhantramflash() { return phantramflash; }
+    public void setPhantramflash(int phantramflash) { this.phantramflash = phantramflash; }
+
+    public boolean isFlash() { return giagoc > 0 && giagoc > giasanpham; }
+
+    public double getDiemTrungBinh() { return diemTrungBinh; }
+    public void setDiemTrungBinh(double diemTrungBinh) { this.diemTrungBinh = diemTrungBinh; }
+
+    public int getSoDanhGia() { return soDanhGia; }
+    public void setSoDanhGia(int soDanhGia) { this.soDanhGia = soDanhGia; }
+
+    public int getSo5Sao() { return so5Sao; }
+    public void setSo5Sao(int so5Sao) { this.so5Sao = so5Sao; }
+
+    public int getDaBan() { return daBan; }
+    public void setDaBan(int daBan) { this.daBan = daBan; }
+
+    /** Điểm sao trung bình dạng chữ, luôn dấu chấm (vd "4.7"), không phụ thuộc locale của máy chủ. */
+    public String getDiemText() {
+        return String.format(java.util.Locale.US, "%.1f", diemTrungBinh);
+    }
+
+    /** Phần trăm sao được tô vàng (0..100) cho dải sao hiển thị bằng CSS: 4.7 sao -> 94. */
+    public int getPhanTramSao() {
+        int p = (int) Math.round(diemTrungBinh * 20.0);
+        return Math.max(0, Math.min(100, p));
+    }
 }

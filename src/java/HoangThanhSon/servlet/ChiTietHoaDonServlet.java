@@ -9,10 +9,9 @@ import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
 import model.DonHang;
 import model.TrangThai;
-import model.VanChuyen;
 import modeldao.DonHangDAO;
 import modeldao.TrangThaiDAO;
-import modeldao.VanChuyenDAO;
+import modeldao.VanDonDAO;
 import util.AdminGuard;
 
 /**
@@ -26,7 +25,6 @@ public class ChiTietHoaDonServlet extends HttpServlet {
 
     private final DonHangDAO donHangDAO = new DonHangDAO();
     private final TrangThaiDAO trangThaiDAO = new TrangThaiDAO();
-    private final VanChuyenDAO vanChuyenDAO = new VanChuyenDAO();
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
@@ -69,15 +67,11 @@ public class ChiTietHoaDonServlet extends HttpServlet {
             return;
         }
 
-        VanChuyen vanChuyen = null;
-        if (sp.getEmailVanChuyen() != null && !sp.getEmailVanChuyen().trim().isEmpty()) {
-            vanChuyen = vanChuyenDAO.timTheoEmail(sp.getEmailVanChuyen());
-        }
-
         request.setAttribute("sp", sp);
         request.setAttribute("donHang", donHang);
-        request.setAttribute("vanChuyen", vanChuyen);
         request.setAttribute("isAdmin", isAdmin);
+        // VẬN ĐƠN (Bùi Duy Khánh): mã vận đơn / đơn vị vận chuyển của đơn (null nếu chưa có hoặc chưa chạy migration_vandon.sql)
+        request.setAttribute("vanDon", new VanDonDAO().layTheoDonHang(donHang.getMadonhang()));
 
         request.getRequestDispatcher("/view/chitiethoadon.jsp").forward(request, response);
     }

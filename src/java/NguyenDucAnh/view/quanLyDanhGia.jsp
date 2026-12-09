@@ -165,30 +165,7 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
             </div>
         </div>
 
-        <div class="sidebar">
-            <div class="sidebar-logo">
-                <img src="${pageContext.request.contextPath}/image/logo.png" alt="Logo">
-            </div>           
-            <ul>               
-                <c:if test="${sessionScope.vaiTro == 'ADMIN'}"><li><a href="${pageContext.request.contextPath}/qtv"><i class="fa-solid fa-user-shield icon"></i><span>Quản trị viên</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'ADMIN'}"><li><a href="${pageContext.request.contextPath}/quanlyyeuthichtaikhoan"><i class="fa-solid fa-heart-circle-check icon"></i><span>Yêu thích theo tài khoản</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'QUANLY'}"><li><a href="${pageContext.request.contextPath}/nguoibanservlet"><i class="fa-solid fa-user-tag icon"></i><span>Quản lý sản phẩm</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'QUANLY'}"><li><a href="${pageContext.request.contextPath}/quanlytopyeuthich"><i class="fa-solid fa-heart icon"></i><span>Top sản phẩm yêu thích</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'QUANLY'}"><li><a href="${pageContext.request.contextPath}/quanlykhachhangservlet"><i class="fa-solid fa-users icon"></i><span>Quản lý đơn hàng</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'QUANLY'}"><li><a href="${pageContext.request.contextPath}/quanlykhohangservlet"><i class="fa-solid fa-warehouse icon"></i><span>Quản lý kho hàng</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'QUANLY'}"><li><a href="${pageContext.request.contextPath}/phieugiamgiaservlet"><i class="fa-solid fa-ticket icon"></i><span>Quản lý mã giảm giá</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'DOANHTHU'}"><li><a href="${pageContext.request.contextPath}/doanhthuservlet"><i class="fa-solid fa-chart-line icon"></i><span>Quản lý doanh thu</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'QUANLY'}"><li><a href="${pageContext.request.contextPath}/capnhattrangthaiservlet"><i class="fa-solid fa-box-open icon"></i><span>Cập nhật trạng thái đơn hàng</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'QUANLY'}"><li><a href="${pageContext.request.contextPath}/quanlyhoadonservlet"><i class="fa-solid fa-file-invoice icon"></i><span>Quản lý hóa đơn</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'ADMIN'}"><li><a href="${pageContext.request.contextPath}/quanlyvanchuyenadmin"><i class="fa-solid fa-truck-fast icon"></i><span>Quản lý vận chuyển</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'ADMIN'}"><li><a href="${pageContext.request.contextPath}/quanlynhanvienbanhang"><i class="fa-solid fa-user-tie icon"></i><span>Quản lý nhân viên bán hàng</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'ADMIN'}"><li><a href="${pageContext.request.contextPath}/luongvanchuyenadmin"><i class="fa-solid fa-sack-dollar icon"></i><span>Quản lý nhân sự và lương</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'ADMIN'}"><li><a href="${pageContext.request.contextPath}/quanlybanner"><i class="fa-solid fa-images icon"></i><span>Quản lý banner</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'ADMIN' || sessionScope.vaiTro == 'QUANLY'}"><li class="active"><a href="${pageContext.request.contextPath}/quanlydanhgia"><i class="fa-solid fa-star icon"></i><span>Quản lý đánh giá</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'DOANHTHU'}"><li><a href="${pageContext.request.contextPath}/quanlytrochuyen"><i class="fa-solid fa-comments icon"></i><span>Quản lý trò chuyện</span></a></li></c:if>
-                <li><a href="${pageContext.request.contextPath}/dangxuatservlet?admin=1"><i class="fa-solid fa-right-from-bracket icon"></i><span>Đăng xuất</span></a></li>
-            </ul>
-        </div>
+        <jsp:include page="_admin_sidebar.jsp"><jsp:param name="active" value="danhgia"/></jsp:include>
 
 
         <div class="container">
@@ -219,6 +196,7 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
                     </div><div class="l">Điểm đánh giá trung bình<c:if test="${thongKe.tongLuotChamSao == 0}"> (chưa có đánh giá)</c:if></div></div>
                 <div class="stat"><div class="n">${thongKe.tongLuotChamSao}</div><div class="l">Tổng lượt chấm sao đang hiển thị</div></div>
                 <div class="stat"><div class="n" style="color:#b3261e;">${thongKe.soDaAn}</div><div class="l">Đánh giá đã bị ẩn</div></div>
+                <div class="stat"><div class="n" style="color:#b3261e;">${thongKe.soViPham}</div><div class="l">Đánh giá vi phạm (không tính vào điểm sao)</div></div>
             </div>
             <div class="stat-row small">
                 <c:forEach var="i" begin="1" end="5">
@@ -305,11 +283,15 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
                                         <c:when test="${dg.hienThi}"><span class="badge badge-top">Đang hiển thị</span></c:when>
                                         <c:otherwise><span class="badge badge-hide">Đã ẩn</span></c:otherwise>
                                     </c:choose>
+                                    <c:if test="${dg.viPham}">
+                                        <div style="margin-top:4px;"><span class="badge" style="color:#b3261e; background:rgba(239,68,68,0.1); border-color:rgba(239,68,68,0.45);">Vi phạm</span></div>
+                                    </c:if>
                                 </td>
                                 <td>
                                     <div class="act">
                                         <a class="btn-view" href="${pageContext.request.contextPath}/quanlydanhgia?action=chitiet&amp;id=${dg.maDanhGia}&amp;quaylai=${queryTrangEnc}">Xem chi tiết</a>
                                         <form action="${pageContext.request.contextPath}/quanlydanhgia" method="POST">
+                                            <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>" />
                                             <input type="hidden" name="id" value="${dg.maDanhGia}">
                                             <input type="hidden" name="quaylai" value="<c:out value='${queryTrang}'/>">
                                             <c:choose>

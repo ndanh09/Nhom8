@@ -108,37 +108,13 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
             </div>
         </div>
 
-        <div class="sidebar">
-            <div class="sidebar-logo">
-                <img src="${pageContext.request.contextPath}/image/logo.png" alt="Logo">
-            </div>
-            <ul>                
-                <c:if test="${sessionScope.vaiTro == 'ADMIN'}"><li><a href="${pageContext.request.contextPath}/qtv"><i class="fa-solid fa-user-shield icon"></i><span>Quản trị viên</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'ADMIN'}"><li><a href="${pageContext.request.contextPath}/quanlyyeuthichtaikhoan"><i class="fa-solid fa-heart-circle-check icon"></i><span>Yêu thích theo tài khoản</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'QUANLY'}"><li><a href="${pageContext.request.contextPath}/nguoibanservlet"><i class="fa-solid fa-user-tag icon"></i><span>Quản lý sản phẩm</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'QUANLY'}"><li><a href="${pageContext.request.contextPath}/quanlytopyeuthich"><i class="fa-solid fa-heart icon"></i><span>Top sản phẩm yêu thích</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'QUANLY'}"><li><a href="${pageContext.request.contextPath}/quanlykhachhangservlet"><i class="fa-solid fa-users icon"></i><span>Quản lý đơn hàng</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'QUANLY'}"><li><a href="${pageContext.request.contextPath}/quanlykhohangservlet"><i class="fa-solid fa-warehouse icon"></i><span>Quản lý kho hàng</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'QUANLY'}"><li><a href="${pageContext.request.contextPath}/phieugiamgiaservlet"><i class="fa-solid fa-ticket icon"></i><span>Quản lý mã giảm giá</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'DOANHTHU'}"><li><a href="${pageContext.request.contextPath}/doanhthuservlet"><i class="fa-solid fa-chart-line icon"></i><span>Quản lý doanh thu</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'QUANLY'}"><li><a href="${pageContext.request.contextPath}/capnhattrangthaiservlet"><i class="fa-solid fa-box-open icon"></i><span>Cập nhật trạng thái đơn hàng</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'QUANLY'}"><li><a href="${pageContext.request.contextPath}/quanlyhoadonservlet"><i class="fa-solid fa-file-invoice icon"></i><span>Quản lý hóa đơn</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'ADMIN'}"><li><a href="${pageContext.request.contextPath}/quanlyvanchuyenadmin"><i class="fa-solid fa-truck-fast icon"></i><span>Quản lý vận chuyển</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'ADMIN'}"><li><a href="${pageContext.request.contextPath}/quanlynhanvienbanhang"><i class="fa-solid fa-user-tie icon"></i><span>Quản lý nhân viên bán hàng</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'ADMIN'}"><li class="active"><a href="${pageContext.request.contextPath}/luongvanchuyenadmin"><i class="fa-solid fa-sack-dollar icon"></i><span>Quản lý nhân sự và lương</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'ADMIN'}"><li><a href="${pageContext.request.contextPath}/quanlybanner"><i class="fa-solid fa-images icon"></i><span>Quản lý banner</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'ADMIN' || sessionScope.vaiTro == 'QUANLY'}"><li><a href="${pageContext.request.contextPath}/quanlydanhgia"><i class="fa-solid fa-star icon"></i><span>Quản lý đánh giá</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'DOANHTHU'}"><li><a href="${pageContext.request.contextPath}/quanlytrochuyen"><i class="fa-solid fa-comments icon"></i><span>Quản lý trò chuyện</span></a></li></c:if>
-                <li><a href="${pageContext.request.contextPath}/dangxuatservlet?admin=1"><i class="fa-solid fa-right-from-bracket icon"></i><span>Đăng xuất</span></a></li>
-            </ul>
-        </div>
+        <jsp:include page="_admin_sidebar.jsp"><jsp:param name="active" value="luong"/></jsp:include>
 
         <div class="container">
             <h1>Lương Nhân Viên Bán Hàng</h1>
             <div class="title-line"></div>
 
             <div class="tabs">
-                <a class="tab" href="${pageContext.request.contextPath}/luongvanchuyenadmin"><i class="fa-solid fa-truck-fast"></i> Người vận chuyển</a>
                 <a class="tab active" href="${pageContext.request.contextPath}/luongnhanvienbanhang"><i class="fa-solid fa-user-tie"></i> Nhân viên bán hàng</a>
             </div>
 
@@ -158,14 +134,16 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
             <c:if test="${thieuMigration}">
                 <div class="warn-box">
                     <i class="fa-solid fa-triangle-exclamation"></i> Chưa có bảng/cột dữ liệu cho phần lương này.
-                    Hãy chạy file <strong>migration_luong_nhanvienbanhang.sql</strong> (thư mục BuiDuyKhanh/khac) trên database <strong>datn</strong> rồi tải lại trang.
+                    Hãy chạy lần lượt <strong>migration_luong_nhanvienbanhang.sql</strong> và <strong>migration_calam_chamcong.sql</strong> (thư mục BuiDuyKhanh/khac) trên database <strong>datn</strong> rồi tải lại trang.
                 </div>
             </c:if>
 
             <div class="quy-tac-box">
                 <i class="fa-solid fa-circle-info"></i> Quy tắc tính lương: <strong>lương cố định <fmt:formatNumber value="${luongCoBan}" pattern="#,###"/>đ / người / tháng</strong>,
                 cộng thêm <strong>hoa hồng ${tiLeHoaHong}%</strong> trên giá trị mỗi đơn <strong>được gán cho nhân viên</strong> và khách đã nhận hàng trong tháng.
-                Đơn chưa gán nhân viên thì không ai được hoa hồng. Gán đơn ở bảng phía dưới; bấm <strong>"Chốt lương"</strong> để lưu cố định số liệu tháng đó,
+                Đơn chưa gán nhân viên thì không ai được hoa hồng. <strong>Đi muộn cứ 30 phút bị trừ <fmt:formatNumber value="${tienPhatMoiBuoc}" pattern="#,###"/>đ</strong>
+                (chấm công tự động khi nhân viên đăng nhập trong ca, xem mục <a href="${pageContext.request.contextPath}/quanlycalam" style="color:#8a6a1c;font-weight:700;">Quản lý ca làm</a>);
+                tiền phạt cộng dồn trong tháng và được trừ vào lương khi chốt. Gán đơn ở bảng phía dưới; bấm <strong>"Chốt lương"</strong> để lưu cố định số liệu tháng đó,
                 sau đó bấm <strong>"Đã thanh toán"</strong> khi đã trả lương xong.
             </div>
 
@@ -199,6 +177,7 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
                             <th>Tổng giá trị đơn</th>
                             <th>Lương cố định</th>
                             <th>Hoa hồng (${tiLeHoaHong}%)</th>
+                            <th>Phạt đi muộn</th>
                             <th>Tổng lương</th>
                             <th>Trạng thái</th>
                             <th>Chức năng</th>
@@ -212,6 +191,12 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
                                 <td><fmt:formatNumber value="${l.tonghoadon}" pattern="#,###"/>đ</td>
                                 <td><fmt:formatNumber value="${l.luongcoban}" pattern="#,###"/>đ</td>
                                 <td><fmt:formatNumber value="${l.hoahong}" pattern="#,###"/>đ</td>
+                                <td>
+                                    <c:choose>
+                                        <c:when test="${l.tienphat > 0}"><span style="color:#b3261e;font-weight:700;">-<fmt:formatNumber value="${l.tienphat}" pattern="#,###"/>đ</span></c:when>
+                                        <c:otherwise>0đ</c:otherwise>
+                                    </c:choose>
+                                </td>
                                 <td><strong class="txt-gold"><fmt:formatNumber value="${l.tongluong}" pattern="#,###"/>đ</strong></td>
                                 <td>
                                     <c:choose>
@@ -248,7 +233,7 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
                             </tr>
                         </c:forEach>
                         <c:if test="${empty dsLuong}">
-                            <tr class="empty-row"><td colspan="8">Chưa có nhân viên bán hàng nào trong tháng này.</td></tr>
+                            <tr class="empty-row"><td colspan="9">Chưa có nhân viên bán hàng nào trong tháng này.</td></tr>
                         </c:if>
                     </tbody>
                 </table>

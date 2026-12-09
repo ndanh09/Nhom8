@@ -13,7 +13,7 @@
 <link rel="icon" type="image/png" href="${pageContext.request.contextPath}/image/favicon.png">
         
         <style>
-            * { margin:0; padding:0; box-sizing:border-box; font-family:'Inter', sans-serif; }
+            * { margin:0; padding:0; box-sizing:border-box; font-family:var(--font-body); }
             html { scroll-behavior:smooth; }
             body { background:#e7e2d2; color:#1c1b18; display:flex; flex-direction:column; min-height:100vh; position:relative; -webkit-font-smoothing:antialiased; }
             
@@ -21,7 +21,7 @@
 
             /* HEADER */
             .page-header { height:70px; display:flex; justify-content:space-between; align-items:center; padding:0 35px; background:linear-gradient(135deg, #f6edcf 0%, #c9a24b 50%, #8a6a1c 100%); border-bottom:2px solid #8a6a1c; box-shadow:0 4px 25px rgba(40,30,0,0.14); position:fixed; top:0; left:0; width:100%; z-index:1000; }
-            .page-header h1 { margin:0; font-family:'Playfair Display', serif; font-size:22px; font-weight:700; color:#111; letter-spacing:2px; text-transform:uppercase; text-shadow:0 1px 1px rgba(255,255,255,0.4); }
+            .page-header h1 { margin:0; font-family:var(--font-head); font-size:22px; font-weight:700; color:#111; letter-spacing:2px; text-transform:uppercase; text-shadow:0 1px 1px rgba(255,255,255,0.4); }
             .header-admin { display:flex; align-items:center; gap:8px; background:rgba(15, 15, 15, 0.85); padding:8px 18px; border-radius:20px; color:#c9a24b; font-size:13px; font-weight:600; text-transform:uppercase; border:1px solid rgba(201,162,75,0.4); box-shadow:inset 0 1px 3px rgba(0,0,0,0.5); }
             .header-admin i { color:#c9a24b; font-size:15px; }
 
@@ -46,7 +46,7 @@
 
             /* CONTAINER & CONTENT */
             .container { margin-left:275px; width:calc(100% - 275px); padding:40px 45px; position:relative; z-index:2; margin-top:70px; max-width:none !important; }
-            .container h1 { font-family:'Playfair Display', serif; font-size:32px; letter-spacing:1px; text-transform:uppercase; color:#1c1b18; font-weight:700; margin-bottom:10px; background:none; -webkit-background-clip:text; -webkit-text-fill-color:#0d0d0e; }
+            .container h1 { font-family:var(--font-head); font-size:32px; letter-spacing:1px; text-transform:uppercase; color:#1c1b18; font-weight:700; margin-bottom:10px; background:none; -webkit-background-clip:text; -webkit-text-fill-color:#0d0d0e; }
             .title-line { height:2px; background:linear-gradient(90deg, #c9a24b, transparent); margin-bottom:30px; }
 
             /* FORM STYLING */
@@ -104,6 +104,15 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
             .tc-search { display:flex; gap:8px; padding:14px; border-bottom:1px solid rgba(201,162,75,0.4); }
             .tc-search input { flex:1; min-width:0; padding:10px 12px; border:1px solid #d8cfae; border-radius:8px; background:#fff; font-size:14px; outline:none; }
             .tc-search input:focus { border-color:#c9a24b; }
+            .tc-new { border-bottom:1px solid rgba(201,162,75,0.4); }
+            .tc-new summary { padding:12px 14px; cursor:pointer; font-weight:700; color:#8a6a1f; list-style:none; }
+            .tc-new summary::-webkit-details-marker { display:none; }
+            .tc-new .tc-search { border-bottom:0; padding-top:0; }
+            .tc-acc-list { max-height:260px; overflow-y:auto; padding:0 14px 12px; }
+            .tc-acc button { display:block; width:100%; text-align:left; padding:8px 10px; margin-top:6px; border:1px solid #d8cfae; border-radius:8px; background:#fff; cursor:pointer; }
+            .tc-acc button:hover { border-color:#c9a24b; background:#fbf6e6; }
+            .tc-acc button b { display:block; font-size:14px; color:#0d0d0e; }
+            .tc-acc button span { display:block; font-size:12px; color:#6b7280; word-break:break-all; }
             .tc-search button { padding:0 14px; border:0; border-radius:8px; background:#0d0d0e; color:#c9a24b; cursor:pointer; }
             .tc-items { max-height:calc(100vh - 290px); min-height:200px; overflow-y:auto; }
             .tc-item { display:block; padding:13px 16px; border-bottom:1px solid rgba(201,162,75,0.28); text-decoration:none; color:#1c1b18; }
@@ -136,7 +145,7 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
             .tc-msg.bot a { color:#c9a24b; }
             .tc-msg.admin { align-self:flex-end; background:linear-gradient(135deg,#f6edcf 0%,#c9a24b 60%,#a8812c 100%); color:#1b1405; font-weight:600; border-bottom-right-radius:4px; }
             .tc-reply { padding:14px 18px; border-top:1px solid rgba(201,162,75,0.4); background:#f2efe4; }
-            .tc-reply textarea { width:100%; min-height:78px; resize:vertical; padding:11px 13px; border:1px solid #d8cfae; border-radius:8px; background:#fff; font:14px 'Inter', sans-serif; outline:none; }
+            .tc-reply textarea { width:100%; min-height:78px; resize:vertical; padding:11px 13px; border:1px solid #d8cfae; border-radius:8px; background:#fff; font:14px var(--font-body); outline:none; }
             .tc-reply textarea:focus { border-color:#c9a24b; }
             .tc-reply-row { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-top:10px; }
             .tc-reply-row label { font-size:13px; color:#3b392f; display:flex; align-items:center; gap:7px; }
@@ -157,30 +166,7 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
             </div>
         </div>
 
-        <div class="sidebar">
-            <div class="sidebar-logo">
-                <img src="${pageContext.request.contextPath}/image/logo.png" alt="Logo">
-            </div>
-            <ul>
-                <c:if test="${sessionScope.vaiTro == 'ADMIN'}"><li><a href="${pageContext.request.contextPath}/qtv"><i class="fa-solid fa-user-shield icon"></i><span>Quản trị viên</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'ADMIN'}"><li><a href="${pageContext.request.contextPath}/quanlyyeuthichtaikhoan"><i class="fa-solid fa-heart-circle-check icon"></i><span>Yêu thích theo tài khoản</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'QUANLY'}"><li><a href="${pageContext.request.contextPath}/nguoibanservlet"><i class="fa-solid fa-user-tag icon"></i><span>Quản lý sản phẩm</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'QUANLY'}"><li><a href="${pageContext.request.contextPath}/quanlytopyeuthich"><i class="fa-solid fa-heart icon"></i><span>Top sản phẩm yêu thích</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'QUANLY'}"><li><a href="${pageContext.request.contextPath}/quanlykhachhangservlet"><i class="fa-solid fa-users icon"></i><span>Quản lý đơn hàng</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'QUANLY'}"><li><a href="${pageContext.request.contextPath}/quanlykhohangservlet"><i class="fa-solid fa-warehouse icon"></i><span>Quản lý kho hàng</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'QUANLY'}"><li><a href="${pageContext.request.contextPath}/phieugiamgiaservlet"><i class="fa-solid fa-ticket icon"></i><span>Quản lý mã giảm giá</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'DOANHTHU'}"><li><a href="${pageContext.request.contextPath}/doanhthuservlet"><i class="fa-solid fa-chart-line icon"></i><span>Quản lý doanh thu</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'QUANLY'}"><li><a href="${pageContext.request.contextPath}/capnhattrangthaiservlet"><i class="fa-solid fa-box-open icon"></i><span>Cập nhật trạng thái đơn hàng</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'QUANLY'}"><li><a href="${pageContext.request.contextPath}/quanlyhoadonservlet"><i class="fa-solid fa-file-invoice icon"></i><span>Quản lý hóa đơn</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'ADMIN'}"><li><a href="${pageContext.request.contextPath}/quanlyvanchuyenadmin"><i class="fa-solid fa-truck-fast icon"></i><span>Quản lý vận chuyển</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'ADMIN'}"><li><a href="${pageContext.request.contextPath}/quanlynhanvienbanhang"><i class="fa-solid fa-user-tie icon"></i><span>Quản lý nhân viên bán hàng</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'ADMIN'}"><li><a href="${pageContext.request.contextPath}/luongvanchuyenadmin"><i class="fa-solid fa-sack-dollar icon"></i><span>Quản lý nhân sự và lương</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'ADMIN'}"><li><a href="${pageContext.request.contextPath}/quanlybanner"><i class="fa-solid fa-images icon"></i><span>Quản lý banner</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'ADMIN' || sessionScope.vaiTro == 'QUANLY'}"><li><a href="${pageContext.request.contextPath}/quanlydanhgia"><i class="fa-solid fa-star icon"></i><span>Quản lý đánh giá</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'DOANHTHU'}"><li class="active"><a href="${pageContext.request.contextPath}/quanlytrochuyen"><i class="fa-solid fa-comments icon"></i><span>Quản lý trò chuyện</span></a></li></c:if>
-                <li><a href="${pageContext.request.contextPath}/dangxuatservlet?admin=1"><i class="fa-solid fa-right-from-bracket icon"></i><span>Đăng xuất</span></a></li>
-            </ul>
-        </div>
+        <jsp:include page="_admin_sidebar.jsp"><jsp:param name="active" value="trochuyen"/></jsp:include>
 
         <div class="container">
             <h1>Quản lý trò chuyện</h1>
@@ -191,6 +177,31 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
             <div class="tc-layout">
                 <%-- ===== Cột trái: danh sách cuộc trò chuyện ===== --%>
                 <aside class="tc-list">
+                    <%-- Nhắn tin mới: CSKH chủ động nhắn cho BẤT KỲ tài khoản nào có trên hệ thống --%>
+                    <details class="tc-new" open>
+                        <summary><i class="fa-solid fa-pen-to-square"></i> Nhắn tin mới &mdash; chọn tài khoản</summary>
+                        <form class="tc-search" method="get" action="${pageContext.request.contextPath}/quanlytrochuyen">
+                            <input type="hidden" name="tkmo" value="1">
+                            <c:if test="${not empty hoiThoai}"><input type="hidden" name="id" value="${hoiThoai.id}"></c:if>
+                            <input type="text" name="tk" value="<c:out value='${tk}'/>" placeholder="Tìm tài khoản: tên, email, SĐT...">
+                            <button type="submit" title="Tìm tài khoản"><i class="fa-solid fa-magnifying-glass"></i></button>
+                        </form>
+                        <c:if test="${true}">
+                            <div class="tc-acc-list">
+                                <c:forEach var="a" items="${dsTaiKhoan}">
+                                    <form method="post" action="${pageContext.request.contextPath}/quanlytrochuyen" class="tc-acc">
+                                        <input type="hidden" name="action" value="mo">
+                                        <input type="hidden" name="email" value="<c:out value='${a[0]}'/>">
+                                        <button type="submit" title="Nhắn tin cho tài khoản này">
+                                            <b><c:out value="${a[1]}"/></b>
+                                            <span><c:out value="${a[0]}"/> &middot; <c:out value="${a[2]}"/></span>
+                                        </button>
+                                    </form>
+                                </c:forEach>
+                                <c:if test="${empty dsTaiKhoan}"><div class="tc-empty" style="padding:12px">Không tìm thấy tài khoản nào.</div></c:if>
+                            </div>
+                        </c:if>
+                    </details>
                     <form class="tc-search" method="get" action="${pageContext.request.contextPath}/quanlytrochuyen">
                         <c:if test="${not empty hoiThoai}"><input type="hidden" name="id" value="${hoiThoai.id}"></c:if>
                         <input type="text" name="keyword" value="<c:out value='${keyword}'/>" placeholder="Tìm tên, email, nội dung...">

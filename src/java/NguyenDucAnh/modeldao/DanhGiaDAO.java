@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 import model.DanhGia;
 import model.ThongKeDanhGia;
+import util.BaoCaoSchema;
 
 /**
  * Truy cập dữ liệu module ĐÁNH GIÁ & NHẬN XÉT SẢN PHẨM (bảng danhgia).
@@ -17,7 +18,7 @@ import model.ThongKeDanhGia;
  * Quy ước:
  *  - Khách hàng được định danh bằng EMAIL (khớp bảng dangky / trangthai.makhachhang).
  *  - Sản phẩm được đánh giá theo MÃ GỐC (nguoiban.magoc) - gộp mọi size.
- *  - Đơn "giao thành công" = trangthai.tinhtrang = 2 (Đã nhận).
+ *  - Mỗi lượt mua được định danh bằng madonhang; đơn "đã nhận" có trangthai.tinhtrang = 2.
  *  - Mọi kiểm tra quyền đánh giá đều làm TRỰC TIẾP trên DB, không tin dữ liệu form.
  */
 public class DanhGiaDAO {
@@ -80,13 +81,20 @@ public class DanhGiaDAO {
             + "OUTER APPLY (SELECT TOP 1 n.masanpham, n.tensanpham, n.hinhanh "
             + "             FROM nguoiban n WHERE n.magoc = d.magoc ORDER BY n.masanpham) p ";
 
-    private static final String COT_HIEN_THI
-            = "SELECT d.madanhgia, d.makhachhang, d.magoc, d.sosao, d.noidung, d.trangthai, d.ngaydanhgia, "
-            + "k.hoten AS tenkhach, p.masanpham AS masanphamdaidien, p.tensanpham, p.hinhanh ";
+    /**
+     * Cột SELECT dùng chung. vipham / ngayvipham là cột của chức năng "báo cáo đánh giá": chưa chạy migration
+     * thì trả về 0 / NULL (xem BaoCaoSchema) để chức năng đánh giá cũ không bị lỗi.
+     */
+    private static String cotHienThi() {
+        return "SELECT d.madanhgia, d.makhachhang, d.magoc, d.madonhang, d.sosao, d.noidung, d.trangthai, d.ngaydanhgia, "
+                + BaoCaoSchema.cotViPham("d.") + " AS vipham, " + BaoCaoSchema.cotNgayViPham("d.") + " AS ngayvipham, "
+                + "k.hoten AS tenkhach, p.masanpham AS masanphamdaidien, p.tensanpham, p.hinhanh ";
+    }
 
     private static final String DA_NHAN_EXISTS
             = "EXISTS (SELECT 1 FROM trangthai t JOIN nguoiban n ON n.masanpham = t.masanpham "
-            + "        WHERE t.makhachhang = ? AND n.magoc = ? AND t.tinhtrang = " + TINH_TRANG_DA_NHAN + ")";
+            + "        WHERE t.madonhang = ? AND t.makhachhang = ? AND n.magoc = ? AND t.tinhtrang = " + TINH_TRANG_DA_NHAN + ") "
+            + "AND NOT EXISTS (SELECT 1 FROM danhgia dg WHERE dg.makhachhang = ? AND dg.magoc = ? AND dg.madonhang = ?)";
 
     private static String lamSach(String s) {
         return s == null ? null : s.trim();
@@ -107,11 +115,15 @@ public class DanhGiaDAO {
         dg.setMaDanhGia(rs.getInt("madanhgia"));
         dg.setMaKhachHang(rs.getString("makhachhang"));
         dg.setMaGoc(rs.getString("magoc"));
+        int maDonHang = rs.getInt("madonhang");
+        dg.setMaDonHang(rs.wasNull() ? null : Integer.valueOf(maDonHang));
         int sao = rs.getInt("sosao");
         dg.setSoSao(rs.wasNull() ? null : Integer.valueOf(sao));
         dg.setNoiDung(rs.getString("noidung"));
         dg.setHienThi(rs.getBoolean("trangthai"));
         dg.setNgayDanhGia(rs.getTimestamp("ngaydanhgia"));
+        dg.setViPham(rs.getBoolean("vipham"));
+        dg.setNgayViPham(rs.getTimestamp("ngayvipham"));
         dg.setTenKhachHang(rs.getString("tenkhach"));
         dg.setMaSanPhamDaiDien(rs.getString("masanphamdaidien"));
         dg.setTenSanPham(rs.getString("tensanpham"));
@@ -184,7 +196,115 @@ public class DanhGiaDAO {
     // =====================================================================
     // Điều kiện đánh giá (kiểm tra từ DB)
     // =====================================================================
-    /** Khách này đã đánh giá sản phẩm này chưa (kể cả đánh giá đã bị ẩn). */
+    /** Khách này đã đánh giá sản phẩm này ở đơn hàng cụ thể chưa (kể cả đánh giá đã bị ẩn). */
+    public boolean kiemTraDaDanhGia(String email, String magoc, int maDonHang) {
+        if (rong(email) || rong(magoc) || maDonHang <= 0) {
+            return false;
+        }
+        String sql = "SELECT 1 FROM danhgia WHERE makhachhang = ? AND magoc = ? AND madonhang = ?";
+        try (Connection con = dbconnect.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setString(1, email.trim());
+            ps.setString(2, magoc.trim());
+            ps.setInt(3, maDonHang);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+
+    /** Còn đơn đã nhận nào của khách/sản phẩm chưa được đánh giá không? */
+    public Integer layMaDonHangChoDanhGia(String email, String magoc) {
+        if (rong(email) || rong(magoc)) {
+            return null;
+        }
+        String sql = "SELECT TOP 1 t.madonhang FROM trangthai t "
+                + "JOIN nguoiban n ON n.masanpham = t.masanpham "
+                + "WHERE t.makhachhang = ? AND n.magoc = ? AND t.tinhtrang = " + TINH_TRANG_DA_NHAN + " "
+                + "AND NOT EXISTS (SELECT 1 FROM danhgia d WHERE d.makhachhang = t.makhachhang "
+                + "AND d.magoc = n.magoc AND d.madonhang = t.madonhang) "
+                + "ORDER BY t.madonhang DESC";
+        try (Connection con = dbconnect.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setString(1, email.trim());
+            ps.setString(2, magoc.trim());
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? Integer.valueOf(rs.getInt(1)) : null;
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
+
+    /** Xác nhận đơn hàng cụ thể còn đủ điều kiện đánh giá sản phẩm này. */
+    public boolean donHangDuDieuKienDanhGia(String email, String magoc, int maDonHang) {
+        if (rong(email) || rong(magoc) || maDonHang <= 0) {
+            return false;
+        }
+        String sql = "SELECT 1 FROM trangthai t JOIN nguoiban n ON n.masanpham = t.masanpham "
+                + "WHERE t.madonhang = ? AND t.makhachhang = ? AND n.magoc = ? AND t.tinhtrang = " + TINH_TRANG_DA_NHAN + " "
+                + "AND NOT EXISTS (SELECT 1 FROM danhgia d WHERE d.makhachhang = t.makhachhang "
+                + "AND d.magoc = n.magoc AND d.madonhang = t.madonhang)";
+        try (Connection con = dbconnect.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, maDonHang);
+            ps.setString(2, email.trim());
+            ps.setString(3, magoc.trim());
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+
+    /** Trả kết quả đủ điều kiện cho đúng đơn hàng được truyền từ trang đơn hàng. */
+    public int kiemTraDieuKienDanhGia(String email, String magoc, int maDonHang) {
+        if (rong(email) || rong(magoc) || maDonHang <= 0) {
+            return DK_CHUA_MUA;
+        }
+        String sql = "SELECT "
+                + "(SELECT COUNT(*) FROM nguoiban WHERE magoc = ?) AS tonTai, "
+                + "(SELECT COUNT(*) FROM trangthai t JOIN nguoiban n ON n.masanpham = t.masanpham "
+                + " WHERE t.makhachhang = ? AND n.magoc = ? AND t.madonhang = ? AND t.tinhtrang <> 3) AS daMua, "
+                + "(SELECT COUNT(*) FROM trangthai t JOIN nguoiban n ON n.masanpham = t.masanpham "
+                + " WHERE t.makhachhang = ? AND n.magoc = ? AND t.madonhang = ? AND t.tinhtrang = " + TINH_TRANG_DA_NHAN + ") AS daGiao, "
+                + "(SELECT COUNT(*) FROM trangthai t JOIN nguoiban n ON n.masanpham = t.masanpham "
+                + " WHERE t.makhachhang = ? AND n.magoc = ? AND t.madonhang = ? AND t.tinhtrang = " + TINH_TRANG_DA_NHAN + " "
+                + " AND NOT EXISTS (SELECT 1 FROM danhgia d WHERE d.makhachhang = t.makhachhang "
+                + " AND d.magoc = n.magoc AND d.madonhang = t.madonhang)) AS conLuot";
+        try (Connection con = dbconnect.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setString(1, magoc.trim());
+            ps.setString(2, email.trim());
+            ps.setString(3, magoc.trim());
+            ps.setInt(4, maDonHang);
+            ps.setString(5, email.trim());
+            ps.setString(6, magoc.trim());
+            ps.setInt(7, maDonHang);
+            ps.setString(8, email.trim());
+            ps.setString(9, magoc.trim());
+            ps.setInt(10, maDonHang);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    if (rs.getInt("tonTai") == 0) return DK_SAN_PHAM_KHONG_TON_TAI;
+                    if (rs.getInt("conLuot") > 0) return DK_DU_DIEU_KIEN;
+                    if (rs.getInt("daGiao") > 0) return DK_DA_DANH_GIA;
+                    return rs.getInt("daMua") > 0 ? DK_CHUA_GIAO : DK_CHUA_MUA;
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return DK_LOI;
+    }
+
+    /** Có đánh giá sản phẩm ở bất kỳ đơn nào (kể cả đánh giá đã bị ẩn). */
     public boolean kiemTraDaDanhGia(String email, String magoc) {
         if (rong(email) || rong(magoc)) {
             return false;
@@ -204,8 +324,8 @@ public class DanhGiaDAO {
     }
 
     /**
-     * Kiểm tra khách có được đánh giá sản phẩm không: sản phẩm tồn tại, đã mua,
-     * có đơn giao thành công, và chưa đánh giá. Trả về 1 trong các hằng DK_*.
+     * Kiểm tra khách còn đơn đã nhận nào chưa đánh giá sản phẩm hay không.
+     * Mỗi madonhang chỉ được đánh giá sản phẩm này một lần.
      */
     public int kiemTraDieuKienDanhGia(String email, String magoc) {
         if (rong(email) || rong(magoc)) {
@@ -217,9 +337,12 @@ public class DanhGiaDAO {
                 + " (SELECT COUNT(*) FROM nguoiban WHERE magoc = ?) AS tonTai, "
                 + " (SELECT COUNT(*) FROM trangthai t JOIN nguoiban n ON n.masanpham = t.masanpham "
                 + "   WHERE t.makhachhang = ? AND n.magoc = ? AND t.tinhtrang <> 3) AS daMua, "
-                + " (SELECT COUNT(*) FROM trangthai t JOIN nguoiban n ON n.masanpham = t.masanpham "
+                + " (SELECT COUNT(DISTINCT t.madonhang) FROM trangthai t JOIN nguoiban n ON n.masanpham = t.masanpham "
                 + "   WHERE t.makhachhang = ? AND n.magoc = ? AND t.tinhtrang = " + TINH_TRANG_DA_NHAN + ") AS daGiao, "
-                + " (SELECT COUNT(*) FROM danhgia WHERE makhachhang = ? AND magoc = ?) AS daDanhGia";
+                + " (SELECT COUNT(DISTINCT t.madonhang) FROM trangthai t JOIN nguoiban n ON n.masanpham = t.masanpham "
+                + "   WHERE t.makhachhang = ? AND n.magoc = ? AND t.tinhtrang = " + TINH_TRANG_DA_NHAN + " "
+                + "   AND NOT EXISTS (SELECT 1 FROM danhgia d WHERE d.makhachhang = t.makhachhang "
+                + "   AND d.magoc = n.magoc AND d.madonhang = t.madonhang)) AS conLuot";
         try (Connection con = dbconnect.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setString(1, magoc);
@@ -234,11 +357,11 @@ public class DanhGiaDAO {
                     if (rs.getInt("tonTai") == 0) {
                         return DK_SAN_PHAM_KHONG_TON_TAI;
                     }
-                    if (rs.getInt("daDanhGia") > 0) {
-                        return DK_DA_DANH_GIA;
+                    if (rs.getInt("conLuot") > 0) {
+                        return DK_DU_DIEU_KIEN;
                     }
                     if (rs.getInt("daGiao") > 0) {
-                        return DK_DU_DIEU_KIEN;
+                        return DK_DA_DANH_GIA;
                     }
                     return rs.getInt("daMua") > 0 ? DK_CHUA_GIAO : DK_CHUA_MUA;
                 }
@@ -261,7 +384,7 @@ public class DanhGiaDAO {
             case DK_CHUA_GIAO:
                 return "Đơn hàng chứa sản phẩm này chưa được giao thành công. Bạn có thể đánh giá sau khi nhận hàng.";
             case DK_DA_DANH_GIA:
-                return "Bạn đã đánh giá sản phẩm này rồi. Mỗi sản phẩm chỉ được đánh giá một lần.";
+                return "Bạn đã đánh giá tất cả các lần mua đã nhận của sản phẩm này.";
             default:
                 return "Không kiểm tra được điều kiện đánh giá, vui lòng thử lại sau.";
         }
@@ -273,12 +396,13 @@ public class DanhGiaDAO {
     /**
      * Thêm đánh giá. Việc kiểm tra "đã nhận hàng" nằm NGAY TRONG câu INSERT (INSERT ... SELECT ...
      * WHERE EXISTS) nên không thể lách bằng cách gửi mã khách/mã sản phẩm giả. Gửi trùng (kể cả
-     * đồng thời) bị ràng buộc UNIQUE(makhachhang, magoc) của DB chặn.
+     * đồng thời) bị ràng buộc UNIQUE(makhachhang, magoc, madonhang) của DB chặn.
      *
      * @return THEM_OK, THEM_KHONG_DU_DIEU_KIEN, THEM_TRUNG, THEM_KHONG_HOP_LE hoặc THEM_LOI
      */
     public int themDanhGia(DanhGia dg) {
-        if (dg == null || rong(dg.getMaKhachHang()) || rong(dg.getMaGoc())) {
+        if (dg == null || rong(dg.getMaKhachHang()) || rong(dg.getMaGoc())
+                || dg.getMaDonHang() == null || dg.getMaDonHang() <= 0) {
             return THEM_KHONG_HOP_LE;
         }
         Integer sao = dg.getSoSao();
@@ -298,24 +422,29 @@ public class DanhGiaDAO {
 
         String email = dg.getMaKhachHang().trim();
         String magoc = dg.getMaGoc().trim();
-        String sql = "INSERT INTO danhgia (makhachhang, magoc, sosao, noidung, trangthai, ngaydanhgia) "
-                + "SELECT ?, ?, ?, ?, 1, GETDATE() WHERE " + DA_NHAN_EXISTS;
+        String sql = "INSERT INTO danhgia (makhachhang, magoc, madonhang, sosao, noidung, trangthai, ngaydanhgia) "
+                + "SELECT ?, ?, ?, ?, ?, 1, GETDATE() WHERE " + DA_NHAN_EXISTS;
         try (Connection con = dbconnect.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setString(1, email);
             ps.setString(2, magoc);
+            ps.setInt(3, dg.getMaDonHang());
             if (sao == null) {
-                ps.setNull(3, Types.INTEGER);
+                ps.setNull(4, Types.INTEGER);
             } else {
-                ps.setInt(3, sao);
+                ps.setInt(4, sao);
             }
             if (noiDung == null) {
-                ps.setNull(4, Types.NVARCHAR);
+                ps.setNull(5, Types.NVARCHAR);
             } else {
-                ps.setString(4, noiDung);
+                ps.setString(5, noiDung);
             }
-            ps.setString(5, email);
-            ps.setString(6, magoc);
+            ps.setInt(6, dg.getMaDonHang());
+            ps.setString(7, email);
+            ps.setString(8, magoc);
+            ps.setString(9, email);
+            ps.setString(10, magoc);
+            ps.setInt(11, dg.getMaDonHang());
             return ps.executeUpdate() > 0 ? THEM_OK : THEM_KHONG_DU_DIEU_KIEN;
         } catch (SQLException e) {
             int code = e.getErrorCode();
@@ -344,12 +473,14 @@ public class DanhGiaDAO {
         if (rong(magoc)) {
             return ds;
         }
-        StringBuilder sql = new StringBuilder(COT_HIEN_THI).append(JOIN_HIEN_THI)
+        StringBuilder sql = new StringBuilder(cotHienThi()).append(JOIN_HIEN_THI)
                 .append("WHERE d.magoc = ? AND d.trangthai = 1 ");
         List<Object> params = new ArrayList<>();
         params.add(magoc.trim());
         if (soSao != null && soSao >= 1 && soSao <= 5) {
-            sql.append("AND d.sosao = ? ");
+            // Đánh giá vi phạm không được tính vào số sao nên không xuất hiện trong bộ lọc theo sao
+            // (vẫn hiện ở mục "Tất cả", màu đỏ + nhãn cảnh báo).
+            sql.append("AND d.sosao = ? ").append(BaoCaoSchema.dkKhongViPham("d."));
             params.add(soSao);
         }
         sql.append("ORDER BY d.ngaydanhgia DESC, d.madanhgia DESC");
@@ -373,7 +504,7 @@ public class DanhGiaDAO {
         if (rong(email)) {
             return ds;
         }
-        String sql = COT_HIEN_THI + JOIN_HIEN_THI
+        String sql = cotHienThi() + JOIN_HIEN_THI
                 + "WHERE d.makhachhang = ? ORDER BY d.ngaydanhgia DESC, d.madanhgia DESC";
         try (Connection con = dbconnect.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
@@ -431,7 +562,7 @@ public class DanhGiaDAO {
         }
         boolean moi = loc == null || loc.isMoiNhat();
         List<Object> params = new ArrayList<>();
-        String sql = COT_HIEN_THI + JOIN_HIEN_THI + where(loc, params)
+        String sql = cotHienThi() + JOIN_HIEN_THI + where(loc, params)
                 + "ORDER BY d.ngaydanhgia " + (moi ? "DESC" : "ASC") + ", d.madanhgia " + (moi ? "DESC" : "ASC")
                 + " OFFSET ? ROWS FETCH NEXT ? ROWS ONLY";
         params.add((trang - 1) * kichThuoc);
@@ -470,7 +601,7 @@ public class DanhGiaDAO {
 
     /** Chi tiết 1 đánh giá (cho admin). null nếu không tồn tại. */
     public DanhGia layDanhGiaTheoMa(int maDanhGia) {
-        String sql = COT_HIEN_THI + JOIN_HIEN_THI + "WHERE d.madanhgia = ?";
+        String sql = cotHienThi() + JOIN_HIEN_THI + "WHERE d.madanhgia = ?";
         try (Connection con = dbconnect.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setInt(1, maDanhGia);
@@ -517,16 +648,21 @@ public class DanhGiaDAO {
 
     private ThongKeDanhGia thongKe(String magoc) {
         ThongKeDanhGia tk = new ThongKeDanhGia();
+        // Đánh giá đã bị xác nhận vi phạm KHÔNG được tính vào số sao / điểm trung bình / phân bố sao
+        // (nhưng vẫn nằm trong "tong" vì vẫn hiển thị công khai kèm nhãn cảnh báo).
+        String ok = BaoCaoSchema.coCotViPham() ? " AND vipham = 0" : "";
+        String vp = BaoCaoSchema.coCotViPham() ? "SUM(CASE WHEN trangthai = 1 AND vipham = 1 THEN 1 ELSE 0 END)" : "CAST(0 AS INT)";
         String sql = "SELECT "
                 + " SUM(CASE WHEN trangthai = 1 THEN 1 ELSE 0 END) AS tong, "
-                + " SUM(CASE WHEN trangthai = 1 AND sosao IS NOT NULL THEN 1 ELSE 0 END) AS cosao, "
-                + " SUM(CASE WHEN trangthai = 1 AND sosao IS NOT NULL THEN CAST(sosao AS BIGINT) ELSE 0 END) AS tongsao, "
+                + " SUM(CASE WHEN trangthai = 1 AND sosao IS NOT NULL" + ok + " THEN 1 ELSE 0 END) AS cosao, "
+                + " SUM(CASE WHEN trangthai = 1 AND sosao IS NOT NULL" + ok + " THEN CAST(sosao AS BIGINT) ELSE 0 END) AS tongsao, "
                 + " SUM(CASE WHEN trangthai = 0 THEN 1 ELSE 0 END) AS an, "
-                + " SUM(CASE WHEN trangthai = 1 AND sosao = 1 THEN 1 ELSE 0 END) AS s1, "
-                + " SUM(CASE WHEN trangthai = 1 AND sosao = 2 THEN 1 ELSE 0 END) AS s2, "
-                + " SUM(CASE WHEN trangthai = 1 AND sosao = 3 THEN 1 ELSE 0 END) AS s3, "
-                + " SUM(CASE WHEN trangthai = 1 AND sosao = 4 THEN 1 ELSE 0 END) AS s4, "
-                + " SUM(CASE WHEN trangthai = 1 AND sosao = 5 THEN 1 ELSE 0 END) AS s5 "
+                + vp + " AS vipham, "
+                + " SUM(CASE WHEN trangthai = 1 AND sosao = 1" + ok + " THEN 1 ELSE 0 END) AS s1, "
+                + " SUM(CASE WHEN trangthai = 1 AND sosao = 2" + ok + " THEN 1 ELSE 0 END) AS s2, "
+                + " SUM(CASE WHEN trangthai = 1 AND sosao = 3" + ok + " THEN 1 ELSE 0 END) AS s3, "
+                + " SUM(CASE WHEN trangthai = 1 AND sosao = 4" + ok + " THEN 1 ELSE 0 END) AS s4, "
+                + " SUM(CASE WHEN trangthai = 1 AND sosao = 5" + ok + " THEN 1 ELSE 0 END) AS s5 "
                 + "FROM danhgia" + (magoc == null ? "" : " WHERE magoc = ?");
         try (Connection con = dbconnect.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
@@ -539,6 +675,7 @@ public class DanhGiaDAO {
                     tk.setTongLuotChamSao(rs.getInt("cosao"));
                     tk.setTongSoSao(rs.getLong("tongsao"));
                     tk.setSoDaAn(rs.getInt("an"));
+                    tk.setSoViPham(rs.getInt("vipham"));
                     for (int s = 1; s <= 5; s++) {
                         tk.setSoLuongSao(s, rs.getInt("s" + s));
                     }

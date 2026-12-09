@@ -11,6 +11,8 @@ public class quanlykhohang {
     private String vitri;
     private Date ngaynhapkho;
     private String nhacungcap;
+    // Nhà phân phối (bảng nhaphanphoi) mà dòng kho này gắn với; 0 = chưa gắn (xem migration_nhaphanphoi.sql)
+    private int manhaphanphoi;
 
     public quanlykhohang() {
     }
@@ -81,6 +83,14 @@ public class quanlykhohang {
 
     public void setNhacungcap(String nhacungcap) {
         this.nhacungcap = nhacungcap;
+    }
+
+    public int getManhaphanphoi() {
+        return manhaphanphoi;
+    }
+
+    public void setManhaphanphoi(int manhaphanphoi) {
+        this.manhaphanphoi = manhaphanphoi;
     }
 
 }

@@ -352,6 +352,23 @@ public class PhieuGiamGiaDAO {
     }
 
     // ===========================
+    // TRỪ LƯỢT KHI ĐẶT HÀNG THÀNH CÔNG (cùng transaction với việc tạo đơn)
+    // Chỉ trừ khi mã còn bật, còn hạn và còn lượt -> trả về false nếu mã vừa hết lượt/hết hạn (lúc đó KHÔNG tạo đơn).
+    // Đơn lỗi / bị rollback thì lượt tự được trả lại. Khách bấm "Áp dụng" rồi bỏ đi không mua thì KHÔNG mất lượt.
+    // ===========================
+    public boolean truLuotKhiDatHang(java.sql.Connection conn, String maGiamGia) throws java.sql.SQLException {
+
+        String sql = "UPDATE phieugiamgia SET soluong = soluong - 1 "
+                + "WHERE magiamgia=? AND trangthai=1 AND soluong>0 "
+                + "AND GETDATE() BETWEEN ngaybatdau AND ngayketthuc";
+
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, maGiamGia);
+            return ps.executeUpdate() > 0;
+        }
+    }
+
+    // ===========================
     // HOÀN LẠI LƯỢT SỬ DỤNG VOUCHER
     // (dùng khi khách hủy đơn / hoàn trả hàng, để mã giảm giá được dùng lại)
     // ===========================

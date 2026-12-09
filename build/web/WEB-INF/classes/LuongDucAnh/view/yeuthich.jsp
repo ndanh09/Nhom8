@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="${pageContext.request.contextPath}/css/lodi.css">
 <link rel="stylesheet" href="${pageContext.request.contextPath}/css/lodi-extra.css">
 <link rel="stylesheet" href="${pageContext.request.contextPath}/css/lodi-chatbot.css">
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/lodi-flashsale.css">
 </head>
 <body>
 <jsp:include page="_lodi_header.jsp"><jsp:param name="active" value="yeuthich"/></jsp:include>
@@ -39,7 +40,7 @@
         <div class="info">
           <h3><a href="${pageContext.request.contextPath}/chitietsanpham?ma=${t.masanpham}">${t.tensanpham}</a></h3>
           <div class="sub">${not empty t.danhmuc ? t.danhmuc : 'Authentic'} · Thêm lúc ${t.ngaythem}</div>
-          <div class="price"><fmt:formatNumber value="${t.giasanpham}" type="number" groupingUsed="true"/>đ</div>
+          <div class="price ${t.flash ? 'is-flash' : ''}"><fmt:formatNumber value="${t.giasanpham}" type="number" groupingUsed="true"/>đ<c:if test="${t.flash}"><span class="old-price"><fmt:formatNumber value="${t.giagoc}" type="number" groupingUsed="true"/>đ</span><span class="flash-pill">-${t.phantramflash}%</span></c:if></div>
           <div class="love">&#9829; <span class="fav-count">${t.soluotyeuthich}</span> người yêu thích</div>
           <c:choose>
             <c:when test="${t.trangthai == '0'}"><span class="stock off">Ngừng bán</span></c:when>

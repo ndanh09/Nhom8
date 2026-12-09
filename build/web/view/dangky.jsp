@@ -2,6 +2,7 @@
 <%@taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core"%>
 <%@taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt"%>
 <%@taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions"%>
+<%@page import="util.CsrfToken"%>
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -20,6 +21,7 @@
 <c:if test="${error != null}"><div class="alert error" style="display:flex"><span class="ico">!</span><div>${error}</div></div></c:if>
 <c:if test="${success != null}"><div class="alert success" style="display:flex"><span class="ico">&#10003;</span><div>${success}</div></div></c:if>
 <form action="${pageContext.request.contextPath}/dangkysvl" method="post">
+  <input type="hidden" name="csrfToken" value="<%= CsrfToken.getOrCreate(request) %>">
   <div class="field"><label for="email">Email <span class="req">*</span></label><input id="email" name="email" type="email" placeholder="email@example.com" required autocomplete="off"></div>
   <div class="field"><label for="hoten">Họ và tên <span class="req">*</span></label><input id="hoten" name="hoten" type="text" placeholder="Nguyễn Văn A" required autocomplete="off"></div>
   <div class="field"><label for="sodienthoai">Số điện thoại <span class="req">*</span></label><input id="sodienthoai" name="sodienthoai" type="text" placeholder="09xxxxxxxx" required autocomplete="off"></div>

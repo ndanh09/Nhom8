@@ -1,0 +1,26 @@
+/* ===== Báo cáo font chữ & mẫu in (ADMIN - In áo theo yêu cầu) =====
+   Dùng kèm lodi-baocaomau.css (bảng, thanh, thẻ thống kê) và lodi-inan.css (class font fb-classic / fb-block / fb-modern / fb-serif). */
+.tabs-print { display:flex; gap:8px; margin-bottom:22px; border-bottom:2px solid rgba(201,162,75,0.4); }
+.tabs-print a { padding:10px 20px; text-decoration:none; color:#4d4a40; font-weight:700; font-size:14px; border-radius:10px 10px 0 0; }
+.tabs-print a.on { background:#c9a24b; color:#fff; }
+.tabs-print a:not(.on):hover { background:rgba(201,162,75,0.12); }
+
+.bf-chip { display:inline-block; background:#2a2a2e; border-radius:8px; padding:6px 14px; min-width:120px; text-align:center; }
+.bf-chip.big { padding:14px 26px; border-radius:12px; min-width:190px; }
+.bf-sample { display:inline-block; font-size:22px; line-height:1.2; color:#ffffff; white-space:nowrap; }
+.bf-chip.big .bf-sample { font-size:38px; }
+.bf-swatch { display:inline-block; width:14px; height:14px; border-radius:50%; border:1px solid #888; vertical-align:middle; margin-right:6px; }
+
+.bf-top { background:#f2efe4; border:2px solid #c9a24b; border-radius:12px; padding:18px 24px; margin-bottom:22px; box-shadow:0 8px 30px rgba(40,30,0,0.14); }
+.bf-top-label { font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:#8a6a1c; margin-bottom:12px; }
+.bf-top-body { display:flex; align-items:center; gap:24px; flex-wrap:wrap; }
+.bf-top-name { font-family:var(--font-head); font-size:28px; font-weight:700; color:#0d0d0e; }
+.bf-top-sub { font-size:13.5px; color:#4a473f; margin-top:4px; }
+
+.bf-section { font-family:var(--font-head); font-size:22px; font-weight:700; margin:34px 0 4px; color:#0d0d0e; }
+.bf-section i { color:#c9a24b; margin-right:8px; }
+.bf-hint { font-size:12.5px; color:#7d7a70; margin-bottom:12px; }
+.bf-left { text-align:left !important; }
+.bf-empty { background:#f2efe4; border:2px dashed #c9a24b; border-radius:12px; padding:34px; text-align:center; color:#7d7a70; font-size:14px; }
+.bf-empty i { display:block; font-size:28px; color:#c9a24b; margin-bottom:10px; }
+.bf-loi { color:#b3261e; background:rgba(231,76,60,0.05); border:1px solid rgba(231,76,60,0.4); padding:14px 20px; margin-bottom:24px; font-size:14px; display:flex; align-items:center; gap:10px; border-radius:8px; }

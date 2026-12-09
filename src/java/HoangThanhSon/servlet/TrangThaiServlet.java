@@ -23,6 +23,7 @@ public class TrangThaiServlet extends HttpServlet {
     private TrangThaiDAO trangThaiDAO = new TrangThaiDAO();
     private GioHangDAO gioHangDAO = new GioHangDAO();
     private nguoidungdao spDAO = new nguoidungdao();
+    private modeldao.QuaTangKemDAO quaTangDAO = new modeldao.QuaTangKemDAO();
 
     // Gom danh sách sản phẩm về 1 dòng đại diện / 1 tên sản phẩm,
     // dùng cho ô tìm kiếm gợi ý sang trang Sản phẩm (giống nguoidungservlet).
@@ -65,7 +66,15 @@ public class TrangThaiServlet extends HttpServlet {
             }
             nhom.them(tt);
         }
+        for (NhomDonHang nhom : nhomDon.values()) {
+            if (nhom.getMadonhang() > 0) {
+                for (String tenQua : quaTangDAO.layQuaTangCuaDon(nhom.getMadonhang())) nhom.themQuaTang(tenQua);
+            }
+        }
         request.setAttribute("listNhomDon", new ArrayList<>(nhomDon.values()));
+
+        // Thanh toán chuyển khoản của từng đơn (mã đơn -> giao dịch mới nhất) để hiện trạng thái + nút "Thanh toán / Quét QR".
+        request.setAttribute("thanhToanTheoDon", new modeldao.ThanhToanOnlineDAO().getTheoDonCuaKhach(maKH));
 
         // Số lượng sản phẩm trong giỏ hàng, để badge giỏ hàng ở header luôn
         // hiển thị đúng số thật, đồng bộ với các trang khác.
@@ -113,8 +122,22 @@ public class TrangThaiServlet extends HttpServlet {
 
                 boolean ok = trangThaiDAO.khachXacNhanDaNhan(matrangthai, maKH);
 
-                session.setAttribute(ok ? "message" : "error",
-                        ok ? "Đã xác nhận nhận hàng thành công!" : "Không thể xác nhận, vui lòng thử lại.");
+                if (ok) {
+                    // Nhận hàng xong -> mời khách chấm sao ngay cho sản phẩm vừa nhận
+                    // (chấm 5 sao thì sản phẩm được đẩy lên Top yêu thích) - xem DanhGiaServlet.
+                    TrangThai daNhan = trangThaiDAO.getDonHang(matrangthai);
+                    session.setAttribute("msgDanhGia",
+                            "Đã xác nhận nhận hàng thành công! Bạn thấy sản phẩm thế nào? Hãy chấm sao nhé - chấm 5 sao sản phẩm sẽ được đẩy lên Top yêu thích.");
+                    // Mỗi lần mua (đơn + sản phẩm) được đánh giá riêng nên gửi kèm mã đơn để kéo đúng thẻ đánh giá.
+                    // Khóa đơn = madonhang, dữ liệu cũ chưa có madonhang thì = -matrangthai (xem DanhGiaDAO.KHOA_DON_SQL).
+                    response.sendRedirect(request.getContextPath() + "/danhgia"
+                            + (daNhan != null && daNhan.getMasanpham() != null
+                            ? "?ma=" + java.net.URLEncoder.encode(daNhan.getMasanpham(), "UTF-8")
+                            + "&madonhang=" + (daNhan.getMadonhang() > 0 ? daNhan.getMadonhang() : -daNhan.getMatrangthai())
+                            : ""));
+                    return;
+                }
+                session.setAttribute("error", "Không thể xác nhận, vui lòng thử lại.");
 
             } catch (Exception e) {
 
@@ -130,30 +153,10 @@ public class TrangThaiServlet extends HttpServlet {
 
         if ("hoantra".equals(action)) {
 
-            try {
-
-                int matrangthai = Integer.parseInt(request.getParameter("matrangthai"));
-                String maKH = (String) session.getAttribute("email");
-
-                if (modeldao.TrangThaiDAO.donHangBiKhoa(matrangthai)) {
-                    session.setAttribute("error", "Đơn hàng này đang bị khóa nên tạm thời không thể thao tác. Vui lòng liên hệ cửa hàng.");
-                    response.sendRedirect(request.getContextPath() + "/trangthaiservlet");
-                    return;
-                }
-
-                boolean ok = trangThaiDAO.khachHoanTraHang(matrangthai, maKH);
-
-                session.setAttribute(ok ? "message" : "error",
-                        ok ? "Hoàn trả hàng thành công, số lượng sản phẩm đã được cập nhật lại!" : "Không thể hoàn trả, vui lòng thử lại.");
-
-            } catch (Exception e) {
-
-                e.printStackTrace();
-
-            }
-
-            response.sendRedirect(request.getContextPath() + "/trangthaiservlet");
-
+            // Trước đây bấm là hoàn trả NGAY và cộng lại kho dù nhân viên chưa đồng ý. Nay hoàn trả phải qua
+            // yêu cầu ở trang Đổi trả hàng: nhân viên duyệt thì mới đổi trạng thái đơn, từ chối thì đơn giữ nguyên.
+            session.setAttribute("message", "Để hoàn trả hàng, vui lòng gửi yêu cầu ở trang Đổi trả hàng. Cửa hàng sẽ xem xét và phản hồi.");
+            response.sendRedirect(request.getContextPath() + "/doitraservlet");
             return;
 
         }
@@ -170,30 +173,29 @@ public class TrangThaiServlet extends HttpServlet {
                     return;
                 }
 
+                // IN ÁO THEO YÊU CẦU: áo đã đưa vào in (Đang in / Đã in xong) thì không hủy được nữa.
+                if (new modeldao.InAnDAO().layTrangThaiIn(matrangthai) >= 1) {
+                    session.setAttribute("error", "Áo này đã được đưa vào in theo yêu cầu nên không thể hủy. Vui lòng liên hệ cửa hàng.");
+                    response.sendRedirect(request.getContextPath() + "/trangthaiservlet");
+                    return;
+                }
+
+
                 TrangThai tt = trangThaiDAO.getDonHang(matrangthai);
 
                 String maKHDangNhap = (String) session.getAttribute("email");
+                boolean cancelled = false;
 
                 // FIX 1: chỉ chủ đơn mới được hủy (trước đây chỉ cần biết matrangthai là hủy được đơn người khác).
                 if (tt != null && maKHDangNhap != null && maKHDangNhap.equals(tt.getMakhachhang())) {
 
-                    if (tt.getTinhtrang() == 0 || tt.getTinhtrang() == 1) {
-
-                        // FIX 2: đổi trạng thái TRƯỚC (câu UPDATE có điều kiện tinhtrang IN (0,1) nên chỉ
-                        // 1 request thắng), chỉ hoàn kho khi hủy thành công. Trước đây hoàn kho trước và
-                        // bỏ qua kết quả -> bấm đúp/gửi lặp là kho bị cộng nhiều lần.
-                        if (trangThaiDAO.huyDonHang(matrangthai)) {
-
-                            gioHangDAO.congTonKho(
-                                    tt.getMasanpham(),
-                                    tt.getSoluong()
-                            );
-
-                        }
-
+                    if (tt.getTinhtrang() == 0 || tt.getTinhtrang() == 5 || tt.getTinhtrang() == 1) {
+                        cancelled = trangThaiDAO.huyDonHang(matrangthai);
                     }
-
                 }
+                session.setAttribute(cancelled ? "message" : "error",
+                        cancelled ? "Đã hủy sản phẩm và đồng bộ tồn kho."
+                                : "Không thể hủy. Đơn có thể đã đổi trạng thái hoặc giao dịch chuyển khoản đã được báo/xác nhận.");
 
             } catch (Exception e) {
 

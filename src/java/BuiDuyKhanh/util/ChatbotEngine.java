@@ -84,7 +84,7 @@ public final class ChatbotEngine {
         add("sp", "sp_chitiet", q("Làm thế nào để xem chi tiết sản phẩm?"),
             "Vào " + SP + " (hoặc Trang chủ), bấm nút <b>“Chi tiết”</b> trên thẻ sản phẩm để xem ảnh, giá, size còn hàng.");
         add("sp", "sp_khac", q("Shop có bán giày bóng đá không?", "Shop có bán phụ kiện bóng đá không?"),
-            "Hiện shop tập trung vào <b>áo đấu bóng đá Authentic</b>, chưa có giày hay phụ kiện trên website. Cần tư vấn thêm, gọi " + HOTLINE + " nhé.");
+            "Shop bán <b>áo đấu bóng đá Authentic</b> và <b>phụ kiện</b> (bóng, găng tay thủ môn, tất, balo, mũ...) - bấm mục <b>Phụ kiện</b> trên thanh menu để xem. Hiện shop chưa bán giày. Cần tư vấn thêm, gọi " + HOTLINE + " nhé.");
 
         // 2. GIÁ
         add("gia", "gia_xem", q("Áo bóng đá có giá bao nhiêu?", "Giá áo Real Madrid là bao nhiêu?", "Giá áo Manchester United là bao nhiêu?", "Tôi có thể xem giá sản phẩm ở đâu?"),
@@ -149,11 +149,11 @@ public final class ChatbotEngine {
         add("vc", "vc_time", q("Bao lâu thì tôi nhận được hàng?"),
             "Thời gian giao tuỳ khu vực của bạn. Theo dõi tiến độ tại " + ORDERS + " hoặc gọi " + HOTLINE + " để biết thời gian cụ thể.");
         add("vc", "vc_theodoi", q("Làm thế nào để theo dõi đơn hàng?", "Tôi có thể kiểm tra trạng thái vận chuyển ở đâu?"),
-            "Vào " + ORDERS + " để xem trạng thái: <i>chờ xử lý → đang giao → đã giao</i> (hoặc đã hủy).");
+            "Vào " + ORDERS + " để xem trạng thái: <i>chờ xác nhận → đã xác nhận → đang giao → đã giao</i>, sau đó bạn bấm <b>Đã nhận hàng</b> (hoặc đơn đã hủy).");
         add("vc", "vc_diachi", q("Tôi có thể thay đổi địa chỉ nhận hàng không?", "Làm thế nào để cập nhật địa chỉ nhận hàng?"),
             "Địa chỉ nhập ngay ở bước đặt hàng (sửa được mỗi lần) và cập nhật sẵn trong " + PROFILE + ". Đơn đã đặt cần đổi địa chỉ, gọi ngay " + HOTLINE + " trước khi giao.");
-        add("vc", "vc_shipper", q("Tôi có thể liên hệ shipper để hỏi về đơn hàng không?"),
-            "Bạn gọi " + HOTLINE + " cung cấp mã đơn, shop sẽ liên hệ shipper phụ trách và phản hồi nhanh nhất.");
+        add("vc", "vc_shipper", q("Tôi có thể liên hệ người giao hàng để hỏi về đơn hàng không?"),
+            "Bạn gọi " + HOTLINE + " cung cấp mã đơn, shop sẽ kiểm tra với đơn vị vận chuyển và phản hồi nhanh nhất.");
 
         // 8. ĐỔI TRẢ
         add("dt", "dt_chinhsach", q("Shop có hỗ trợ đổi trả sản phẩm không?", "Thời gian đổi trả là bao lâu?", "Sản phẩm bị lỗi do nhà sản xuất có được đổi trả không?"),

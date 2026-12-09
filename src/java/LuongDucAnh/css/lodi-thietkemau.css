@@ -1,0 +1,118 @@
+/* THIẾT KẾ MÀU SẮC ÁO (LuongDucAnh) - dùng cho /thietkemauao (khách) và /quanlythietkemauao (admin).
+   Mọi class đều có tiền tố tkm- để không đụng CSS các trang khác. */
+
+/* ---------- Trình thiết kế (khách) ---------- */
+.tkm-intro { color: var(--muted, #7d7a70); margin: -6px 0 18px; font-size: 14px; }
+.tkm-wrap { display: grid; grid-template-columns: 430px 1fr; gap: 26px; align-items: start; margin-bottom: 30px; }
+.tkm-preview { position: sticky; top: 90px; background: #fff; border: 2px solid #c9a24b; border-radius: 14px; padding: 16px; box-shadow: 0 8px 30px rgba(40, 30, 0, .12); }
+.tkm-stage { background: repeating-conic-gradient(#f3efe3 0% 25%, #fbf9f2 0% 50%) 50% / 24px 24px; border-radius: 10px; padding: 8px; }
+.tkm-stage svg { width: 100%; height: auto; display: block; }
+.tkm-part { cursor: pointer; }
+.tkm-part:hover { filter: brightness(1.06); }
+.tkm-hint { font-size: 12.5px; color: #7d7a70; text-align: center; margin-top: 8px; }
+.tkm-hint b { color: #8a6a1c; }
+
+.tkm-panel { background: #fff; border: 2px solid #c9a24b; border-radius: 14px; padding: 22px; box-shadow: 0 8px 30px rgba(40, 30, 0, .08); }
+.tkm-panel, .tkm-panel * , .tkm-preview, .tkm-card, .tkm-adm-form, .tkm-adm-form * { box-sizing: border-box; }
+.tkm-row input { min-width: 0; }
+.tkm-panel h3 { font-size: 15px; text-transform: uppercase; letter-spacing: .6px; color: #8a6a1c; margin: 22px 0 10px; padding-bottom: 6px; border-bottom: 1px solid #e6dfcd; }
+.tkm-panel h3:first-child { margin-top: 0; }
+.tkm-field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+.tkm-field label, .tkm-label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .4px; color: #7d7a70; }
+.tkm-panel input[type=text], .tkm-panel select, .tkm-panel textarea {
+    width: 100%; padding: 10px 12px; border: 1px solid #d8cfae; border-radius: 8px; background: #faf8f1; color: #1c1b18; font-size: 14px; outline: none; }
+.tkm-panel input[type=text]:focus, .tkm-panel select:focus, .tkm-panel textarea:focus { border-color: #c9a24b; box-shadow: 0 0 0 3px rgba(201, 162, 75, .18); }
+.tkm-panel textarea { resize: vertical; min-height: 56px; }
+.tkm-panel input.bad { border-color: #b3261e !important; background: #fdf1f0; }
+
+.tkm-row { display: grid; grid-template-columns: 110px 48px 1fr; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid #ece6d3; border-radius: 10px; margin-bottom: 8px; cursor: pointer; transition: .15s; }
+.tkm-row.on { border-color: #c9a24b; background: rgba(201, 162, 75, .10); box-shadow: 0 0 0 2px rgba(201, 162, 75, .25); }
+.tkm-row.tkm-dim input[type=color], .tkm-row.tkm-dim input[type=text] { opacity: .45; }
+.tkm-row input[type=color] { width: 48px; height: 38px; padding: 2px; border: 1px solid #d8cfae; border-radius: 8px; background: #fff; cursor: pointer; }
+.tkm-row input[type=text] { font-family: Consolas, "Courier New", monospace; letter-spacing: 1px; text-transform: uppercase; }
+.tkm-now { font-size: 13px; margin: 4px 0 8px; color: #4d4a40; }
+.tkm-now b { color: #8a6a1c; }
+
+.tkm-sws { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 4px; }
+.tkm-sw { width: 30px; height: 30px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px #cfc7ab; cursor: pointer; transition: transform .12s; }
+.tkm-sw:hover { transform: scale(1.18); }
+
+.tkm-themes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.tkm-theme { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 8px; border: 1px solid #d8cfae; border-radius: 20px; background: #faf8f1; font-size: 12.5px; font-weight: 600; color: #1c1b18; cursor: pointer; }
+.tkm-theme:hover { border-color: #c9a24b; background: #f3ecd2; }
+.tkm-theme-dots { display: inline-flex; }
+.tkm-theme-dots i { width: 14px; height: 14px; border-radius: 50%; margin-right: -4px; border: 1.5px solid #fff; box-shadow: 0 0 0 1px #cfc7ab; display: inline-block; }
+.tkm-theme-dots { margin-right: 4px; }
+
+.tkm-two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.tkm-check { display: flex; align-items: center; gap: 8px; font-size: 13px; margin: 4px 0 10px; color: #1c1b18; }
+.tkm-check input { width: auto !important; }
+.tkm-note { font-size: 12px; color: #7d7a70; margin-top: 3px; }
+.tkm-err { display: none; background: #fdf1f0; border: 1px solid rgba(179, 38, 30, .4); color: #b3261e; padding: 10px 14px; border-radius: 8px; font-size: 13px; margin-top: 14px; }
+.tkm-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; padding-top: 16px; border-top: 1px solid #e6dfcd; }
+.tkm-btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 22px; border-radius: 8px; border: 0; font-size: 14px; font-weight: 700; cursor: pointer; text-decoration: none; letter-spacing: .3px; }
+.tkm-btn.gold { background: linear-gradient(135deg, #efd78f 0%, #c9a24b 55%, #a8832f 100%); color: #1b1405; }
+.tkm-btn.line { background: transparent; color: #8a6a1c; border: 1px solid #c9a24b; }
+.tkm-btn.red { background: rgba(239, 68, 68, .1); color: #b3261e; border: 1px solid rgba(239, 68, 68, .4); }
+.tkm-btn.small { padding: 7px 14px; font-size: 12.5px; }
+.tkm-btn:hover { filter: brightness(1.06); }
+
+.tkm-flash { padding: 12px 18px; border-radius: 8px; margin-bottom: 18px; font-size: 14px; }
+.tkm-flash.ok { color: #2f7d4a; background: rgba(46, 204, 113, .08); border: 1px solid rgba(46, 204, 113, .45); }
+.tkm-flash.err { color: #b3261e; background: rgba(231, 76, 60, .06); border: 1px solid rgba(231, 76, 60, .4); }
+.tkm-login { background: #f2efe4; border: 2px dashed #c9a24b; border-radius: 10px; padding: 12px 16px; font-size: 14px; margin-top: 18px; }
+.tkm-login a { color: #8a6a1c; font-weight: 700; text-decoration: underline; }
+
+/* ---------- Danh sách thiết kế (khách + admin) ---------- */
+.tkm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 18px; margin-bottom: 40px; }
+.tkm-card { background: #fff; border: 1px solid #e6dfcd; border-radius: 12px; padding: 14px; box-shadow: 0 4px 16px rgba(40, 30, 0, .06); display: flex; flex-direction: column; gap: 8px; }
+.tkm-card [data-ao] { background: #faf8f1; border-radius: 8px; padding: 4px; cursor: zoom-in; }
+.tkm-card [data-ao] svg { width: 100%; height: auto; display: block; }
+.tkm-card h4 { font-size: 16px; margin: 2px 0 0; color: #1c1b18; }
+.tkm-meta { font-size: 12px; color: #7d7a70; }
+.tkm-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.tkm-chip { display: inline-flex; align-items: center; gap: 5px; font-family: Consolas, "Courier New", monospace; font-size: 11px; padding: 2px 8px 2px 3px; border: 1px solid #e0d8bd; border-radius: 12px; background: #fff; color: #4d4a40; }
+.tkm-chip i { width: 14px; height: 14px; border-radius: 50%; box-shadow: 0 0 0 1px #cfc7ab; display: inline-block; }
+.tkm-chip span { font-family: inherit; color: #7d7a70; }
+.tkm-badge { display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase; padding: 3px 10px; border-radius: 20px; border: 1px solid; }
+.tkm-badge.st0 { color: #8a6a1c; background: rgba(201, 162, 75, .12); border-color: rgba(201, 162, 75, .5); }
+.tkm-badge.st1 { color: #2f7d4a; background: rgba(34, 197, 94, .1); border-color: rgba(34, 197, 94, .4); }
+.tkm-badge.st2 { color: #b3261e; background: rgba(239, 68, 68, .1); border-color: rgba(239, 68, 68, .4); }
+.tkm-reply { font-size: 12.5px; background: #f6f2e3; border-left: 3px solid #c9a24b; padding: 7px 10px; border-radius: 4px; color: #4d4a40; }
+.tkm-card-act { display: flex; gap: 8px; margin-top: auto; }
+.tkm-card-act form { margin: 0; }
+.tkm-empty { grid-column: 1 / -1; background: #f2efe4; border: 2px dashed #c9a24b; border-radius: 12px; padding: 26px; text-align: center; color: #7d7a70; }
+
+/* ---------- Phóng to ---------- */
+.tkm-lightbox { position: fixed; inset: 0; z-index: 5000; background: rgba(0, 0, 0, .72); display: flex; align-items: center; justify-content: center; padding: 20px; cursor: zoom-out; }
+.tkm-lightbox-in { position: relative; width: min(560px, 92vw); background: #faf8f1; border-radius: 14px; padding: 14px; }
+.tkm-lightbox-in svg { width: 100%; height: auto; display: block; }
+.tkm-lightbox-in button { position: absolute; top: 6px; right: 10px; border: 0; background: transparent; font-size: 28px; line-height: 1; cursor: pointer; color: #555; }
+
+/* ---------- Trang admin ---------- */
+.tkm-admin-thumb { width: 130px; margin: 0 auto; cursor: zoom-in; }
+.tkm-admin-thumb svg { width: 100%; height: auto; display: block; }
+.tkm-admin-logo { width: 38px; height: 38px; object-fit: contain; border: 1px solid rgba(201, 162, 75, .4); border-radius: 6px; background: #ebe6d6; }
+.tkm-chips.col { flex-direction: column; align-items: flex-start; }
+.tkm-adm-form { display: flex; flex-direction: column; gap: 6px; min-width: 210px; }
+.tkm-adm-form select, .tkm-adm-form input[type=text] { padding: 6px 8px; border: 1px solid rgba(201, 162, 75, .6); border-radius: 6px; font-size: 12px; background: #fff; }
+
+@media (max-width: 900px) {
+    .tkm-wrap { grid-template-columns: 1fr; }
+    .tkm-preview { position: static; }
+    .tkm-two { grid-template-columns: 1fr; }
+    .tkm-row { grid-template-columns: 90px 48px 1fr; }
+}
+
+/* ===== MUA ÁO THIẾT KẾ (khối "Mua" trong thẻ thiết kế của tôi) ===== */
+.tkm-buy { border-top: 1px dashed #d8cfae; padding-top: 10px; margin: 2px 0 0; display: flex; flex-direction: column; gap: 6px; }
+.tkm-buy.off { font-size: 12.5px; color: #8a4b00; background: rgba(245, 160, 0, .1); border: 1px solid rgba(245, 160, 0, .35); border-radius: 8px; padding: 8px 10px; }
+.tkm-buy-row { display: flex; gap: 10px; flex-wrap: wrap; }
+.tkm-buy-row label { font-size: 12px; color: #6b6859; display: flex; flex-direction: column; gap: 3px; }
+.tkm-buy-row select, .tkm-buy-row input { padding: 6px 8px; border: 1px solid #d8cfae; border-radius: 6px; font-size: 13.5px; background: #fff; min-width: 74px; }
+.tkm-buy-row input[type=number] { width: 80px; }
+.tkm-buy-gia { font-size: 13.5px; color: #3a372d; }
+.tkm-buy-gia b { color: #8a6a1c; font-size: 15px; }
+.tkm-buy-note { font-size: 11.5px; color: #7d7a70; }
+.tkm-buy-act { display: flex; gap: 8px; flex-wrap: wrap; }
+.tkm-3d-row{margin-top:12px;text-align:center}

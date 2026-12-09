@@ -71,11 +71,46 @@
     <c:otherwise>
       <div class="cart-empty">
         <div class="big">&#127903;</div>
-        <h3>Hiện chưa có mã giảm giá nào khả dụng</h3>
+        <h3>Hiện chưa có mã giảm giá sản phẩm nào khả dụng</h3>
         <p>Hãy quay lại sau để không bỏ lỡ những ưu đãi hấp dẫn từ LODI.</p>
       </div>
     </c:otherwise>
   </c:choose>
+
+  <%-- MÃ GIẢM GIÁ VẬN CHUYỂN (Lương Đức Anh): khách nhập ở bước Thanh toán, không áp ở giỏ hàng --%>
+  <c:if test="${not empty listMaVC}">
+    <div class="page-head" style="margin-top:42px">
+      <h2 class="section-title">Mã giảm giá vận chuyển<small>GIẢM PHÍ GIAO HÀNG</small></h2>
+      <p>Nhập mã ở bước <b>Thanh toán</b> (sau khi chọn tỉnh/thành và phương thức giao hàng). Dùng được cùng lúc với mã giảm giá sản phẩm.</p>
+    </div>
+    <div class="coupon-grid">
+      <c:forEach var="mv" items="${listMaVC}">
+        <div class="coupon-card">
+          <div class="coupon-side">
+            <b><c:out value="${mv.nhanLon}"/></b>
+            <small>Vận chuyển</small>
+          </div>
+          <div class="coupon-body">
+            <div class="coupon-code-row"><div class="coupon-code"><c:out value="${mv.ma}"/></div></div>
+            <div class="coupon-name"><c:out value="${mv.tenphieu}"/></div>
+            <ul class="coupon-info">
+              <li><c:out value="${mv.moTaUuDai}"/></li>
+              <c:if test="${mv.dieukien > 0}">
+                <li>Đơn tối thiểu <fmt:formatNumber value="${mv.dieukien}" type="number" groupingUsed="true"/>đ</li>
+              </c:if>
+              <li>Áp dụng: <c:out value="${mv.tenApDung}"/></li>
+              <li>Còn ${mv.soluong} lượt</li>
+              <li>HSD: ${mv.ngayKetThucText}</li>
+            </ul>
+            <div class="coupon-actions">
+              <button type="button" class="btn ghost mini" onclick="copyCode('<c:out value="${mv.ma}"/>')">Sao chép</button>
+              <a href="${pageContext.request.contextPath}/giohangservlet" class="btn mini">Đi tới giỏ hàng</a>
+            </div>
+          </div>
+        </div>
+      </c:forEach>
+    </div>
+  </c:if>
 </main>
 <div id="toasts"><div class="toast success copy-toast" id="copyToast" style="display:none" data-lodi="1"><span class="ico">&#10003;</span><div class="txt"><b>Đã sao chép mã giảm giá!</b></div></div></div>
 

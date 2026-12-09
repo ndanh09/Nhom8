@@ -1,0 +1,1950 @@
+/* ==========================================================================
+   SIDEBAR QUẢN TRỊ (ADMIN / QUANLY / CSKH) - dùng chung cho mọi trang quản trị.
+   Luôn hiện bên trái (không còn menu ẩn/menu trượt 3D, không còn nhóm xổ-gập).
+   Kiểu: nền tím đậm, chữ trắng, mục đang mở có thanh hồng sát mép phải, "Đăng xuất" ghim ở đáy.
+   Muốn đổi màu chỉ cần sửa 4 biến ngay dưới đây.
+   Giữ nguyên chiều rộng 275px vì mọi trang đã chừa sẵn margin-left:275px cho nội dung.
+   ========================================================================== */
+body .sidebar {
+    --sb-bg: #164a38;          /* nền xanh rêu */
+    --sb-bg-hover: rgba(255, 255, 255, .07);
+    --sb-text: #f3f0e6;        /* chữ mục thường */
+    --sb-accent: #c9a227;      /* thanh vàng của mục đang mở */
+
+    width: 275px;
+    display: flex; flex-direction: column;
+    background: var(--sb-bg) !important;
+    border-right: 0 !important;
+    overflow: hidden;                      /* cuộn nằm ở danh sách menu, đăng xuất luôn thấy ở đáy */
+    overscroll-behavior: contain;
+}
+
+/* ---- Logo trên cùng ---- */
+body .sidebar .sidebar-logo {
+    flex: 0 0 auto; justify-content: center; align-items: center;
+    padding: 16px 15px 14px; margin: 0 0 6px;
+    background: transparent !important;
+    border-bottom: 1px solid rgba(255, 255, 255, .10);
+}
+/* giữ chỗ sẵn cho logo (270x420) để menu bên dưới không bị đẩy khi ảnh tải xong */
+body .sidebar .sidebar-logo img {
+    display: block; width: 64px; max-width: 100%; height: auto; aspect-ratio: 270 / 420;
+    filter: none; transform: none;
+}
+
+/* ---- Danh sách mục (cuộn được) ---- */
+body .sidebar ul.lodi-nav-list {
+    flex: 1 1 auto; min-height: 0; width: 100%; box-sizing: border-box;
+    position: relative;                    /* để script nhớ vị trí cuộn tính offsetTop đúng */
+    list-style: none; margin: 0; padding: 6px 0 12px;
+    overflow-y: auto; overflow-x: hidden;
+}
+body .sidebar ul.lodi-nav-list::-webkit-scrollbar { width: 6px; }
+body .sidebar ul.lodi-nav-list::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, .22); border-radius: 0; }
+body .sidebar ul.lodi-nav-list::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, .4); }
+
+body .sidebar ul.lodi-nav-list li { margin: 0; padding: 0; position: relative; }
+
+/* ---- Mục menu ---- */
+body .sidebar ul.lodi-nav-list li a {
+    display: flex; align-items: center; gap: 0; min-width: 0;
+    padding: 12px 26px 12px 24px; margin: 0;
+    border: 0; border-radius: 0; box-shadow: none; background: transparent;
+    color: var(--sb-text); font-size: 13.5px; font-weight: 500; line-height: 1.35;
+    text-decoration: none; transform: none;
+    transition: background .18s ease, color .18s ease;
+}
+/* mẫu thiết kế chỉ có chữ, không có icon -> ẩn icon (muốn hiện lại: xóa/ comment dòng dưới) */
+body .sidebar ul.lodi-nav-list li a .icon { display: none; }
+body .sidebar ul.lodi-nav-list li a span {
+    min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    font-size: inherit; line-height: inherit;
+}
+body .sidebar ul.lodi-nav-list li a:hover { background: var(--sb-bg-hover); color: #fff; transform: none; }
+
+/* mục đang mở: chữ trắng đậm + thanh hồng sát mép phải */
+body .sidebar ul.lodi-nav-list li.active a {
+    background: rgba(255, 255, 255, .06); color: #fff; font-weight: 700;
+    border: 0; box-shadow: none;
+}
+body .sidebar ul.lodi-nav-list li.active::after {
+    content: ""; position: absolute; top: 6px; bottom: 6px; right: 0; width: 4px;
+    border-radius: 0; background: var(--sb-accent);
+}
+
+/* ---- Nhãn khu (QUANLY): chữ nhỏ, không bấm được ---- */
+body .sidebar ul.lodi-nav-list li.lodi-nav-label {
+    margin: 14px 0 2px; padding: 8px 24px 4px; cursor: default; user-select: none;
+    color: rgba(236, 231, 247, .55); font-size: 10.5px; font-weight: 700;
+    letter-spacing: .9px; text-transform: uppercase; line-height: 1.4;
+    border-top: 1px solid rgba(255, 255, 255, .08);
+}
+body .sidebar ul.lodi-nav-list li.lodi-nav-label:first-child,
+body .sidebar ul.lodi-nav-list li.lodi-nav-label:first-of-type { margin-top: 4px; border-top: 0; }
+
+/* ---- Đăng xuất ghim ở đáy ---- */
+body .sidebar .lodi-nav-foot {
+    flex: 0 0 auto; border-top: 1px solid rgba(255, 255, 255, .12); background: rgba(0, 0, 0, .12);
+}
+body .sidebar .lodi-nav-foot a {
+    display: flex; align-items: center; padding: 14px 24px; color: var(--sb-text);
+    font-size: 13.5px; font-weight: 600; text-decoration: none; transition: background .18s ease, color .18s ease;
+}
+body .sidebar .lodi-nav-foot a .icon { display: none; }
+body .sidebar .lodi-nav-foot a:hover { background: var(--sb-bg-hover); color: #fff; }
+
+/* ===== LODI product administration pages: scoped visual refresh ===== */
+body:has(#productForm),
+body:has(.rule-note) {
+    --admin-green: #164a38;
+    --admin-green-deep: #103b2d;
+    --admin-gold: #c9a227;
+    --admin-cream: #f3f0e6;
+    --admin-card: #faf8f0;
+    --admin-line: #c8c2ae;
+    background: var(--admin-cream) !important;
+    color: #20241f !important;
+}
+
+/* Sidebar and header stay consistent on the two selected screens. */
+body:has(#productForm) .header,
+body:has(.rule-note) .header {
+    background: var(--admin-cream) !important;
+    border-bottom: 1px solid var(--admin-line) !important;
+    box-shadow: 0 4px 18px rgba(24, 48, 36, .07) !important;
+}
+body:has(#productForm) .header-title,
+body:has(.rule-note) .header .title-page {
+    color: var(--admin-green) !important;
+    text-shadow: none !important;
+}
+body:has(#productForm) .header-admin,
+body:has(.rule-note) .header .user {
+    background: var(--admin-card) !important;
+    color: var(--admin-green) !important;
+    border: 1px solid var(--admin-line) !important;
+    box-shadow: none !important;
+}
+body:has(#productForm) .header-admin i,
+body:has(.rule-note) .header .user i { color: var(--admin-gold) !important; }
+
+body:has(#productForm) .sidebar,
+body:has(.rule-note) .sidebar {
+    --sb-bg: #164a38;
+    --sb-bg-hover: rgba(255,255,255,.10);
+    --sb-text: #f3f0e6;
+    --sb-accent: #c9a227;
+    background: var(--admin-green) !important;
+    border-right: 1px solid rgba(201,163,41,.65) !important;
+    box-shadow: 5px 0 20px rgba(16,59,45,.12) !important;
+}
+body:has(#productForm) .sidebar .sidebar-logo,
+body:has(.rule-note) .sidebar .sidebar-logo {
+    border-bottom: 1px solid rgba(243,240,230,.2) !important;
+}
+body:has(#productForm) .sidebar ul.lodi-nav-list li.active a,
+body:has(.rule-note) .sidebar ul.lodi-nav-list li.active a {
+    background: rgba(201,163,41,.16) !important;
+}
+
+/* Product management layout */
+body:has(#productForm) .main-content {
+    background: transparent !important;
+}
+body:has(#productForm) .container { gap: 26px !important; }
+body:has(#productForm) .sp-tabs {
+    background: var(--admin-cream) !important;
+    border-bottom: 1px solid var(--admin-line);
+    padding: 10px 0 14px !important;
+}
+body:has(#productForm) .sp-tabs a {
+    border-radius: 0 !important;
+    border-color: var(--admin-line) !important;
+    color: var(--admin-green) !important;
+    background: var(--admin-card) !important;
+    transition: background .2s ease, color .2s ease, border-color .2s ease;
+}
+body:has(#productForm) .sp-tabs a:hover,
+body:has(#productForm) .sp-tabs a.on {
+    background: var(--admin-green) !important;
+    color: var(--admin-cream) !important;
+    border-color: var(--admin-green) !important;
+}
+body:has(#productForm) .form-section,
+body:has(#productForm) .list-section,
+body:has(#productForm) .bc-tablewrap {
+    background: var(--admin-card) !important;
+    border: 1px solid var(--admin-line) !important;
+    border-top: 3px solid var(--admin-green) !important;
+    border-radius: 0 !important;
+    box-shadow: 5px 6px 0 rgba(23,69,52,.08) !important;
+}
+body:has(#productForm) .form-section,
+body:has(#productForm) .list-section { padding: 26px !important; }
+body:has(#productForm) .form-section h2,
+body:has(#productForm) .list-section h2 {
+    color: var(--admin-green) !important;
+    -webkit-text-fill-color: var(--admin-green) !important;
+    font-size: 27px !important;
+    letter-spacing: .4px !important;
+    border-bottom: 1px solid var(--admin-line);
+    padding-bottom: 14px;
+    margin-bottom: 22px !important;
+}
+body:has(#productForm) .form-group label { color: #4d554c !important; }
+body:has(#productForm) .form-group input,
+body:has(#productForm) .form-group select,
+body:has(#productForm) .size-qty-input,
+body:has(#productForm) #searchSanPham,
+body:has(#productForm) .bc-filter input,
+body:has(#productForm) .bc-filter select {
+    background: #fffdf7 !important;
+    border: 1px solid var(--admin-line) !important;
+    border-radius: 0 !important;
+    color: #20241f !important;
+}
+body:has(#productForm) .form-group input:focus,
+body:has(#productForm) .form-group select:focus,
+body:has(#productForm) #searchSanPham:focus {
+    border-color: var(--admin-green) !important;
+    box-shadow: 0 0 0 3px rgba(23,69,52,.10) !important;
+}
+body:has(#productForm) .size-row {
+    background: #f3f0e6 !important;
+    border-color: var(--admin-line) !important;
+    border-radius: 0 !important;
+}
+body:has(#productForm) .size-check-item { color: var(--admin-green) !important; }
+body:has(#productForm) .size-check-item input { accent-color: var(--admin-green) !important; }
+body:has(#productForm) .btn-them,
+body:has(#productForm) .bc-btn.go {
+    background: var(--admin-gold) !important;
+    color: #17251d !important;
+    border: 1px solid var(--admin-gold) !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+}
+body:has(#productForm) .btn-sua,
+body:has(#productForm) .btn-clear,
+body:has(#productForm) .bc-btn.ghost {
+    background: transparent !important;
+    color: var(--admin-green) !important;
+    border: 1px solid var(--admin-green) !important;
+    border-radius: 0 !important;
+}
+body:has(#productForm) .btn-them:hover,
+body:has(#productForm) .bc-btn.go:hover { background: #d7b83c !important; }
+body:has(#productForm) table { background: var(--admin-card); }
+body:has(#productForm) table th {
+    background: var(--admin-green) !important;
+    color: var(--admin-cream) !important;
+    border-color: rgba(243,240,230,.16) !important;
+}
+body:has(#productForm) table td {
+    color: #30372f !important;
+    border-color: #e5e1d5 !important;
+}
+body:has(#productForm) table tbody tr:nth-child(even) { background: #f5f2e9; }
+body:has(#productForm) table tbody tr:hover { background: #eee9d9 !important; }
+body:has(#productForm) .product-img,
+body:has(#productForm) .thumb-sm {
+    border: 1px solid var(--admin-line) !important;
+    border-radius: 0 !important;
+}
+body:has(#productForm) .bc-filter,
+body:has(#productForm) .stat-row .stat {
+    background: var(--admin-card) !important;
+    border: 1px solid var(--admin-line) !important;
+    border-radius: 0 !important;
+    box-shadow: 3px 4px 0 rgba(23,69,52,.06) !important;
+}
+body:has(#productForm) .stat-row .stat .n,
+body:has(#productForm) .bc-money,
+body:has(#productForm) .bc-rank { color: var(--admin-green) !important; }
+body:has(#productForm) .bc-total td { background: var(--admin-green) !important; color: var(--admin-cream) !important; }
+
+/* Favorite products top page */
+body:has(.rule-note) .container { padding: 34px 40px !important; }
+body:has(.rule-note) .container h1 {
+    color: var(--admin-green) !important;
+    -webkit-text-fill-color: var(--admin-green) !important;
+    font-size: 30px !important;
+    letter-spacing: .5px !important;
+}
+body:has(.rule-note) .title-line {
+    background: linear-gradient(90deg, var(--admin-green), rgba(23,69,52,.08)) !important;
+    margin-bottom: 24px !important;
+}
+body:has(.rule-note) .rule-note { color: #65675d !important; line-height: 1.65; }
+body:has(.rule-note) .rule-note i { color: var(--admin-gold); }
+body:has(.rule-note) form.admin-form,
+body:has(.rule-note) .search-form,
+body:has(.rule-note) .table-container,
+body:has(.rule-note) .stat {
+    background: var(--admin-card) !important;
+    border: 1px solid var(--admin-line) !important;
+    border-top: 3px solid var(--admin-green) !important;
+    border-radius: 0 !important;
+    box-shadow: 4px 5px 0 rgba(23,69,52,.07) !important;
+}
+body:has(.rule-note) .stat { border-top-width: 1px !important; }
+body:has(.rule-note) .stat .n,
+body:has(.rule-note) .rank,
+body:has(.rule-note) .rate-pt { color: var(--admin-green) !important; }
+body:has(.rule-note) form.admin-form label,
+body:has(.rule-note) .search-form label { color: #4d554c !important; }
+body:has(.rule-note) form.admin-form input,
+body:has(.rule-note) form.admin-form select,
+body:has(.rule-note) .search-form input,
+body:has(.rule-note) .search-form select,
+body:has(.rule-note) .act input[type=number] {
+    background: #fffdf7 !important;
+    border: 1px solid var(--admin-line) !important;
+    border-radius: 0 !important;
+}
+body:has(.rule-note) .btn-them {
+    background: var(--admin-green) !important;
+    color: var(--admin-cream) !important;
+    border: 1px solid var(--admin-green) !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+}
+body:has(.rule-note) .btn-them:hover { background: #205a43 !important; }
+body:has(.rule-note) .btn-update {
+    color: var(--admin-green) !important;
+    border-color: var(--admin-green) !important;
+    border-radius: 0 !important;
+}
+body:has(.rule-note) .btn-update:hover {
+    color: var(--admin-cream) !important;
+    background: var(--admin-green) !important;
+    box-shadow: none !important;
+}
+body:has(.rule-note) .table-container { overflow-x: auto !important; }
+body:has(.rule-note) table { min-width: 1050px; background: var(--admin-card); }
+body:has(.rule-note) table th {
+    background: var(--admin-green) !important;
+    color: var(--admin-cream) !important;
+    border-color: rgba(243,240,230,.16) !important;
+}
+body:has(.rule-note) table td {
+    color: #30372f !important;
+    border-color: #e5e1d5 !important;
+}
+body:has(.rule-note) table tbody tr:nth-child(even) { background: #f5f2e9; }
+body:has(.rule-note) table tbody tr:hover { background: #eee9d9 !important; }
+body:has(.rule-note) .thumb-sm { border-radius: 0 !important; border-color: var(--admin-line) !important; }
+body:has(.rule-note) .panel-title { color: var(--admin-green) !important; }
+
+@media (max-width: 760px) {
+    body:has(#productForm) .main-content { padding: 22px 14px !important; }
+    body:has(#productForm) .form-section,
+    body:has(#productForm) .list-section { padding: 18px !important; }
+    body:has(#productForm) .form-section form { grid-template-columns: 1fr !important; }
+    body:has(#productForm) .btn-group,
+    body:has(#productForm) #sizeQtyContainer,
+    body:has(#productForm) .form-group.full-width { grid-column: 1 !important; }
+    body:has(#productForm) .size-row-group { grid-template-columns: 1fr !important; }
+    body:has(.rule-note) .container { padding: 24px 14px !important; }
+    body:has(.rule-note) form.admin-form { grid-template-columns: 1fr !important; padding: 18px !important; }
+}
+
+/* ===== Scoped refresh: accessory management ===== */
+body:has(form[action*="/quanlyphukien"]) {
+    --admin-green: #164a38;
+    --admin-gold: #c9a227;
+    --admin-cream: #f3f0e6;
+    --admin-card: #faf8f0;
+    --admin-line: #c8c2ae;
+    background: var(--admin-cream) !important;
+    color: #20241f !important;
+}
+body:has(form[action*="/quanlyphukien"]) .header {
+    background: var(--admin-cream) !important;
+    border-bottom: 1px solid var(--admin-line) !important;
+    box-shadow: 0 4px 18px rgba(24,48,36,.07) !important;
+}
+body:has(form[action*="/quanlyphukien"]) .header-title { color: var(--admin-green) !important; }
+body:has(form[action*="/quanlyphukien"]) .header-admin {
+    background: var(--admin-card) !important;
+    color: var(--admin-green) !important;
+    border: 1px solid var(--admin-line) !important;
+    box-shadow: none !important;
+}
+body:has(form[action*="/quanlyphukien"]) .header-admin i { color: var(--admin-gold) !important; }
+body:has(form[action*="/quanlyphukien"]) .sidebar {
+    --sb-bg: #164a38;
+    --sb-bg-hover: rgba(255,255,255,.10);
+    --sb-text: #f3f0e6;
+    --sb-accent: #c9a227;
+    background: var(--admin-green) !important;
+    border-right: 1px solid rgba(201,163,41,.65) !important;
+}
+body:has(form[action*="/quanlyphukien"]) .sidebar ul.lodi-nav-list li.active a { background: rgba(201,163,41,.16) !important; }
+body:has(form[action*="/quanlyphukien"]) .sp-tabs { background: var(--admin-cream) !important; }
+body:has(form[action*="/quanlyphukien"]) .sp-tabs a {
+    background: var(--admin-card) !important;
+    color: var(--admin-green) !important;
+    border-color: var(--admin-line) !important;
+    border-radius: 0 !important;
+}
+body:has(form[action*="/quanlyphukien"]) .sp-tabs a.on,
+body:has(form[action*="/quanlyphukien"]) .sp-tabs a:hover {
+    background: var(--admin-green) !important;
+    color: var(--admin-cream) !important;
+    border-color: var(--admin-green) !important;
+}
+body:has(form[action*="/quanlyphukien"]) .form-section,
+body:has(form[action*="/quanlyphukien"]) .list-section {
+    background: var(--admin-card) !important;
+    border: 1px solid var(--admin-line) !important;
+    border-top: 3px solid var(--admin-green) !important;
+    border-radius: 0 !important;
+    box-shadow: 5px 6px 0 rgba(23,69,52,.08) !important;
+}
+body:has(form[action*="/quanlyphukien"]) .form-section h2,
+body:has(form[action*="/quanlyphukien"]) .list-section h2 {
+    color: var(--admin-green) !important;
+    -webkit-text-fill-color: var(--admin-green) !important;
+    border-bottom: 1px solid var(--admin-line);
+    padding-bottom: 12px;
+}
+body:has(form[action*="/quanlyphukien"]) .stats .stat-card {
+    background: var(--admin-card) !important;
+    color: #4d554c !important;
+    border: 1px solid var(--admin-line) !important;
+    border-top: 2px solid var(--admin-green) !important;
+    border-radius: 0 !important;
+    box-shadow: 3px 4px 0 rgba(23,69,52,.06) !important;
+}
+body:has(form[action*="/quanlyphukien"]) .stats .stat-card .num { color: var(--admin-green) !important; }
+body:has(form[action*="/quanlyphukien"]) .stats .stat-card .lbl { color: #686b61 !important; }
+body:has(form[action*="/quanlyphukien"]) .stats .stat-card.on {
+    background: #e9eee6 !important;
+    border-color: var(--admin-green) !important;
+}
+body:has(form[action*="/quanlyphukien"]) .toolbar {
+    background: #f3f0e6 !important;
+    border: 1px solid var(--admin-line) !important;
+}
+body:has(form[action*="/quanlyphukien"]) .toolbar input,
+body:has(form[action*="/quanlyphukien"]) .toolbar select,
+body:has(form[action*="/quanlyphukien"]) .form-group input,
+body:has(form[action*="/quanlyphukien"]) .form-group select {
+    background: #fffdf7 !important;
+    border-color: var(--admin-line) !important;
+    border-radius: 0 !important;
+}
+body:has(form[action*="/quanlyphukien"]) .form-group label { color: #4d554c !important; }
+body:has(form[action*="/quanlyphukien"]) .btn-them {
+    background: var(--admin-gold) !important;
+    color: #17251d !important;
+    border-color: var(--admin-gold) !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+}
+body:has(form[action*="/quanlyphukien"]) .btn-clear {
+    background: transparent !important;
+    color: var(--admin-green) !important;
+    border: 1px solid var(--admin-green) !important;
+    border-radius: 0 !important;
+}
+body:has(form[action*="/quanlyphukien"]) .table-wrap {
+    background: var(--admin-card) !important;
+    border: 1px solid var(--admin-line) !important;
+    border-radius: 0 !important;
+}
+body:has(form[action*="/quanlyphukien"]) table th {
+    background: var(--admin-green) !important;
+    color: var(--admin-cream) !important;
+    border-color: rgba(243,240,230,.16) !important;
+}
+body:has(form[action*="/quanlyphukien"]) table td { border-color: #e5e1d5 !important; }
+body:has(form[action*="/quanlyphukien"]) table tbody tr:nth-child(even) { background: #f5f2e9; }
+body:has(form[action*="/quanlyphukien"]) table tbody tr:hover { background: #eee9d9 !important; }
+body:has(form[action*="/quanlyphukien"]) .btn-table-edit,
+body:has(form[action*="/quanlyphukien"]) .btn-table-size {
+    background: #e9eee6 !important;
+    color: var(--admin-green) !important;
+    border: 1px solid rgba(23,69,52,.3) !important;
+}
+body:has(form[action*="/quanlyphukien"]) .modal-box {
+    background: var(--admin-card) !important;
+    border: 1px solid var(--admin-line) !important;
+    border-top: 3px solid var(--admin-green) !important;
+    border-radius: 0 !important;
+}
+
+/* ===== Scoped refresh: size management ===== */
+body:has(#addSizeForm) {
+    --admin-green: #164a38;
+    --admin-gold: #c9a227;
+    --admin-cream: #f3f0e6;
+    --admin-card: #faf8f0;
+    --admin-line: #c8c2ae;
+    background: var(--admin-cream) !important;
+    color: #20241f !important;
+}
+body:has(#addSizeForm) .header {
+    background: var(--admin-cream) !important;
+    border-bottom: 1px solid var(--admin-line) !important;
+    box-shadow: 0 4px 18px rgba(24,48,36,.07) !important;
+}
+body:has(#addSizeForm) .header-title { color: var(--admin-green) !important; }
+body:has(#addSizeForm) .header-admin {
+    background: var(--admin-card) !important;
+    color: var(--admin-green) !important;
+    border: 1px solid var(--admin-line) !important;
+    box-shadow: none !important;
+}
+body:has(#addSizeForm) .header-admin i { color: var(--admin-gold) !important; }
+body:has(#addSizeForm) .sidebar {
+    --sb-bg: #164a38;
+    --sb-bg-hover: rgba(255,255,255,.10);
+    --sb-text: #f3f0e6;
+    --sb-accent: #c9a227;
+    background: var(--admin-green) !important;
+    border-right: 1px solid rgba(201,163,41,.65) !important;
+}
+body:has(#addSizeForm) .sidebar ul.lodi-nav-list li.active a { background: rgba(201,163,41,.16) !important; }
+body:has(#addSizeForm) .container { gap: 24px !important; }
+body:has(#addSizeForm) .container > a {
+    color: var(--admin-green) !important;
+    border-color: var(--admin-line) !important;
+}
+body:has(#addSizeForm) .form-section,
+body:has(#addSizeForm) .list-section {
+    background: var(--admin-card) !important;
+    border: 1px solid var(--admin-line) !important;
+    border-top: 3px solid var(--admin-green) !important;
+    border-radius: 0 !important;
+    box-shadow: 5px 6px 0 rgba(23,69,52,.08) !important;
+}
+body:has(#addSizeForm) .form-section h2,
+body:has(#addSizeForm) .list-section h2 {
+    color: var(--admin-green) !important;
+    -webkit-text-fill-color: var(--admin-green) !important;
+    border-bottom: 1px solid var(--admin-line);
+    padding-bottom: 12px;
+}
+body:has(#addSizeForm) .form-group label { color: #4d554c !important; }
+body:has(#addSizeForm) .form-group input,
+body:has(#addSizeForm) .form-group select {
+    background: #fffdf7 !important;
+    color: #20241f !important;
+    border: 1px solid var(--admin-line) !important;
+    border-radius: 0 !important;
+}
+body:has(#addSizeForm) .form-group input:focus,
+body:has(#addSizeForm) .form-group select:focus {
+    border-color: var(--admin-green) !important;
+    box-shadow: 0 0 0 3px rgba(23,69,52,.10) !important;
+}
+body:has(#addSizeForm) table { background: var(--admin-card) !important; }
+body:has(#addSizeForm) table th {
+    background: var(--admin-green) !important;
+    color: var(--admin-cream) !important;
+    border-color: rgba(243,240,230,.16) !important;
+}
+body:has(#addSizeForm) table td { color: #30372f !important; border-color: #e5e1d5 !important; }
+body:has(#addSizeForm) table tbody tr:nth-child(even) { background: #f5f2e9; }
+body:has(#addSizeForm) table tbody tr:hover { background: #eee9d9 !important; }
+body:has(#addSizeForm) .btn-them {
+    background: var(--admin-green) !important;
+    color: var(--admin-cream) !important;
+    border: 1px solid var(--admin-green) !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+}
+body:has(#addSizeForm) .btn-sua,
+body:has(#addSizeForm) .btn-clear {
+    background: transparent !important;
+    color: var(--admin-green) !important;
+    border: 1px solid var(--admin-green) !important;
+    border-radius: 0 !important;
+}
+body:has(#addSizeForm) .btn-table-edit {
+    background: #e9eee6 !important;
+    color: var(--admin-green) !important;
+    border: 1px solid rgba(23,69,52,.3) !important;
+}
+body:has(#addSizeForm) .price-input span { color: var(--admin-green) !important; }
+
+/* ===== LODI management refresh: Flash Sale ===== */
+body:has(form[action*="/quanlyflashsale"]) {
+    --admin-green: #164a38;
+    --admin-gold: #c9a227;
+    --admin-cream: #f3f0e6;
+    --admin-card: #faf8f0;
+    --admin-line: #c8c2ae;
+    background: var(--admin-cream) !important;
+    color: #20241f !important;
+}
+body:has(form[action*="/quanlyflashsale"]) .header {
+    background: var(--admin-cream) !important;
+    border-bottom: 1px solid var(--admin-line) !important;
+    box-shadow: 0 4px 18px rgba(24,48,36,.07) !important;
+}
+body:has(form[action*="/quanlyflashsale"]) .header .title-page { color: var(--admin-green) !important; }
+body:has(form[action*="/quanlyflashsale"]) .header .user {
+    background: var(--admin-card) !important;
+    color: var(--admin-green) !important;
+    border-color: var(--admin-line) !important;
+    box-shadow: none !important;
+}
+body:has(form[action*="/quanlyflashsale"]) .header .user i { color: var(--admin-gold) !important; }
+body:has(form[action*="/quanlyflashsale"]) .sidebar {
+    --sb-bg: #164a38;
+    --sb-bg-hover: rgba(255,255,255,.10);
+    --sb-text: #f3f0e6;
+    --sb-accent: #c9a227;
+    background: var(--admin-green) !important;
+    border-right: 1px solid rgba(201,163,41,.65) !important;
+}
+body:has(form[action*="/quanlyflashsale"]) .sidebar ul.lodi-nav-list li.active a { background: rgba(201,163,41,.16) !important; }
+body:has(form[action*="/quanlyflashsale"]) .container {
+    position: relative !important;
+    z-index: 1 !important;
+    background: transparent !important;
+}
+body:has(form[action*="/quanlyflashsale"]) .container h1,
+body:has(form[action*="/quanlyflashsale"]) .panel-title { color: var(--admin-green) !important; }
+body:has(form[action*="/quanlyflashsale"]) .title-line { background: linear-gradient(90deg,var(--admin-green),rgba(23,69,52,.08)) !important; }
+body:has(form[action*="/quanlyflashsale"]) .sp-tabs { background: var(--admin-cream) !important; }
+body:has(form[action*="/quanlyflashsale"]) .sp-tabs a {
+    color: var(--admin-green) !important;
+    background: var(--admin-card) !important;
+    border-color: var(--admin-line) !important;
+    border-radius: 0 !important;
+}
+body:has(form[action*="/quanlyflashsale"]) .sp-tabs a.on,
+body:has(form[action*="/quanlyflashsale"]) .sp-tabs a:hover {
+    color: var(--admin-cream) !important;
+    background: var(--admin-green) !important;
+    border-color: var(--admin-green) !important;
+}
+body:has(form[action*="/quanlyflashsale"]) .admin-form,
+body:has(form[action*="/quanlyflashsale"]) .table-container,
+body:has(form[action*="/quanlyflashsale"]) .stat {
+    background: var(--admin-card) !important;
+    border: 1px solid var(--admin-line) !important;
+    border-top: 3px solid var(--admin-green) !important;
+    border-radius: 0 !important;
+    box-shadow: 4px 5px 0 rgba(23,69,52,.07) !important;
+}
+body:has(form[action*="/quanlyflashsale"]) .stat { border-top-width: 1px !important; }
+body:has(form[action*="/quanlyflashsale"]) .stat .n,
+body:has(form[action*="/quanlyflashsale"]) .stat .l { color: var(--admin-green) !important; }
+body:has(form[action*="/quanlyflashsale"]) .admin-form label { color: #4d554c !important; }
+body:has(form[action*="/quanlyflashsale"]) .admin-form input,
+body:has(form[action*="/quanlyflashsale"]) .admin-form select,
+body:has(form[action*="/quanlyflashsale"]) .admin-form textarea {
+    color: #20241f !important;
+    background: #fffdf7 !important;
+    border: 1px solid var(--admin-line) !important;
+    border-radius: 0 !important;
+}
+body:has(form[action*="/quanlyflashsale"]) .btn-them {
+    background: var(--admin-green) !important;
+    color: var(--admin-cream) !important;
+    border: 1px solid var(--admin-green) !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+}
+body:has(form[action*="/quanlyflashsale"]) .btn-sua,
+body:has(form[action*="/quanlyflashsale"]) .btn-update {
+    color: var(--admin-green) !important;
+    border-color: var(--admin-green) !important;
+    border-radius: 0 !important;
+}
+body:has(form[action*="/quanlyflashsale"]) table th {
+    background: var(--admin-green) !important;
+    color: var(--admin-cream) !important;
+    border-color: rgba(243,240,230,.16) !important;
+}
+body:has(form[action*="/quanlyflashsale"]) table td { border-color: #e5e1d5 !important; }
+body:has(form[action*="/quanlyflashsale"]) table tbody tr:nth-child(even) { background: #f5f2e9; }
+body:has(form[action*="/quanlyflashsale"]) table tbody tr:hover { background: #eee9d9 !important; }
+body:has(form[action*="/quanlyflashsale"]) .rule-note { color: #65675d !important; line-height: 1.65; }
+body:has(form[action*="/quanlyflashsale"]) .rule-note i { color: #ed7424 !important; }
+
+/* Warm fire bloom behind the page and a short flame slash on page entry. */
+body:has(form[action*="/quanlyflashsale"])::before {
+    content: "";
+    position: fixed;
+    inset: 70px 0 0 275px;
+    z-index: 0;
+    pointer-events: none;
+    background:
+        radial-gradient(ellipse at 8% 100%, rgba(255,91,22,.13), transparent 31%),
+        radial-gradient(ellipse at 93% 95%, rgba(255,167,35,.10), transparent 28%);
+    animation: lodi-fire-bloom 1.25s ease-out both;
+}
+body:has(form[action*="/quanlyflashsale"]) .header .title-page::before {
+    content: "⚡ ";
+    display: inline-block;
+    color: #e97727;
+    transform-origin: 50% 80%;
+    animation: lodi-flame-flicker .75s ease-in-out infinite alternate;
+}
+body:has(form[action*="/quanlyflashsale"])::after {
+    content: "";
+    position: fixed;
+    z-index: 2000;
+    pointer-events: none;
+    left: -130vw;
+    top: 48%;
+    width: 150vw;
+    height: 7px;
+    opacity: 0;
+    transform: rotate(-24deg);
+    background: linear-gradient(90deg, transparent 0%, #ff3b18 22%, #ff8a24 46%, #fff4b0 50%, #ff8a24 55%, #f44718 78%, transparent 100%);
+    box-shadow: 0 0 10px 4px rgba(255,88,22,.8), 0 0 30px 11px rgba(255,116,24,.42);
+    mix-blend-mode: screen;
+    animation: lodi-fire-slash .95s cubic-bezier(.18,.68,.3,1) .12s both;
+}
+
+/* ===== LODI management refresh: gift-with-purchase ===== */
+body:has(form[action*="/quanlyquatang"]) {
+    --admin-green: #164a38;
+    --admin-gold: #c9a227;
+    --admin-cream: #f3f0e6;
+    --admin-card: #faf8f0;
+    --admin-line: #c8c2ae;
+    background: var(--admin-cream) !important;
+    color: #20241f !important;
+}
+body:has(form[action*="/quanlyquatang"]) .top {
+    background: var(--admin-cream) !important;
+    color: var(--admin-green) !important;
+    border-bottom: 1px solid var(--admin-line) !important;
+    box-shadow: 0 4px 18px rgba(24,48,36,.07) !important;
+}
+body:has(form[action*="/quanlyquatang"]) .top span { color: var(--admin-green) !important; }
+body:has(form[action*="/quanlyquatang"]) .sidebar {
+    --sb-bg: #164a38;
+    --sb-bg-hover: rgba(255,255,255,.10);
+    --sb-text: #f3f0e6;
+    --sb-accent: #c9a227;
+    background: var(--admin-green) !important;
+    border-right: 1px solid rgba(201,163,41,.65) !important;
+}
+body:has(form[action*="/quanlyquatang"]) .sidebar ul.lodi-nav-list li.active a { background: rgba(201,163,41,.16) !important; }
+body:has(form[action*="/quanlyquatang"]) .page { position: relative; z-index: 1; }
+body:has(form[action*="/quanlyquatang"]) .page h1,
+body:has(form[action*="/quanlyquatang"]) .panel h2 { color: var(--admin-green) !important; }
+body:has(form[action*="/quanlyquatang"]) .sub { color: #65675d !important; }
+body:has(form[action*="/quanlyquatang"]) .stat,
+body:has(form[action*="/quanlyquatang"]) .panel {
+    background: var(--admin-card) !important;
+    border: 1px solid var(--admin-line) !important;
+    border-top: 3px solid var(--admin-green) !important;
+    border-radius: 0 !important;
+    box-shadow: 4px 5px 0 rgba(23,69,52,.07) !important;
+}
+body:has(form[action*="/quanlyquatang"]) .stat span { color: #65675d !important; }
+body:has(form[action*="/quanlyquatang"]) .stat b { color: var(--admin-green) !important; }
+body:has(form[action*="/quanlyquatang"]) .field label { color: #4d554c !important; }
+body:has(form[action*="/quanlyquatang"]) .field input,
+body:has(form[action*="/quanlyquatang"]) .field textarea,
+body:has(form[action*="/quanlyquatang"]) .filters input,
+body:has(form[action*="/quanlyquatang"]) .filters select {
+    color: #20241f !important;
+    background: #fffdf7 !important;
+    border-color: var(--admin-line) !important;
+    border-radius: 0 !important;
+}
+body:has(form[action*="/quanlyquatang"]) .field input:focus,
+body:has(form[action*="/quanlyquatang"]) .field textarea:focus {
+    outline: 2px solid rgba(23,69,52,.13) !important;
+    border-color: var(--admin-green) !important;
+}
+body:has(form[action*="/quanlyquatang"]) .btn {
+    background: var(--admin-green) !important;
+    color: var(--admin-cream) !important;
+    border: 1px solid var(--admin-green) !important;
+    border-radius: 0 !important;
+}
+body:has(form[action*="/quanlyquatang"]) .btn.gold {
+    background: var(--admin-gold) !important;
+    color: #17251d !important;
+    border-color: var(--admin-gold) !important;
+}
+body:has(form[action*="/quanlyquatang"]) .btn.light {
+    background: transparent !important;
+    color: var(--admin-green) !important;
+    border-color: var(--admin-green) !important;
+}
+body:has(form[action*="/quanlyquatang"]) .btn.red {
+    background: #fbefed !important;
+    color: #a33428 !important;
+    border-color: #d9a9a2 !important;
+}
+body:has(form[action*="/quanlyquatang"]) .table-wrap {
+    background: var(--admin-card) !important;
+    border-color: var(--admin-line) !important;
+    border-radius: 0 !important;
+}
+body:has(form[action*="/quanlyquatang"]) th {
+    background: var(--admin-green) !important;
+    color: var(--admin-cream) !important;
+}
+body:has(form[action*="/quanlyquatang"]) td { border-color: #e5e1d5 !important; }
+body:has(form[action*="/quanlyquatang"]) tbody tr:nth-child(even) { background: #f5f2e9; }
+body:has(form[action*="/quanlyquatang"]) tbody tr:hover { background: #eee9d9 !important; }
+body:has(form[action*="/quanlyquatang"]) .name { color: var(--admin-green) !important; }
+
+/* Gift-box corner decorations and one gold slash as the page opens. */
+body:has(form[action*="/quanlyquatang"])::before {
+    content: "🎁";
+    white-space: pre;
+    position: fixed;
+    z-index: 0;
+    top: 39%;
+    right: 24px;
+    font-size: clamp(42px, 5vw, 68px);
+    line-height: 1.8;
+    opacity: .13;
+    pointer-events: none;
+    filter: saturate(.8);
+    animation: lodi-gift-float 3.2s ease-in-out infinite;
+}
+body:has(form[action*="/quanlyquatang"]) .page h1::after {
+    content: "  🎁";
+    display: inline-block;
+    font-size: .68em;
+    transform-origin: 50% 85%;
+    animation: lodi-gift-bob 2.2s ease-in-out infinite;
+}
+body:has(form[action*="/quanlyquatang"]) .panel { position: relative; }
+body:has(form[action*="/quanlyquatang"]) .panel::after {
+    content: "🎁";
+    position: absolute;
+    right: 15px;
+    top: 10px;
+    z-index: 0;
+    opacity: .10;
+    font-size: 34px;
+    pointer-events: none;
+}
+body:has(form[action*="/quanlyquatang"]) .panel > * { position: relative; z-index: 1; }
+body:has(form[action*="/quanlyquatang"])::after {
+    content: "";
+    position: fixed;
+    z-index: 2000;
+    pointer-events: none;
+    left: -130vw;
+    top: 48%;
+    width: 150vw;
+    height: 6px;
+    opacity: 0;
+    transform: rotate(-24deg);
+    background: linear-gradient(90deg, transparent 0%, #8b1e2d 20%, #d7a62e 45%, #fff1b2 50%, #d7a62e 55%, #8b1e2d 80%, transparent 100%);
+    box-shadow: 0 0 9px 3px rgba(201,163,41,.65), 0 0 24px 8px rgba(139,30,45,.3);
+    animation: lodi-gift-slash .9s cubic-bezier(.18,.68,.3,1) .12s both;
+}
+
+@keyframes lodi-fire-bloom {
+    0% { opacity: 0; filter: blur(12px); }
+    45% { opacity: 1; filter: blur(4px); }
+    100% { opacity: .7; filter: blur(0); }
+}
+@keyframes lodi-flame-flicker {
+    from { transform: rotate(-8deg) scale(.92); text-shadow: 0 0 4px #f36b24; }
+    to { transform: rotate(7deg) scale(1.12); text-shadow: 0 0 12px #ff7a24; }
+}
+@keyframes lodi-fire-slash {
+    0% { left: -130vw; opacity: 0; }
+    12% { opacity: 1; }
+    72% { opacity: 1; }
+    100% { left: 130vw; opacity: 0; }
+}
+@keyframes lodi-gift-float {
+    0%, 100% { transform: translateY(0) rotate(-5deg); }
+    50% { transform: translateY(-16px) rotate(5deg); }
+}
+@keyframes lodi-gift-bob {
+    0%, 100% { transform: translateY(0) rotate(-4deg); }
+    50% { transform: translateY(-5px) rotate(5deg); }
+}
+@keyframes lodi-gift-slash {
+    0% { left: -130vw; opacity: 0; }
+    12% { opacity: .95; }
+    72% { opacity: .95; }
+    100% { left: 130vw; opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+    body:has(form[action*="/quanlyflashsale"])::before,
+    body:has(form[action*="/quanlyflashsale"])::after,
+    body:has(form[action*="/quanlyflashsale"]) .header .title-page::before,
+    body:has(form[action*="/quanlyquatang"])::after,
+    body:has(form[action*="/quanlyquatang"])::before,
+    body:has(form[action*="/quanlyquatang"]) .page h1::after {
+        animation: none !important;
+    }
+}
+
+/* Centerpiece entrance sequence: object appears first, then the slash cuts through it. */
+body:has(form[action*="/quanlyflashsale"])::before {
+    content: "🔥";
+    position: fixed;
+    inset: auto;
+    left: 50%;
+    top: 50%;
+    z-index: 1999;
+    display: grid;
+    place-items: center;
+    width: min(68vw, 520px);
+    height: min(68vw, 520px);
+    border-radius: 50%;
+    pointer-events: none;
+    font-size: clamp(150px, 34vw, 380px);
+    line-height: 1;
+    background: radial-gradient(circle, rgba(255,105,24,.24) 0%, rgba(255,105,24,.10) 42%, transparent 72%);
+    filter: drop-shadow(0 0 24px rgba(255,86,20,.9)) drop-shadow(0 0 70px rgba(255,142,22,.55));
+    transform: translate(-50%,-50%) scale(.08);
+    opacity: 0;
+    animation: lodi-fire-centerpiece 1.65s cubic-bezier(.2,.72,.25,1) both;
+}
+body:has(form[action*="/quanlyflashsale"])::after {
+    animation-delay: .62s;
+    height: 9px;
+    box-shadow: 0 0 14px 6px rgba(255,88,22,.9), 0 0 42px 18px rgba(255,116,24,.55);
+}
+body:has(form[action*="/quanlyquatang"])::before {
+    content: "🎁";
+    position: fixed;
+    inset: auto;
+    left: 50%;
+    top: 50%;
+    z-index: 1999;
+    display: grid;
+    place-items: center;
+    width: min(60vw, 460px);
+    height: min(60vw, 460px);
+    border-radius: 50%;
+    pointer-events: none;
+    font-size: clamp(145px, 30vw, 340px);
+    line-height: 1;
+    background: radial-gradient(circle, rgba(220,173,54,.22) 0%, rgba(139,30,45,.09) 46%, transparent 73%);
+    filter: drop-shadow(0 0 20px rgba(201,163,41,.82)) drop-shadow(0 0 55px rgba(139,30,45,.42));
+    transform: translate(-50%,-50%) scale(.08);
+    opacity: 0;
+    animation: lodi-gift-centerpiece 1.65s cubic-bezier(.2,.72,.25,1) both;
+}
+body:has(form[action*="/quanlyquatang"])::after {
+    animation-delay: .62s;
+    height: 8px;
+    box-shadow: 0 0 12px 5px rgba(201,163,41,.85), 0 0 34px 14px rgba(139,30,45,.4);
+}
+@keyframes lodi-fire-centerpiece {
+    0% { transform: translate(-50%,-50%) scale(.08) rotate(-12deg); opacity: 0; }
+    12% { transform: translate(-50%,-50%) scale(.78) rotate(5deg); opacity: 1; }
+    27% { transform: translate(-50%,-50%) scale(1) rotate(-3deg); opacity: 1; }
+    43% { transform: translate(-50%,-50%) scale(1.08) rotate(4deg); opacity: 1; }
+    60% { transform: translate(-50%,-50%) scale(.98) rotate(-4deg); opacity: 1; }
+    74% { transform: translate(-50%,-50%) scale(1.05) rotate(2deg); opacity: .95; }
+    100% { transform: translate(-50%,-50%) scale(.12) rotate(20deg); opacity: 0; }
+}
+@keyframes lodi-gift-centerpiece {
+    0% { transform: translate(-50%,-50%) scale(.08) rotate(-12deg); opacity: 0; }
+    12% { transform: translate(-50%,-50%) scale(.78) rotate(5deg); opacity: 1; }
+    27% { transform: translate(-50%,-50%) scale(1) rotate(-3deg); opacity: 1; }
+    43% { transform: translate(-50%,-50%) scale(1.06) rotate(4deg); opacity: 1; }
+    60% { transform: translate(-50%,-50%) scale(.98) rotate(-4deg); opacity: 1; }
+    74% { transform: translate(-50%,-50%) scale(1.04) rotate(2deg); opacity: .95; }
+    100% { transform: translate(-50%,-50%) scale(.12) rotate(20deg); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+    body:has(form[action*="/quanlyflashsale"])::before,
+    body:has(form[action*="/quanlyquatang"])::before { content: none !important; }
+}
+
+/* ===== LODI management refresh: product discount coupons ===== */
+body:has(form[action*="phieugiamgiaservlet"]) {
+    --admin-green: #164a38;
+    --admin-gold: #c9a227;
+    --admin-cream: #f3f0e6;
+    --admin-card: #faf8f0;
+    --admin-line: #c8c2ae;
+    background: var(--admin-cream) !important;
+    color: #20241f !important;
+}
+body:has(form[action*="phieugiamgiaservlet"]) .page-header {
+    background: var(--admin-cream) !important;
+    border-bottom: 1px solid var(--admin-line) !important;
+    box-shadow: 0 4px 18px rgba(24,48,36,.07) !important;
+}
+body:has(form[action*="phieugiamgiaservlet"]) .page-header h1 { color: var(--admin-green) !important; }
+body:has(form[action*="phieugiamgiaservlet"]) .header-admin {
+    background: var(--admin-card) !important;
+    color: var(--admin-green) !important;
+    border-color: var(--admin-line) !important;
+    box-shadow: none !important;
+}
+body:has(form[action*="phieugiamgiaservlet"]) .header-admin i { color: var(--admin-gold) !important; }
+body:has(form[action*="phieugiamgiaservlet"]) .sidebar {
+    --sb-bg: #164a38;
+    --sb-bg-hover: rgba(255,255,255,.10);
+    --sb-text: #f3f0e6;
+    --sb-accent: #c9a227;
+    background: var(--admin-green) !important;
+    border-right: 1px solid rgba(201,163,41,.65) !important;
+}
+body:has(form[action*="phieugiamgiaservlet"]) .sidebar ul.lodi-nav-list li.active a { background: rgba(201,163,41,.16) !important; }
+body:has(form[action*="phieugiamgiaservlet"]) .container { position: relative !important; z-index: 2 !important; }
+body:has(form[action*="phieugiamgiaservlet"]) .container > h1 { color: var(--admin-green) !important; -webkit-text-fill-color: var(--admin-green) !important; }
+body:has(form[action*="phieugiamgiaservlet"]) .title-line { background: linear-gradient(90deg,var(--admin-green),rgba(23,69,52,.08)) !important; }
+body:has(form[action*="phieugiamgiaservlet"]) .admin-form,
+body:has(form[action*="phieugiamgiaservlet"]) .table-container {
+    background: var(--admin-card) !important;
+    border: 1px solid var(--admin-line) !important;
+    border-top: 3px solid var(--admin-green) !important;
+    border-radius: 0 !important;
+    box-shadow: 4px 5px 0 rgba(23,69,52,.07) !important;
+}
+body:has(form[action*="phieugiamgiaservlet"]) .form-group label { color: #4d554c !important; }
+body:has(form[action*="phieugiamgiaservlet"]) .form-group input,
+body:has(form[action*="phieugiamgiaservlet"]) .form-group select,
+body:has(form[action*="phieugiamgiaservlet"]) .container > form:not(.admin-form) input,
+body:has(form[action*="phieugiamgiaservlet"]) .container > form:not(.admin-form) select {
+    background: #fffdf7 !important;
+    color: #20241f !important;
+    border: 1px solid var(--admin-line) !important;
+    border-radius: 0 !important;
+}
+body:has(form[action*="phieugiamgiaservlet"]) .btn-them {
+    background: var(--admin-green) !important;
+    color: var(--admin-cream) !important;
+    border: 1px solid var(--admin-green) !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+}
+body:has(form[action*="phieugiamgiaservlet"]) .btn-sua,
+body:has(form[action*="phieugiamgiaservlet"]) .btn-reset {
+    background: transparent !important;
+    color: var(--admin-green) !important;
+    border: 1px solid var(--admin-green) !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+}
+body:has(form[action*="phieugiamgiaservlet"]) table th { background: var(--admin-green) !important; color: var(--admin-cream) !important; border-color: rgba(243,240,230,.16) !important; }
+body:has(form[action*="phieugiamgiaservlet"]) table td { border-color: #e5e1d5 !important; }
+body:has(form[action*="phieugiamgiaservlet"]) tbody tr:nth-child(even) { background: #f5f2e9; }
+body:has(form[action*="phieugiamgiaservlet"]) tbody tr:hover { background: #eee9d9 !important; }
+
+/* ===== LODI management refresh: shipping discount coupons ===== */
+body:has(form[action*="/quanlymagiamgiavanchuyen"]) {
+    --admin-green: #164a38;
+    --admin-gold: #c9a227;
+    --admin-cream: #f3f0e6;
+    --admin-card: #faf8f0;
+    --admin-line: #c8c2ae;
+    background: var(--admin-cream) !important;
+    color: #20241f !important;
+}
+body:has(form[action*="/quanlymagiamgiavanchuyen"]) .header {
+    background: var(--admin-cream) !important;
+    border-bottom: 1px solid var(--admin-line) !important;
+    box-shadow: 0 4px 18px rgba(24,48,36,.07) !important;
+}
+body:has(form[action*="/quanlymagiamgiavanchuyen"]) .header .title-page { color: var(--admin-green) !important; }
+body:has(form[action*="/quanlymagiamgiavanchuyen"]) .header .user {
+    background: var(--admin-card) !important;
+    color: var(--admin-green) !important;
+    border-color: var(--admin-line) !important;
+    box-shadow: none !important;
+}
+body:has(form[action*="/quanlymagiamgiavanchuyen"]) .header .user i { color: var(--admin-gold) !important; }
+body:has(form[action*="/quanlymagiamgiavanchuyen"]) .sidebar {
+    --sb-bg: #164a38;
+    --sb-bg-hover: rgba(255,255,255,.10);
+    --sb-text: #f3f0e6;
+    --sb-accent: #c9a227;
+    background: var(--admin-green) !important;
+    border-right: 1px solid rgba(201,163,41,.65) !important;
+}
+body:has(form[action*="/quanlymagiamgiavanchuyen"]) .sidebar ul.lodi-nav-list li.active a { background: rgba(201,163,41,.16) !important; }
+body:has(form[action*="/quanlymagiamgiavanchuyen"]) .container { position: relative !important; z-index: 1 !important; }
+body:has(form[action*="/quanlymagiamgiavanchuyen"]) .container > h1 { color: var(--admin-green) !important; -webkit-text-fill-color: var(--admin-green) !important; }
+body:has(form[action*="/quanlymagiamgiavanchuyen"]) .title-line { background: linear-gradient(90deg,var(--admin-green),rgba(23,69,52,.08)) !important; }
+body:has(form[action*="/quanlymagiamgiavanchuyen"]) .sp-tabs { background: var(--admin-cream) !important; }
+body:has(form[action*="/quanlymagiamgiavanchuyen"]) .sp-tabs a {
+    background: var(--admin-card) !important;
+    color: var(--admin-green) !important;
+    border-color: var(--admin-line) !important;
+    border-radius: 0 !important;
+}
+body:has(form[action*="/quanlymagiamgiavanchuyen"]) .sp-tabs a.on,
+body:has(form[action*="/quanlymagiamgiavanchuyen"]) .sp-tabs a:hover { background: var(--admin-green) !important; color: var(--admin-cream) !important; border-color: var(--admin-green) !important; }
+body:has(form[action*="/quanlymagiamgiavanchuyen"]) .admin-form,
+body:has(form[action*="/quanlymagiamgiavanchuyen"]) .table-container,
+body:has(form[action*="/quanlymagiamgiavanchuyen"]) .stat {
+    background: var(--admin-card) !important;
+    border: 1px solid var(--admin-line) !important;
+    border-top: 3px solid var(--admin-green) !important;
+    border-radius: 0 !important;
+    box-shadow: 4px 5px 0 rgba(23,69,52,.07) !important;
+}
+body:has(form[action*="/quanlymagiamgiavanchuyen"]) .stat { border-top-width: 1px !important; }
+body:has(form[action*="/quanlymagiamgiavanchuyen"]) .stat .n,
+body:has(form[action*="/quanlymagiamgiavanchuyen"]) .stat .l { color: var(--admin-green) !important; }
+body:has(form[action*="/quanlymagiamgiavanchuyen"]) .admin-form label,
+body:has(form[action*="/quanlymagiamgiavanchuyen"]) .search-form label { color: #4d554c !important; }
+body:has(form[action*="/quanlymagiamgiavanchuyen"]) .admin-form input,
+body:has(form[action*="/quanlymagiamgiavanchuyen"]) .admin-form select,
+body:has(form[action*="/quanlymagiamgiavanchuyen"]) .search-form input,
+body:has(form[action*="/quanlymagiamgiavanchuyen"]) .search-form select {
+    background: #fffdf7 !important;
+    color: #20241f !important;
+    border: 1px solid var(--admin-line) !important;
+    border-radius: 0 !important;
+}
+body:has(form[action*="/quanlymagiamgiavanchuyen"]) .btn-them {
+    background: var(--admin-green) !important;
+    color: var(--admin-cream) !important;
+    border: 1px solid var(--admin-green) !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+}
+body:has(form[action*="/quanlymagiamgiavanchuyen"]) .btn-sua,
+body:has(form[action*="/quanlymagiamgiavanchuyen"]) .btn-update {
+    color: var(--admin-green) !important;
+    border-color: var(--admin-green) !important;
+    border-radius: 0 !important;
+}
+body:has(form[action*="/quanlymagiamgiavanchuyen"]) table th { background: var(--admin-green) !important; color: var(--admin-cream) !important; border-color: rgba(243,240,230,.16) !important; }
+body:has(form[action*="/quanlymagiamgiavanchuyen"]) table td { border-color: #e5e1d5 !important; }
+body:has(form[action*="/quanlymagiamgiavanchuyen"]) tbody tr:nth-child(even) { background: #f5f2e9; }
+body:has(form[action*="/quanlymagiamgiavanchuyen"]) tbody tr:hover { background: #eee9d9 !important; }
+body:has(form[action*="/quanlymagiamgiavanchuyen"]) .code-cell { color: var(--admin-green) !important; }
+body:has(form[action*="/quanlymagiamgiavanchuyen"]) .loc-tabs a { color: var(--admin-green) !important; border-color: var(--admin-line) !important; border-radius: 0 !important; }
+body:has(form[action*="/quanlymagiamgiavanchuyen"]) .loc-tabs a.on { background: var(--admin-green) !important; color: var(--admin-cream) !important; border-color: var(--admin-green) !important; }
+
+/* Large coupon tickets appear in the center, then separate as the slash passes. */
+body:has(form[action*="phieugiamgiaservlet"]) .container::before,
+body:has(form[action*="phieugiamgiaservlet"]) .container::after,
+body:has(form[action*="/quanlymagiamgiavanchuyen"]) .container::before,
+body:has(form[action*="/quanlymagiamgiavanchuyen"]) .container::after {
+    content: "₫";
+    position: fixed;
+    inset: auto;
+    left: 50%;
+    top: 50%;
+    z-index: 2100;
+    display: grid;
+    place-items: center;
+    width: clamp(260px, 36vw, 470px);
+    height: clamp(150px, 22vw, 270px);
+    box-sizing: border-box;
+    color: #f0ca4a;
+    font: 800 clamp(76px, 12vw, 150px)/1 var(--font-head, Georgia, serif);
+    text-shadow: 0 4px 0 rgba(0,0,0,.16), 0 0 24px rgba(240,202,74,.38);
+    background: linear-gradient(145deg,#205640,#103b2d 70%);
+    border: 4px solid #c9a227;
+    filter: drop-shadow(0 12px 20px rgba(12,35,25,.28));
+    pointer-events: none;
+}
+body:has(form[action*="phieugiamgiaservlet"]) .container::before,
+body:has(form[action*="/quanlymagiamgiavanchuyen"]) .container::before {
+    clip-path: polygon(0 0,100% 0,100% 39%,96% 45%,96% 55%,100% 61%,100% 100%,0 100%,0 61%,4% 55%,4% 45%,0 39%);
+    transform: translate(-50%,-50%) scale(.08);
+    opacity: 0;
+    animation: lodi-coupon-left 1.8s cubic-bezier(.2,.72,.25,1) both;
+}
+body:has(form[action*="phieugiamgiaservlet"]) .container::after,
+body:has(form[action*="/quanlymagiamgiavanchuyen"]) .container::after {
+    clip-path: polygon(0 0,100% 0,100% 39%,96% 45%,96% 55%,100% 61%,100% 100%,0 100%,0 61%,4% 55%,4% 45%,0 39%);
+    transform: translate(-50%,-50%) scale(.08);
+    opacity: 0;
+    animation: lodi-coupon-right 1.8s cubic-bezier(.2,.72,.25,1) both;
+}
+body:has(form[action*="phieugiamgiaservlet"]) .container::before,
+body:has(form[action*="phieugiamgiaservlet"]) .container::after { content: "₫"; }
+body:has(form[action*="/quanlymagiamgiavanchuyen"]) .container::before,
+body:has(form[action*="/quanlymagiamgiavanchuyen"]) .container::after { content: "🚚"; }
+body:has(form[action*="phieugiamgiaservlet"])::after,
+body:has(form[action*="/quanlymagiamgiavanchuyen"])::after {
+    content: "";
+    position: fixed;
+    left: -130vw;
+    top: 49%;
+    z-index: 2200;
+    width: 160vw;
+    height: 9px;
+    opacity: 0;
+    transform: rotate(-21deg);
+    pointer-events: none;
+    background: linear-gradient(90deg,transparent 0%,#a82423 20%,#f4bd35 43%,#fff7ce 50%,#f4bd35 57%,#a82423 80%,transparent 100%);
+    box-shadow: 0 0 14px 6px rgba(244,189,53,.8), 0 0 40px 16px rgba(168,36,35,.34);
+    mix-blend-mode: screen;
+    animation: lodi-coupon-slash .88s cubic-bezier(.18,.68,.3,1) .62s both;
+}
+@keyframes lodi-coupon-left {
+    0% { transform: translate(-50%,-50%) scale(.08) rotate(-10deg); opacity: 0; }
+    13% { transform: translate(-50%,-50%) scale(1) rotate(2deg); opacity: 1; }
+    28% { transform: translate(-50%,-50%) scale(1) rotate(-1deg); opacity: 1; }
+    53% { transform: translate(-50%,-50%) scale(1) rotate(0); opacity: 1; }
+    64% { transform: translate(calc(-50% - 42px),calc(-50% - 15px)) scale(.96) rotate(-8deg); opacity: 1; }
+    100% { transform: translate(calc(-50% - 180px),calc(-50% + 90px)) scale(.8) rotate(-28deg); opacity: 0; }
+}
+@keyframes lodi-coupon-right {
+    0% { transform: translate(-50%,-50%) scale(.08) rotate(10deg); opacity: 0; }
+    13% { transform: translate(-50%,-50%) scale(1) rotate(-2deg); opacity: 1; }
+    28% { transform: translate(-50%,-50%) scale(1) rotate(1deg); opacity: 1; }
+    53% { transform: translate(-50%,-50%) scale(1) rotate(0); opacity: 1; }
+    64% { transform: translate(calc(-50% + 42px),calc(-50% + 15px)) scale(.96) rotate(8deg); opacity: 1; }
+    100% { transform: translate(calc(-50% + 180px),calc(-50% - 90px)) scale(.8) rotate(28deg); opacity: 0; }
+}
+@keyframes lodi-coupon-slash {
+    0% { left: -130vw; opacity: 0; }
+    12% { opacity: 1; }
+    72% { opacity: 1; }
+    100% { left: 130vw; opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+    body:has(form[action*="phieugiamgiaservlet"]) .container::before,
+    body:has(form[action*="phieugiamgiaservlet"]) .container::after,
+    body:has(form[action*="/quanlymagiamgiavanchuyen"]) .container::before,
+    body:has(form[action*="/quanlymagiamgiavanchuyen"]) .container::after { content: none !important; }
+    body:has(form[action*="phieugiamgiaservlet"])::after,
+    body:has(form[action*="/quanlymagiamgiavanchuyen"])::after { content: none !important; }
+}
+/* Jagged perforation down the middle lets the two coupon halves read as one ticket before impact. */
+body:has(form[action*="phieugiamgiaservlet"]) .container::before,
+body:has(form[action*="/quanlymagiamgiavanchuyen"]) .container::before {
+    clip-path: polygon(0 0,50% 0,46% 10%,53% 20%,47% 30%,53% 40%,46% 50%,53% 60%,47% 70%,53% 80%,46% 90%,50% 100%,0 100%,0 61%,4% 55%,4% 45%,0 39%);
+}
+body:has(form[action*="phieugiamgiaservlet"]) .container::after,
+body:has(form[action*="/quanlymagiamgiavanchuyen"]) .container::after {
+    clip-path: polygon(50% 0,100% 0,100% 39%,96% 45%,96% 55%,100% 61%,100% 100%,50% 100%,54% 90%,47% 80%,53% 70%,47% 60%,54% 50%,47% 40%,53% 30%,47% 20%,54% 10%);
+}
+
+/* ===== LODI management flow: inbound stock ===== */
+body:has(form[action*="/quanlynhaphang"]) {
+    --admin-green: #164a38;
+    --admin-gold: #c9a227;
+    --admin-cream: #f3f0e6;
+    --admin-card: #faf8f0;
+    --admin-line: #c8c2ae;
+    background: var(--admin-cream) !important;
+    color: #20241f !important;
+}
+body:has(form[action*="/quanlynhaphang"]) .header {
+    background: var(--admin-cream) !important;
+    border-bottom: 1px solid var(--admin-line) !important;
+    box-shadow: 0 4px 18px rgba(24,48,36,.07) !important;
+}
+body:has(form[action*="/quanlynhaphang"]) .header-title { color: var(--admin-green) !important; }
+body:has(form[action*="/quanlynhaphang"]) .header-admin {
+    background: var(--admin-card) !important;
+    color: var(--admin-green) !important;
+    border-color: var(--admin-line) !important;
+    box-shadow: none !important;
+}
+body:has(form[action*="/quanlynhaphang"]) .header-admin i { color: var(--admin-gold) !important; }
+body:has(form[action*="/quanlynhaphang"]) .sidebar {
+    --sb-bg: #164a38;
+    --sb-bg-hover: rgba(255,255,255,.10);
+    --sb-text: #f3f0e6;
+    --sb-accent: #c9a227;
+    background: var(--admin-green) !important;
+    border-right: 1px solid rgba(201,163,41,.65) !important;
+}
+body:has(form[action*="/quanlynhaphang"]) .sidebar ul.lodi-nav-list li.active a { background: rgba(201,163,41,.16) !important; }
+body:has(form[action*="/quanlynhaphang"]) .form-section,
+body:has(form[action*="/quanlynhaphang"]) .list-section {
+    background: var(--admin-card) !important;
+    border: 1px solid var(--admin-line) !important;
+    border-top: 3px solid var(--admin-green) !important;
+    border-radius: 0 !important;
+    box-shadow: 4px 5px 0 rgba(23,69,52,.07) !important;
+}
+body:has(form[action*="/quanlynhaphang"]) .form-section h2,
+body:has(form[action*="/quanlynhaphang"]) .list-section h2 { color: var(--admin-green) !important; }
+body:has(form[action*="/quanlynhaphang"]) .stats .stat-card {
+    background: var(--admin-card) !important;
+    color: #4d554c !important;
+    border: 1px solid var(--admin-line) !important;
+    border-top: 2px solid var(--admin-green) !important;
+    border-radius: 0 !important;
+    box-shadow: 3px 4px 0 rgba(23,69,52,.06) !important;
+}
+body:has(form[action*="/quanlynhaphang"]) .stats .stat-card .num { color: var(--admin-green) !important; }
+body:has(form[action*="/quanlynhaphang"]) .stats .stat-card .lbl { color: #65675d !important; }
+body:has(form[action*="/quanlynhaphang"]) .stats .stat-card.on { background: #e9eee6 !important; border-color: var(--admin-green) !important; }
+body:has(form[action*="/quanlynhaphang"]) .form-group label { color: #4d554c !important; }
+body:has(form[action*="/quanlynhaphang"]) .form-group input,
+body:has(form[action*="/quanlynhaphang"]) .form-group select,
+body:has(form[action*="/quanlynhaphang"]) .form-group textarea,
+body:has(form[action*="/quanlynhaphang"]) .toolbar input,
+body:has(form[action*="/quanlynhaphang"]) .toolbar select {
+    background: #fffdf7 !important;
+    color: #20241f !important;
+    border-color: var(--admin-line) !important;
+    border-radius: 0 !important;
+}
+body:has(form[action*="/quanlynhaphang"]) .nh-lines-wrap,
+body:has(form[action*="/quanlynhaphang"]) .table-wrap { border-color: var(--admin-line) !important; border-radius: 0 !important; }
+body:has(form[action*="/quanlynhaphang"]) table th { background: var(--admin-green) !important; color: var(--admin-cream) !important; border-color: rgba(243,240,230,.16) !important; }
+body:has(form[action*="/quanlynhaphang"]) table td { border-color: #e5e1d5 !important; }
+body:has(form[action*="/quanlynhaphang"]) tbody tr:nth-child(even) { background: #f5f2e9; }
+body:has(form[action*="/quanlynhaphang"]) tbody tr:hover { background: #eee9d9 !important; }
+body:has(form[action*="/quanlynhaphang"]) .btn-them {
+    background: var(--admin-green) !important;
+    color: var(--admin-cream) !important;
+    border: 1px solid var(--admin-green) !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+}
+body:has(form[action*="/quanlynhaphang"]) .btn-sua,
+body:has(form[action*="/quanlynhaphang"]) .btn-clear,
+body:has(form[action*="/quanlynhaphang"]) .btn-table-size {
+    background: transparent !important;
+    color: var(--admin-green) !important;
+    border: 1px solid var(--admin-green) !important;
+    border-radius: 0 !important;
+}
+
+/* A bold red ink seal drops onto the inbound page. */
+body:has(form[action*="/quanlynhaphang"]) .container::before {
+    content: "✓\A ĐÃ NHẬP";
+    position: fixed;
+    inset: auto;
+    left: 50%;
+    top: 50%;
+    z-index: 2101;
+    width: clamp(230px, 28vw, 340px);
+    aspect-ratio: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    white-space: pre-line;
+    text-align: center;
+    color: #a72824;
+    background: rgba(243,240,230,.90);
+    border: 10px double #a72824;
+    border-radius: 50%;
+    box-shadow: 0 0 0 5px rgba(167,40,36,.16), 0 18px 38px rgba(30,25,20,.22);
+    font: 900 clamp(25px, 3.4vw, 42px)/1.25 var(--font-head, Georgia, serif);
+    letter-spacing: 2px;
+    pointer-events: none;
+    transform: translate(-50%,-50%) rotate(-16deg) scale(2.6);
+    opacity: 0;
+    animation: lodi-inbound-stamp 1.35s cubic-bezier(.15,.78,.25,1) .12s both;
+}
+body:has(form[action*="/quanlynhaphang"]) .container::after {
+    content: "";
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    z-index: 2100;
+    width: clamp(245px, 30vw, 360px);
+    aspect-ratio: 1;
+    border: 5px solid rgba(167,40,36,.5);
+    border-radius: 50%;
+    pointer-events: none;
+    transform: translate(-50%,-50%) scale(.35);
+    opacity: 0;
+    animation: lodi-stamp-impact .75s ease-out .68s both;
+}
+
+/* ===== LODI management flow: distributors ===== */
+body:has(form[action*="/quanlynhaphanphoi"]) {
+    --admin-green: #164a38;
+    --admin-gold: #c9a227;
+    --admin-cream: #f3f0e6;
+    --admin-card: #faf8f0;
+    --admin-line: #c8c2ae;
+    background: var(--admin-cream) !important;
+    color: #20241f !important;
+}
+body:has(form[action*="/quanlynhaphanphoi"]) .header {
+    background: var(--admin-cream) !important;
+    border-bottom: 1px solid var(--admin-line) !important;
+    box-shadow: 0 4px 18px rgba(24,48,36,.07) !important;
+}
+body:has(form[action*="/quanlynhaphanphoi"]) .header-title { color: var(--admin-green) !important; }
+body:has(form[action*="/quanlynhaphanphoi"]) .header-admin {
+    background: var(--admin-card) !important;
+    color: var(--admin-green) !important;
+    border-color: var(--admin-line) !important;
+    box-shadow: none !important;
+}
+body:has(form[action*="/quanlynhaphanphoi"]) .sidebar {
+    --sb-bg: #164a38;
+    --sb-bg-hover: rgba(255,255,255,.10);
+    --sb-text: #f3f0e6;
+    --sb-accent: #c9a227;
+    background: var(--admin-green) !important;
+    border-right: 1px solid rgba(201,163,41,.65) !important;
+}
+body:has(form[action*="/quanlynhaphanphoi"]) .sidebar ul.lodi-nav-list li.active a { background: rgba(201,163,41,.16) !important; }
+body:has(form[action*="/quanlynhaphanphoi"]) .sp-tabs a { color: var(--admin-green) !important; border-color: var(--admin-line) !important; border-radius: 0 !important; }
+body:has(form[action*="/quanlynhaphanphoi"]) .sp-tabs a.on,
+body:has(form[action*="/quanlynhaphanphoi"]) .sp-tabs a:hover { background: var(--admin-green) !important; color: var(--admin-cream) !important; border-color: var(--admin-green) !important; }
+body:has(form[action*="/quanlynhaphanphoi"]) .box {
+    background: var(--admin-card) !important;
+    border: 1px solid var(--admin-line) !important;
+    border-top: 3px solid var(--admin-green) !important;
+    border-radius: 0 !important;
+    box-shadow: 4px 5px 0 rgba(23,69,52,.07) !important;
+}
+body:has(form[action*="/quanlynhaphanphoi"]) .page-heading,
+body:has(form[action*="/quanlynhaphanphoi"]) .box h2 { color: var(--admin-green) !important; }
+body:has(form[action*="/quanlynhaphanphoi"]) .page-sub,
+body:has(form[action*="/quanlynhaphanphoi"]) .hint { color: #65675d !important; }
+body:has(form[action*="/quanlynhaphanphoi"]) .stats .stat-card {
+    background: var(--admin-card) !important;
+    border: 1px solid var(--admin-line) !important;
+    border-top: 2px solid var(--admin-green) !important;
+    border-radius: 0 !important;
+    box-shadow: 3px 4px 0 rgba(23,69,52,.06) !important;
+}
+body:has(form[action*="/quanlynhaphanphoi"]) .stats .stat-card .num,
+body:has(form[action*="/quanlynhaphanphoi"]) .brand { color: var(--admin-green) !important; }
+body:has(form[action*="/quanlynhaphanphoi"]) .stats .stat-card .lbl,
+body:has(form[action*="/quanlynhaphanphoi"]) .muted { color: #65675d !important; }
+body:has(form[action*="/quanlynhaphanphoi"]) .tbl-wrap { background: var(--admin-card) !important; border: 1px solid var(--admin-line) !important; border-radius: 0 !important; }
+body:has(form[action*="/quanlynhaphanphoi"]) .tbl-wrap th { background: var(--admin-green) !important; color: var(--admin-cream) !important; border-color: rgba(243,240,230,.16) !important; }
+body:has(form[action*="/quanlynhaphanphoi"]) .tbl-wrap td { border-color: #e5e1d5 !important; }
+body:has(form[action*="/quanlynhaphanphoi"]) .tbl-wrap tbody tr:nth-child(even) { background: #f5f2e9; }
+body:has(form[action*="/quanlynhaphanphoi"]) .tbl-wrap tbody tr:hover { background: #eee9d9 !important; }
+body:has(form[action*="/quanlynhaphanphoi"]) .in {
+    color: #20241f !important;
+    background: #fffdf7 !important;
+    border-color: var(--admin-line) !important;
+    border-radius: 0 !important;
+}
+body:has(form[action*="/quanlynhaphanphoi"]) .fg label { color: #4d554c !important; }
+body:has(form[action*="/quanlynhaphanphoi"]) .btn-line,
+body:has(form[action*="/quanlynhaphanphoi"]) .back {
+    color: var(--admin-green) !important;
+    border-color: var(--admin-green) !important;
+}
+body:has(form[action*="/quanlynhaphanphoi"]) .btn-gold {
+    background: var(--admin-gold) !important;
+    color: #17251d !important;
+    border-color: var(--admin-gold) !important;
+}
+body:has(form[action*="/quanlynhaphanphoi"]) .modal-box { background: var(--admin-card) !important; border-color: var(--admin-line) !important; border-top: 3px solid var(--admin-green) !important; border-radius: 0 !important; }
+body:has(form[action*="/quanlynhaphanphoi"]) .modal-box .mh { background: var(--admin-green) !important; border-color: var(--admin-gold) !important; }
+
+/* A shipping carton lands, then receives a visible approval stamp. */
+body:has(form[action*="/quanlynhaphanphoi"]) .container::before {
+    content: "📦";
+    position: fixed;
+    inset: auto;
+    left: 50%;
+    top: 50%;
+    z-index: 2100;
+    width: clamp(240px, 33vw, 410px);
+    height: clamp(230px, 32vw, 390px);
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(201,163,41,.22), rgba(23,69,52,.08) 52%, transparent 74%);
+    font-size: clamp(150px, 25vw, 280px);
+    line-height: 1;
+    filter: drop-shadow(0 16px 22px rgba(71,47,18,.32));
+    pointer-events: none;
+    transform: translate(-50%,-50%) scale(.08) rotate(-8deg);
+    opacity: 0;
+    animation: lodi-carton-land 1.8s cubic-bezier(.16,.8,.28,1) both;
+}
+body:has(form[action*="/quanlynhaphanphoi"]) .container::after {
+    content: "✓\A ĐÃ PHÂN PHỐI";
+    position: fixed;
+    inset: auto;
+    left: 50%;
+    top: 50%;
+    z-index: 2101;
+    width: clamp(155px, 19vw, 230px);
+    aspect-ratio: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    white-space: pre-line;
+    text-align: center;
+    color: #a72824;
+    background: rgba(243,240,230,.91);
+    border: 8px double #a72824;
+    border-radius: 50%;
+    box-shadow: 0 0 0 4px rgba(167,40,36,.15), 0 10px 25px rgba(30,25,20,.25);
+    font: 900 clamp(16px, 2.1vw, 24px)/1.2 var(--font-head, Georgia, serif);
+    letter-spacing: 1px;
+    pointer-events: none;
+    transform: translate(-50%,-50%) rotate(-20deg) scale(2.8);
+    opacity: 0;
+    animation: lodi-carton-stamp 1.05s cubic-bezier(.15,.78,.25,1) .72s both;
+}
+
+/* ===== LODI management flow: warehouse ===== */
+body:has(form[action*="/quanlykhohangservlet"]) {
+    --admin-green: #164a38;
+    --admin-gold: #c9a227;
+    --admin-cream: #f3f0e6;
+    --admin-card: #faf8f0;
+    --admin-line: #c8c2ae;
+    background: var(--admin-cream) !important;
+    color: #20241f !important;
+}
+body:has(form[action*="/quanlykhohangservlet"]) .header {
+    background: var(--admin-cream) !important;
+    border-bottom: 1px solid var(--admin-line) !important;
+    box-shadow: 0 4px 18px rgba(24,48,36,.07) !important;
+}
+body:has(form[action*="/quanlykhohangservlet"]) .header-title { color: var(--admin-green) !important; }
+body:has(form[action*="/quanlykhohangservlet"]) .header-admin {
+    background: var(--admin-card) !important;
+    color: var(--admin-green) !important;
+    border-color: var(--admin-line) !important;
+    box-shadow: none !important;
+}
+body:has(form[action*="/quanlykhohangservlet"]) .header-admin i { color: var(--admin-gold) !important; }
+body:has(form[action*="/quanlykhohangservlet"]) .sidebar {
+    --sb-bg: #164a38;
+    --sb-bg-hover: rgba(255,255,255,.10);
+    --sb-text: #f3f0e6;
+    --sb-accent: #c9a227;
+    background: var(--admin-green) !important;
+    border-right: 1px solid rgba(201,163,41,.65) !important;
+}
+body:has(form[action*="/quanlykhohangservlet"]) .sidebar ul.lodi-nav-list li.active a { background: rgba(201,163,41,.16) !important; }
+body:has(form[action*="/quanlykhohangservlet"]) .card-body-custom {
+    background: var(--admin-card) !important;
+    border: 1px solid var(--admin-line) !important;
+    border-top: 3px solid var(--admin-green) !important;
+    border-radius: 0 !important;
+    box-shadow: 4px 5px 0 rgba(23,69,52,.07) !important;
+}
+body:has(form[action*="/quanlykhohangservlet"]) h2.page-heading { color: var(--admin-green) !important; -webkit-text-fill-color: var(--admin-green) !important; }
+body:has(form[action*="/quanlykhohangservlet"]) .table-responsive-custom { background: var(--admin-card) !important; border: 1px solid var(--admin-line) !important; border-radius: 0 !important; }
+body:has(form[action*="/quanlykhohangservlet"]) table th { background: var(--admin-green) !important; color: var(--admin-cream) !important; border-color: rgba(243,240,230,.16) !important; }
+body:has(form[action*="/quanlykhohangservlet"]) table td { border-color: #e5e1d5 !important; }
+body:has(form[action*="/quanlykhohangservlet"]) table tbody tr:nth-child(even) { background: #f5f2e9; }
+body:has(form[action*="/quanlykhohangservlet"]) table tbody tr:hover { background: #eee9d9 !important; }
+body:has(form[action*="/quanlykhohangservlet"]) .form-control,
+body:has(form[action*="/quanlykhohangservlet"]) .form-select {
+    color: #20241f !important;
+    background: #fffdf7 !important;
+    border-color: var(--admin-line) !important;
+    border-radius: 0 !important;
+}
+body:has(form[action*="/quanlykhohangservlet"]) .form-control:focus,
+body:has(form[action*="/quanlykhohangservlet"]) .form-select:focus { border-color: var(--admin-green) !important; box-shadow: 0 0 0 3px rgba(23,69,52,.10) !important; }
+body:has(form[action*="/quanlykhohangservlet"]) .btn-primary { background: var(--admin-green) !important; color: var(--admin-cream) !important; border-color: var(--admin-green) !important; border-radius: 0 !important; box-shadow: none !important; }
+body:has(form[action*="/quanlykhohangservlet"]) .btn-outline-warning { color: var(--admin-green) !important; border-color: var(--admin-green) !important; border-radius: 0 !important; }
+body:has(form[action*="/quanlykhohangservlet"]) .modal-content { background: var(--admin-card) !important; border: 1px solid var(--admin-line) !important; border-top: 3px solid var(--admin-green) !important; border-radius: 0 !important; }
+body:has(form[action*="/quanlykhohangservlet"]) .modal-header { background: var(--admin-green) !important; border-color: var(--admin-gold) !important; }
+body:has(form[action*="/quanlykhohangservlet"]) .modal-title { color: var(--admin-cream) !important; }
+
+/* Warehouse icon fractures gradually; its halves drift apart and fade away. */
+body:has(form[action*="/quanlykhohangservlet"]) .container-fluid-custom::before,
+body:has(form[action*="/quanlykhohangservlet"]) .container-fluid-custom::after {
+    content: "🏠";
+    position: fixed;
+    inset: auto;
+    left: 50%;
+    top: 50%;
+    z-index: 2100;
+    width: min(74vw, 720px);
+    height: min(70vh, 650px);
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: radial-gradient(ellipse, rgba(201,163,41,.18), rgba(23,69,52,.08) 48%, transparent 72%);
+    font-size: clamp(210px, 41vw, 500px);
+    line-height: 1;
+    filter: drop-shadow(0 18px 30px rgba(22,37,28,.26));
+    pointer-events: none;
+    opacity: 0;
+}
+body:has(form[action*="/quanlykhohangservlet"]) .container-fluid-custom::before {
+    clip-path: polygon(0 0,50% 0,46% 10%,53% 20%,47% 30%,53% 40%,46% 50%,53% 60%,47% 70%,53% 80%,46% 90%,50% 100%,0 100%);
+    transform: translate(-50%,-50%) scale(.12);
+    animation: lodi-warehouse-left 4.4s cubic-bezier(.2,.68,.26,1) both;
+}
+body:has(form[action*="/quanlykhohangservlet"]) .container-fluid-custom::after {
+    clip-path: polygon(50% 0,100% 0,100% 100%,50% 100%,54% 90%,47% 80%,53% 70%,47% 60%,54% 50%,47% 40%,53% 30%,47% 20%,54% 10%);
+    transform: translate(-50%,-50%) scale(.12);
+    animation: lodi-warehouse-right 4.4s cubic-bezier(.2,.68,.26,1) both;
+}
+
+@keyframes lodi-inbound-stamp {
+    0% { transform: translate(-50%,-50%) rotate(-16deg) scale(2.6); opacity: 0; }
+    42% { transform: translate(-50%,-50%) rotate(-16deg) scale(.88); opacity: 1; }
+    52% { transform: translate(-50%,-50%) rotate(-16deg) scale(1.04); opacity: 1; }
+    62% { transform: translate(-50%,-50%) rotate(-16deg) scale(1); opacity: .94; }
+    100% { transform: translate(-50%,-50%) rotate(-16deg) scale(.92); opacity: 0; }
+}
+@keyframes lodi-stamp-impact {
+    0% { transform: translate(-50%,-50%) scale(.35); opacity: 0; }
+    25% { opacity: .8; }
+    100% { transform: translate(-50%,-50%) scale(1.35); opacity: 0; }
+}
+@keyframes lodi-carton-land {
+    0% { transform: translate(-50%,-50%) scale(.08) rotate(-8deg); opacity: 0; }
+    35% { transform: translate(-50%,-50%) scale(1.04) rotate(2deg); opacity: 1; }
+    48% { transform: translate(-50%,-50%) scale(.98) rotate(-1deg); opacity: 1; }
+    60% { transform: translate(-50%,-50%) scale(1) rotate(0); opacity: 1; }
+    100% { transform: translate(-50%,-50%) scale(.92) rotate(0); opacity: 0; }
+}
+@keyframes lodi-carton-stamp {
+    0% { transform: translate(-50%,-50%) rotate(-20deg) scale(2.8); opacity: 0; }
+    48% { transform: translate(-50%,-50%) rotate(-20deg) scale(2.8); opacity: 0; }
+    68% { transform: translate(-50%,-50%) rotate(-20deg) scale(.88); opacity: 1; }
+    78% { transform: translate(-50%,-50%) rotate(-20deg) scale(1.05); opacity: 1; }
+    100% { transform: translate(-50%,-50%) rotate(-20deg) scale(.94); opacity: 0; }
+}
+@keyframes lodi-warehouse-left {
+    0% { transform: translate(-50%,-50%) scale(.12) rotate(0); opacity: 0; }
+    13% { transform: translate(-50%,-50%) scale(1) rotate(0); opacity: 1; }
+    28% { transform: translate(-50%,-50%) scale(1.02) rotate(-1deg); opacity: 1; }
+    36% { transform: translate(-50%,-50%) scale(1.02) translateX(-4px) rotate(1deg); opacity: 1; }
+    44% { transform: translate(-50%,-50%) scale(1.02) translateX(4px) rotate(-1deg); opacity: 1; }
+    52% { transform: translate(-50%,-50%) scale(1) translateX(-2px) rotate(0); opacity: 1; }
+    64% { transform: translate(calc(-50% - 28px),-50%) scale(.99) rotate(-4deg); opacity: 1; }
+    100% { transform: translate(calc(-50% - 230px),calc(-50% + 145px)) scale(.78) rotate(-28deg); opacity: 0; }
+}
+@keyframes lodi-warehouse-right {
+    0% { transform: translate(-50%,-50%) scale(.12) rotate(0); opacity: 0; }
+    13% { transform: translate(-50%,-50%) scale(1) rotate(0); opacity: 1; }
+    28% { transform: translate(-50%,-50%) scale(1.02) rotate(1deg); opacity: 1; }
+    36% { transform: translate(-50%,-50%) scale(1.02) translateX(4px) rotate(-1deg); opacity: 1; }
+    44% { transform: translate(-50%,-50%) scale(1.02) translateX(-4px) rotate(1deg); opacity: 1; }
+    52% { transform: translate(-50%,-50%) scale(1) translateX(2px) rotate(0); opacity: 1; }
+    64% { transform: translate(calc(-50% + 28px),-50%) scale(.99) rotate(4deg); opacity: 1; }
+    100% { transform: translate(calc(-50% + 230px),calc(-50% + 145px)) scale(.78) rotate(28deg); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+    body:has(form[action*="/quanlynhaphang"]) .container::before,
+    body:has(form[action*="/quanlynhaphang"]) .container::after,
+    body:has(form[action*="/quanlynhaphanphoi"]) .container::before,
+    body:has(form[action*="/quanlynhaphanphoi"]) .container::after,
+    body:has(form[action*="/quanlykhohangservlet"]) .container-fluid-custom::before,
+    body:has(form[action*="/quanlykhohangservlet"]) .container-fluid-custom::after { content: none !important; }
+}
+
+/* ===== Fix layout + LODI theme: returns and club print designs ===== */
+body:has(.tabs a[href="?loc=CHO_DUYET"]),
+body:has(form[action*="/quanlythietkeservlet"]) {
+    --admin-green: #164a38;
+    --admin-gold: #c9a227;
+    --admin-cream: #f3f0e6;
+    --admin-card: #faf8f0;
+    --admin-line: #c8c2ae;
+    background: var(--admin-cream) !important;
+    color: #20241f !important;
+}
+body:has(.tabs a[href="?loc=CHO_DUYET"]) .sidebar,
+body:has(form[action*="/quanlythietkeservlet"]) .sidebar {
+    position: fixed !important;
+    top: 70px !important;
+    left: 0 !important;
+    bottom: 0 !important;
+    width: 275px !important;
+    height: auto !important;
+    z-index: 999 !important;
+    background: var(--admin-green) !important;
+    border-right: 1px solid rgba(201,163,41,.65) !important;
+}
+body:has(.tabs a[href="?loc=CHO_DUYET"]) .sidebar,
+body:has(form[action*="/quanlythietkeservlet"]) .sidebar {
+    --sb-bg: #164a38;
+    --sb-bg-hover: rgba(255,255,255,.10);
+    --sb-text: #f3f0e6;
+    --sb-accent: #c9a227;
+}
+body:has(.tabs a[href="?loc=CHO_DUYET"]) .sidebar ul.lodi-nav-list li.active a,
+body:has(form[action*="/quanlythietkeservlet"]) .sidebar ul.lodi-nav-list li.active a { background: rgba(201,163,41,.16) !important; }
+body:has(.tabs a[href="?loc=CHO_DUYET"]) .header,
+body:has(form[action*="/quanlythietkeservlet"]) .header {
+    background: var(--admin-cream) !important;
+    border-bottom: 1px solid var(--admin-line) !important;
+    box-shadow: 0 4px 18px rgba(24,48,36,.07) !important;
+}
+body:has(.tabs a[href="?loc=CHO_DUYET"]) .header-title,
+body:has(form[action*="/quanlythietkeservlet"]) .header-title { color: var(--admin-green) !important; }
+body:has(.tabs a[href="?loc=CHO_DUYET"]) .nav a,
+body:has(form[action*="/quanlythietkeservlet"]) .nav a { color: var(--admin-green) !important; }
+body:has(.tabs a[href="?loc=CHO_DUYET"]) .nav a:hover,
+body:has(form[action*="/quanlythietkeservlet"]) .nav a:hover { color: #98791e !important; }
+
+/* The sidebar is fixed, so content starts beside it and immediately below the header. */
+body:has(.tabs a[href="?loc=CHO_DUYET"]) .wrap,
+body:has(form[action*="/quanlythietkeservlet"]) .wrap {
+    width: calc(100% - 275px) !important;
+    max-width: none !important;
+    margin: 70px 0 0 275px !important;
+    padding: 30px clamp(20px, 3vw, 46px) 44px !important;
+}
+body:has(.tabs a[href="?loc=CHO_DUYET"]) .wrap > h1,
+body:has(form[action*="/quanlythietkeservlet"]) .wrap > h1 { color: var(--admin-green) !important; }
+body:has(.tabs a[href="?loc=CHO_DUYET"]) .sub,
+body:has(form[action*="/quanlythietkeservlet"]) .sub { color: #65675d !important; line-height: 1.6; }
+
+/* Returns */
+body:has(.tabs a[href="?loc=CHO_DUYET"]) .tabs a {
+    background: var(--admin-card) !important;
+    color: var(--admin-green) !important;
+    border: 1px solid var(--admin-line) !important;
+    border-radius: 0 !important;
+}
+body:has(.tabs a[href="?loc=CHO_DUYET"]) .tabs a.on {
+    background: var(--admin-green) !important;
+    color: var(--admin-cream) !important;
+    border-color: var(--admin-green) !important;
+}
+body:has(.tabs a[href="?loc=CHO_DUYET"]) .box {
+    background: var(--admin-card) !important;
+    border: 1px solid var(--admin-line) !important;
+    border-top: 3px solid var(--admin-green) !important;
+    border-radius: 0 !important;
+    box-shadow: 4px 5px 0 rgba(23,69,52,.07) !important;
+}
+body:has(.tabs a[href="?loc=CHO_DUYET"]) th {
+    background: var(--admin-green) !important;
+    color: var(--admin-cream) !important;
+}
+body:has(.tabs a[href="?loc=CHO_DUYET"]) td { border-color: #e5e1d5 !important; }
+body:has(.tabs a[href="?loc=CHO_DUYET"]) tbody tr:nth-child(even) { background: #f5f2e9; }
+body:has(.tabs a[href="?loc=CHO_DUYET"]) tbody tr:hover { background: #eee9d9 !important; }
+body:has(.tabs a[href="?loc=CHO_DUYET"]) .act input[type=text] {
+    color: #20241f !important;
+    background: #fffdf7 !important;
+    border-color: var(--admin-line) !important;
+    border-radius: 0 !important;
+}
+body:has(.tabs a[href="?loc=CHO_DUYET"]) .btn.ok {
+    background: var(--admin-green) !important;
+    color: var(--admin-cream) !important;
+    border-radius: 0 !important;
+}
+body:has(.tabs a[href="?loc=CHO_DUYET"]) .btn.no { border-radius: 0 !important; }
+
+/* Club print design */
+body:has(form[action*="/quanlythietkeservlet"]) .card,
+body:has(form[action*="/quanlythietkeservlet"]) .box {
+    background: var(--admin-card) !important;
+    border: 1px solid var(--admin-line) !important;
+    border-top: 3px solid var(--admin-green) !important;
+    border-radius: 0 !important;
+    box-shadow: 4px 5px 0 rgba(23,69,52,.07) !important;
+}
+body:has(form[action*="/quanlythietkeservlet"]) .card h2,
+body:has(form[action*="/quanlythietkeservlet"]) .wrap > h1 { color: var(--admin-green) !important; }
+body:has(form[action*="/quanlythietkeservlet"]) .sub,
+body:has(form[action*="/quanlythietkeservlet"]) .dem { color: #65675d !important; }
+body:has(form[action*="/quanlythietkeservlet"]) .field label { color: #4d554c !important; }
+body:has(form[action*="/quanlythietkeservlet"]) .field input,
+body:has(form[action*="/quanlythietkeservlet"]) .field select,
+body:has(form[action*="/quanlythietkeservlet"]) .filter input,
+body:has(form[action*="/quanlythietkeservlet"]) .filter select {
+    color: #20241f !important;
+    background: #fffdf7 !important;
+    border: 1px solid var(--admin-line) !important;
+    border-radius: 0 !important;
+}
+body:has(form[action*="/quanlythietkeservlet"]) .btn.gold {
+    background: var(--admin-green) !important;
+    color: var(--admin-cream) !important;
+    border: 1px solid var(--admin-green) !important;
+    border-radius: 0 !important;
+}
+body:has(form[action*="/quanlythietkeservlet"]) .btn.ghost {
+    background: transparent !important;
+    color: var(--admin-green) !important;
+    border: 1px solid var(--admin-green) !important;
+    border-radius: 0 !important;
+}
+body:has(form[action*="/quanlythietkeservlet"]) .btn.red { border-radius: 0 !important; }
+body:has(form[action*="/quanlythietkeservlet"]) th { background: var(--admin-green) !important; color: var(--admin-cream) !important; }
+body:has(form[action*="/quanlythietkeservlet"]) td { border-color: #e5e1d5 !important; }
+body:has(form[action*="/quanlythietkeservlet"]) tbody tr:nth-child(even) { background: #f5f2e9; }
+body:has(form[action*="/quanlythietkeservlet"]) tbody tr:hover { background: #eee9d9 !important; }
+body:has(form[action*="/quanlythietkeservlet"]) .so { background: var(--admin-green) !important; color: var(--admin-cream) !important; border-radius: 0 !important; }
+
+@media (max-width: 850px) {
+    body:has(.tabs a[href="?loc=CHO_DUYET"]) .sidebar,
+    body:has(form[action*="/quanlythietkeservlet"]) .sidebar { display: none !important; }
+    body:has(.tabs a[href="?loc=CHO_DUYET"]) .wrap,
+    body:has(form[action*="/quanlythietkeservlet"]) .wrap { width: 100% !important; margin: 70px 0 0 !important; padding: 24px 16px 36px !important; }
+}
+
+/* ===== LODI order-management screens: shared green / cream / gold theme ===== */
+body:has(form[action*="quanlykhachhangservlet"]),
+body:has(form[action*="capnhattrangthaiservlet"]),
+body:has(form[action*="baocaodonhangdoibong"]) {
+    --admin-green: #164a38;
+    --admin-gold: #c9a227;
+    --admin-cream: #f3f0e6;
+    --admin-card: #faf8f0;
+    --admin-line: #c8c2ae;
+    background: var(--admin-cream) !important;
+    color: #20241f !important;
+}
+body:has(form[action*="quanlykhachhangservlet"]) .header,
+body:has(form[action*="capnhattrangthaiservlet"]) .top-header,
+body:has(form[action*="baocaodonhangdoibong"]) .top-header {
+    background: var(--admin-cream) !important;
+    border-bottom: 1px solid var(--admin-line) !important;
+    box-shadow: 0 4px 18px rgba(24,48,36,.07) !important;
+}
+body:has(form[action*="quanlykhachhangservlet"]) .header-title,
+body:has(form[action*="capnhattrangthaiservlet"]) .top-header .header-title,
+body:has(form[action*="baocaodonhangdoibong"]) .top-header .header-title {
+    color: var(--admin-green) !important;
+    text-shadow: none !important;
+}
+body:has(form[action*="quanlykhachhangservlet"]) .header-admin,
+body:has(form[action*="capnhattrangthaiservlet"]) .header-admin,
+body:has(form[action*="baocaodonhangdoibong"]) .header-admin {
+    background: var(--admin-card) !important;
+    color: var(--admin-green) !important;
+    border: 1px solid var(--admin-line) !important;
+    box-shadow: none !important;
+}
+body:has(form[action*="quanlykhachhangservlet"]) .header-admin i,
+body:has(form[action*="capnhattrangthaiservlet"]) .header-admin i,
+body:has(form[action*="baocaodonhangdoibong"]) .header-admin i { color: var(--admin-gold) !important; }
+body:has(form[action*="quanlykhachhangservlet"]) .nav a { color: var(--admin-green) !important; }
+body:has(form[action*="quanlykhachhangservlet"]) .nav a:hover { color: #92751d !important; }
+
+body:has(form[action*="quanlykhachhangservlet"]) .sidebar,
+body:has(form[action*="capnhattrangthaiservlet"]) .sidebar,
+body:has(form[action*="baocaodonhangdoibong"]) .sidebar {
+    --sb-bg: #164a38;
+    --sb-bg-hover: rgba(255,255,255,.10);
+    --sb-text: #f3f0e6;
+    --sb-accent: #c9a227;
+    background: var(--admin-green) !important;
+    border-right: 1px solid rgba(201,163,41,.65) !important;
+    box-shadow: 5px 0 20px rgba(16,59,45,.12) !important;
+}
+body:has(form[action*="quanlykhachhangservlet"]) .sidebar ul.lodi-nav-list li.active a,
+body:has(form[action*="capnhattrangthaiservlet"]) .sidebar ul.lodi-nav-list li.active a,
+body:has(form[action*="baocaodonhangdoibong"]) .sidebar ul.lodi-nav-list li.active a { background: rgba(201,163,41,.16) !important; }
+
+/* Order management */
+body:has(form[action*="quanlykhachhangservlet"]) .form-section,
+body:has(form[action*="quanlykhachhangservlet"]) .table-section {
+    background: var(--admin-card) !important;
+    border: 1px solid var(--admin-line) !important;
+    border-top: 3px solid var(--admin-green) !important;
+    border-radius: 0 !important;
+    box-shadow: 4px 5px 0 rgba(23,69,52,.07) !important;
+}
+body:has(form[action*="quanlykhachhangservlet"]) .form-section h2,
+body:has(form[action*="quanlykhachhangservlet"]) .table-section h2,
+body:has(form[action*="quanlykhachhangservlet"]) .container-fluid-custom > h1 { color: var(--admin-green) !important; }
+body:has(form[action*="quanlykhachhangservlet"]) .form-row label { color: #4d554c !important; }
+body:has(form[action*="quanlykhachhangservlet"]) .form-row input,
+body:has(form[action*="quanlykhachhangservlet"]) .form-row select,
+body:has(form[action*="quanlykhachhangservlet"]) .table-section input,
+body:has(form[action*="quanlykhachhangservlet"]) .table-section select {
+    color: #20241f !important;
+    background: #fffdf7 !important;
+    border-color: var(--admin-line) !important;
+    border-radius: 0 !important;
+}
+body:has(form[action*="quanlykhachhangservlet"]) .btn-submit {
+    background: var(--admin-green) !important;
+    color: var(--admin-cream) !important;
+    border: 1px solid var(--admin-green) !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+}
+body:has(form[action*="quanlykhachhangservlet"]) .btn-table-edit {
+    background: #e9eee6 !important;
+    color: var(--admin-green) !important;
+    border: 1px solid rgba(23,69,52,.3) !important;
+    border-radius: 0 !important;
+}
+body:has(form[action*="quanlykhachhangservlet"]) table th { background: var(--admin-green) !important; color: var(--admin-cream) !important; border-color: rgba(243,240,230,.16) !important; }
+body:has(form[action*="quanlykhachhangservlet"]) table td { border-color: #e5e1d5 !important; }
+body:has(form[action*="quanlykhachhangservlet"]) table tbody tr:nth-child(even) { background: #f5f2e9; }
+body:has(form[action*="quanlykhachhangservlet"]) table tbody tr:hover { background: #eee9d9 !important; }
+
+/* Order status updates */
+body:has(form[action*="capnhattrangthaiservlet"]) .content,
+body:has(form[action*="baocaodonhangdoibong"]) .content { background: transparent !important; }
+body:has(form[action*="capnhattrangthaiservlet"]) .main-container-box,
+body:has(form[action*="baocaodonhangdoibong"]) .main-container-box {
+    background: var(--admin-card) !important;
+    border: 1px solid var(--admin-line) !important;
+    border-top: 3px solid var(--admin-green) !important;
+    border-radius: 0 !important;
+    box-shadow: 4px 5px 0 rgba(23,69,52,.07) !important;
+}
+body:has(form[action*="capnhattrangthaiservlet"]) .main-container-box h2,
+body:has(form[action*="baocaodonhangdoibong"]) .main-container-box h2 { color: var(--admin-green) !important; }
+body:has(form[action*="capnhattrangthaiservlet"]) .search-form {
+    background: #f3f0e6 !important;
+    border-color: var(--admin-line) !important;
+    border-radius: 0 !important;
+}
+body:has(form[action*="capnhattrangthaiservlet"]) .search-box input,
+body:has(form[action*="capnhattrangthaiservlet"]) .search-box select {
+    color: #20241f !important;
+    background: #fffdf7 !important;
+    border-color: var(--admin-line) !important;
+    border-radius: 0 !important;
+}
+body:has(form[action*="capnhattrangthaiservlet"]) .btn-search {
+    background: var(--admin-green) !important;
+    color: var(--admin-cream) !important;
+    border-color: var(--admin-green) !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+}
+body:has(form[action*="capnhattrangthaiservlet"]) .btn-clear {
+    color: var(--admin-green) !important;
+    border-color: var(--admin-green) !important;
+    border-radius: 0 !important;
+}
+body:has(form[action*="capnhattrangthaiservlet"]) .table-container { border: 1px solid var(--admin-line) !important; border-radius: 0 !important; background: var(--admin-card) !important; }
+body:has(form[action*="capnhattrangthaiservlet"]) table th { background: var(--admin-green) !important; color: var(--admin-cream) !important; border-color: rgba(243,240,230,.16) !important; }
+body:has(form[action*="capnhattrangthaiservlet"]) table td { border-color: #e5e1d5 !important; }
+body:has(form[action*="capnhattrangthaiservlet"]) table tbody tr:nth-child(even) { background: #f5f2e9; }
+body:has(form[action*="capnhattrangthaiservlet"]) table tbody tr:hover { background: #eee9d9 !important; }
+body:has(form[action*="capnhattrangthaiservlet"]) .btn-save { border-radius: 0 !important; box-shadow: none !important; }
+
+/* Report by football club */
+body:has(form[action*="baocaodonhangdoibong"]) .card-form {
+    background: var(--admin-card) !important;
+    border: 1px solid var(--admin-line) !important;
+    border-top: 3px solid var(--admin-green) !important;
+    border-radius: 0 !important;
+    box-shadow: 3px 4px 0 rgba(23,69,52,.06) !important;
+}
+body:has(form[action*="baocaodonhangdoibong"]) .form-group label { color: #4d554c !important; }
+body:has(form[action*="baocaodonhangdoibong"]) .form-group input,
+body:has(form[action*="baocaodonhangdoibong"]) .form-group select {
+    color: #20241f !important;
+    background: #fffdf7 !important;
+    border-color: var(--admin-line) !important;
+    border-radius: 0 !important;
+}
+body:has(form[action*="baocaodonhangdoibong"]) .btn-gold {
+    background: var(--admin-green) !important;
+    color: var(--admin-cream) !important;
+    border: 1px solid var(--admin-green) !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+}
+body:has(form[action*="baocaodonhangdoibong"]) .btn-outline { color: var(--admin-green) !important; border-color: var(--admin-green) !important; border-radius: 0 !important; }
+body:has(form[action*="baocaodonhangdoibong"]) .table-container { border: 1px solid var(--admin-line) !important; border-radius: 0 !important; background: var(--admin-card) !important; }
+body:has(form[action*="baocaodonhangdoibong"]) table th { background: var(--admin-green) !important; color: var(--admin-cream) !important; border-color: rgba(243,240,230,.16) !important; }
+body:has(form[action*="baocaodonhangdoibong"]) table td { border-color: #e5e1d5 !important; }
+body:has(form[action*="baocaodonhangdoibong"]) table tbody tr:nth-child(even) { background: #f5f2e9; }
+body:has(form[action*="baocaodonhangdoibong"]) table tbody tr:hover { background: #eee9d9 !important; }
+body:has(form[action*="baocaodonhangdoibong"]) .share-bar > span { background: #c9a227 !important; }
+
+@media (max-width: 850px) {
+    body:has(form[action*="quanlykhachhangservlet"]) .main-content,
+    body:has(form[action*="capnhattrangthaiservlet"]) .content,
+    body:has(form[action*="baocaodonhangdoibong"]) .content { padding: 22px 16px !important; }
+}

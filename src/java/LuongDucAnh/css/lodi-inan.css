@@ -1,0 +1,46 @@
+/* ===== IN ÁO THEO YÊU CẦU (tên + số áo) ===== */
+/* 4 kiểu chữ in. CHỈ dùng 2 phông tự host trong css/fonts.css (Inter + Playfair Display) -> luôn đủ dấu tiếng Việt,
+   không phụ thuộc phông máy khách (Oswald/Impact/Helvetica Neue trước đây không có trên mọi máy nên bị lỗi/khác nhau). */
+.fb-classic,.fb-block,.fb-modern,.fb-serif{text-transform:uppercase;font-synthesis:none}
+.fb-classic{font-family:var(--font-body,"Inter","Segoe UI",Roboto,Arial,sans-serif);letter-spacing:2px;font-weight:700}
+.fb-block{font-family:var(--font-body,"Inter","Segoe UI",Roboto,Arial,sans-serif);letter-spacing:1px;font-weight:700;-webkit-text-stroke:.035em currentColor}
+.fb-modern{font-family:var(--font-body,"Inter","Segoe UI",Roboto,Arial,sans-serif);letter-spacing:3px;font-weight:500}
+.fb-serif{font-family:var(--font-head,"Playfair Display",Georgia,"Times New Roman",serif);letter-spacing:2px;font-weight:700}
+
+/* Ô mẫu nội dung in ở giỏ hàng / đơn hàng / hóa đơn (file _inan_dong.jspf) */
+.in-show{display:inline-flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:6px 0 4px;padding:6px 14px;border-radius:8px;line-height:1.15}
+.in-show-ten{font-size:17px;word-break:break-all}
+.in-show-so{font-size:30px;line-height:1}
+
+.in-box{margin:16px 0 4px;border:1px solid rgba(201,162,75,.55);border-radius:12px;padding:14px 16px;background:rgba(201,162,75,.06)}
+.in-toggle{display:flex;align-items:center;gap:10px;cursor:pointer;font-weight:bold;font-size:15px}
+.in-toggle input{width:18px;height:18px}
+.in-body{display:none;margin-top:14px}
+.in-box.on .in-body{display:block}
+.in-kieu-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-bottom:14px}
+.in-kieu{display:block;position:relative;border:2px solid rgba(0,0,0,.12);border-radius:10px;padding:10px 12px;cursor:pointer;background:#fff}
+.in-kieu input{position:absolute;opacity:0;pointer-events:none}
+.in-kieu.sel{border-color:#c9a24b;box-shadow:0 0 0 2px rgba(201,162,75,.35)}
+.in-sw{display:inline-block;width:14px;height:14px;border-radius:50%;border:1px solid #888;vertical-align:middle;margin-right:6px}
+.in-kn{font-weight:bold;font-size:14px}
+.in-kp{display:block;color:#b3261e;font-weight:bold;font-size:13px;margin-top:2px}
+.in-kieu small{display:block;color:#6b6a63;font-size:11px;margin-top:2px}
+.in-fields{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:12px}
+.in-fields label{display:block;font-size:12px;font-weight:bold;margin-bottom:4px}
+.in-fields input[type=text]{padding:9px 11px;border:1px solid rgba(0,0,0,.25);border-radius:8px;font-size:15px;text-transform:uppercase}
+.in-design-select{display:block;width:100%;max-width:680px;margin:0 0 12px;padding:10px 12px;border:1px solid rgba(138,106,28,.45);border-radius:8px;background:#fffdf5;color:#1c1b18;font-size:14px}
+.in-preview{border-radius:12px;padding:16px 10px;text-align:center;min-height:150px;display:flex;flex-direction:column;justify-content:center;gap:2px;background:#2a2a2e;transition:background .2s}
+.in-preview .pv-ten{font-size:22px;line-height:1.15;word-break:break-all;min-height:26px}
+.in-preview .pv-so{font-size:78px;line-height:1;min-height:80px}
+.in-note{font-size:12px;color:#6b6a63;margin-top:10px}
+.in-total{font-weight:bold;color:#b3261e;margin-top:10px;font-size:15px}
+
+/* --- In áo theo yêu cầu: hiện trong giỏ hàng (dòng riêng dưới mỗi sản phẩm) --- */
+.in-row td{background:#fbf8ef;border-top:0}
+.in-row .in-box{margin:2px 0 6px;background:#fff}
+.in-opt{font-weight:normal;color:#6b6a63;font-size:13px}
+.in-step{font-weight:bold;font-size:13px;margin:0 0 8px;color:#8a6a1c}
+.in-sample{display:inline-block;margin-top:6px;padding:3px 8px;border-radius:6px;background:#2a2a2e;font-size:15px}
+.in-ten{width:210px}
+.in-so{width:90px}
+.in-body .btn.mini{margin-top:12px}

@@ -1,5 +1,6 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
+<%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
 <!DOCTYPE html>
 <html lang="vi">
@@ -11,13 +12,13 @@
 <link rel="icon" type="image/png" href="${pageContext.request.contextPath}/image/favicon.png">
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
         <style>
-            * { margin:0; padding:0; box-sizing:border-box; font-family:'Inter', sans-serif; }
+            * { margin:0; padding:0; box-sizing:border-box; font-family:var(--font-body); }
             body { background-color:#e7e2d2; color:#1c1b18; display:flex; flex-direction:column; min-height:100vh; position:relative; -webkit-font-smoothing:antialiased; }
             
             body::before { content:""; position:fixed; top:0; left:0; width:100%; height:100%; background-image:#ffffff; background-size:60px 60px; z-index:0; pointer-events:none; }
 
             .header { background:#0d0d0e; padding:0 35px; display:flex; justify-content:space-between; align-items:center; position:fixed; top:0; left:0; width:100%; height:70px; z-index:1000; border-bottom:2px solid #c9a24b; box-shadow:0 4px 25px rgba(0, 0, 0, 0.4); }
-            .header .title-page { color:#ead594; font-family:'Playfair Display', serif; font-size:22px; font-weight:700; letter-spacing:2px; text-transform:uppercase; text-shadow:none; }
+            .header .title-page { color:#ead594; font-family:var(--font-head); font-size:22px; font-weight:700; letter-spacing:2px; text-transform:uppercase; text-shadow:none; }
             .header .user { background:rgba(15, 15, 15, 0.85); padding:8px 18px; border-radius:20px; color:#c9a24b; font-size:13px; font-weight:600; text-transform:uppercase; display:flex; align-items:center; gap:8px; border:1px solid rgba(201,162,75,0.4); box-shadow:inset 0 1px 3px rgba(0,0,0,0.5); }
 
             /* Sidebar với viền ngăn cách màu vàng gold */
@@ -42,13 +43,13 @@
             .sidebar ul li.active a .icon { color:#c9a24b; text-shadow:0 0 10px rgba(201,162,75,0.6); }
 
             .container { margin-top:70px; margin-left:275px; padding:40px 45px; width:calc(100% - 275px); position:relative; z-index:1; }
-            .container h1 { font-family:'Playfair Display', serif; font-size:32px; font-weight:700; letter-spacing:1px; text-transform:uppercase; background:none; -webkit-background-clip:text; -webkit-text-fill-color:#0d0d0e; margin-bottom:8px; }
+            .container h1 { font-family:var(--font-head); font-size:32px; font-weight:700; letter-spacing:1px; text-transform:uppercase; background:none; -webkit-background-clip:text; -webkit-text-fill-color:#0d0d0e; margin-bottom:8px; }
             .title-line { height:2px; background:linear-gradient(90deg, #c9a24b, rgba(201,162,75,0.1)); margin-bottom:30px; border-radius:2px; }
 
             form.admin-form { background-color:#f2efe4; padding:28px; border:2px solid #c9a24b; border-radius:12px; display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-bottom:35px; box-shadow:0 8px 30px rgba(40,30,0,0.14); }
             .form-group { display:flex; flex-direction:column; gap:6px; }
             form.admin-form label { font-weight:600; color:#7d7a70; font-size:12px; text-transform:uppercase; letter-spacing:0.5px; }
-            form.admin-form input, form.admin-form select { width:100%; padding:11px 15px; background-color:#ebe6d6; border:1px solid rgba(201,162,75,0.4); border-radius:8px; color:#1c1b18; outline:none; font-family:'Inter', sans-serif; font-size:13.5px; transition:all 0.3s ease; }
+            form.admin-form input, form.admin-form select { width:100%; padding:11px 15px; background-color:#ebe6d6; border:1px solid rgba(201,162,75,0.4); border-radius:8px; color:#1c1b18; outline:none; font-family:var(--font-body); font-size:13.5px; transition:all 0.3s ease; }
             form.admin-form input:focus { border-color:#c9a24b; box-shadow:0 0 0 3px rgba(201,162,75,0.15); background-color:#ebe6d6; }
             
             .btn-group { grid-column:span 2; display:flex; gap:15px; border-top:1px solid rgba(201,162,75,0.3); padding-top:20px; margin-top:5px; }
@@ -72,7 +73,7 @@
             .badge-khoa { color:#b3261e; font-weight:700; font-size:11px; text-transform:uppercase; background:rgba(239, 68, 68, 0.1); border:1px solid rgba(239, 68, 68, 0.4); padding:4px 10px; border-radius:20px; }
 
             .search-form { background-color:#f2efe4; padding:18px 22px; border:2px solid #c9a24b; border-radius:12px; display:flex; align-items:flex-end; gap:15px; margin-bottom:20px; }
-            .search-form input { padding:11px 15px; background-color:#ebe6d6; border:1px solid rgba(201,162,75,0.4); border-radius:8px; color:#1c1b18; outline:none; font-family:'Inter', sans-serif; font-size:13.5px; width:280px; }
+            .search-form input { padding:11px 15px; background-color:#ebe6d6; border:1px solid rgba(201,162,75,0.4); border-radius:8px; color:#1c1b18; outline:none; font-family:var(--font-body); font-size:13.5px; width:280px; }
 
             /* Bảng dữ liệu có đầy đủ viền ngăn cách các hàng và các cột */
             .table-container { background-color:#f2efe4; border:2px solid #c9a24b; border-radius:12px; overflow:hidden; box-shadow:0 8px 30px rgba(40,30,0,0.14); }
@@ -88,6 +89,19 @@
 select option,select optgroup{background:#f2efe4;color:#1c1b18}
 input,select,textarea{color:#1c1b18}
 input::placeholder,textarea::placeholder{color:#8f8b7d}
+            .btn-thongke { height:28px; padding:0 12px; background:rgba(201,162,75,0.15); color:#8a6a1c; border:1px solid rgba(201,162,75,0.55); font-size:11.5px; font-weight:700; border-radius:6px; cursor:pointer; }
+            .btn-thongke:hover { background:#c9a24b; color:#1c1b18; }
+            .tk-overlay { position:fixed; inset:0; background:rgba(0,0,0,.55); display:none; align-items:center; justify-content:center; z-index:9999; }
+            .tk-overlay.show { display:flex; }
+            .tk-box { background:#f6f1e3; border:1px solid #c9a24b; border-radius:14px; padding:22px 24px; width:min(460px,92vw); }
+            .tk-box h3 { margin:0 0 2px; font-size:18px; }
+            .tk-box .tk-mail { color:#6b7280; font-size:13px; margin-bottom:14px; word-break:break-all; }
+            .tk-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+            .tk-card { background:#fff; border:1px solid #e2d6b0; border-radius:10px; padding:12px; text-align:center; }
+            .tk-card b { display:block; font-size:26px; color:#0d0d0e; }
+            .tk-card span { font-size:12px; color:#6b7280; }
+            .tk-card.canh b { color:#b3261e; }
+            .tk-close { margin-top:16px; width:100%; padding:10px; border:0; border-radius:8px; background:#0d0d0e; color:#c9a24b; font-weight:700; cursor:pointer; }
 </style>
     </head>
     <body>
@@ -98,30 +112,7 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
             </div>
         </div>
         
-        <div class="sidebar">
-            <div class="sidebar-logo">
-                <img src="${pageContext.request.contextPath}/image/logo.png" alt="Logo">
-            </div>           
-            <ul>               
-                <c:if test="${sessionScope.vaiTro == 'ADMIN'}"><li class="active"><a href=""><i class="fa-solid fa-user-shield icon"></i><span>Quản trị viên</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'ADMIN'}"><li><a href="${pageContext.request.contextPath}/quanlyyeuthichtaikhoan"><i class="fa-solid fa-heart-circle-check icon"></i><span>Yêu thích theo tài khoản</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'QUANLY'}"><li><a href="${pageContext.request.contextPath}/nguoibanservlet"><i class="fa-solid fa-user-tag icon"></i><span>Quản lý sản phẩm</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'QUANLY'}"><li><a href="${pageContext.request.contextPath}/quanlytopyeuthich"><i class="fa-solid fa-heart icon"></i><span>Top sản phẩm yêu thích</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'QUANLY'}"><li><a href="${pageContext.request.contextPath}/quanlykhachhangservlet"><i class="fa-solid fa-users icon"></i><span>Quản lý đơn hàng</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'QUANLY'}"><li><a href="${pageContext.request.contextPath}/quanlykhohangservlet"><i class="fa-solid fa-warehouse icon"></i><span>Quản lý kho hàng</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'QUANLY'}"><li><a href="${pageContext.request.contextPath}/phieugiamgiaservlet"><i class="fa-solid fa-ticket icon"></i><span>Quản lý mã giảm giá</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'DOANHTHU'}"><li><a href="${pageContext.request.contextPath}/doanhthuservlet"><i class="fa-solid fa-chart-line icon"></i><span>Quản lý doanh thu</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'QUANLY'}"><li><a href="${pageContext.request.contextPath}/capnhattrangthaiservlet"><i class="fa-solid fa-box-open icon"></i><span>Cập nhật trạng thái đơn hàng</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'QUANLY'}"><li><a href="${pageContext.request.contextPath}/quanlyhoadonservlet"><i class="fa-solid fa-file-invoice icon"></i><span>Quản lý hóa đơn</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'ADMIN'}"><li><a href="${pageContext.request.contextPath}/quanlyvanchuyenadmin"><i class="fa-solid fa-truck-fast icon"></i><span>Quản lý vận chuyển</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'ADMIN'}"><li><a href="${pageContext.request.contextPath}/quanlynhanvienbanhang"><i class="fa-solid fa-user-tie icon"></i><span>Quản lý nhân viên bán hàng</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'ADMIN'}"><li><a href="${pageContext.request.contextPath}/luongvanchuyenadmin"><i class="fa-solid fa-sack-dollar icon"></i><span>Quản lý nhân sự và lương</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'ADMIN'}"><li><a href="${pageContext.request.contextPath}/quanlybanner"><i class="fa-solid fa-images icon"></i><span>Quản lý banner</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'ADMIN' || sessionScope.vaiTro == 'QUANLY'}"><li><a href="${pageContext.request.contextPath}/quanlydanhgia"><i class="fa-solid fa-star icon"></i><span>Quản lý đánh giá</span></a></li></c:if>
-                <c:if test="${sessionScope.vaiTro == 'DOANHTHU'}"><li><a href="${pageContext.request.contextPath}/quanlytrochuyen"><i class="fa-solid fa-comments icon"></i><span>Quản lý trò chuyện</span></a></li></c:if>
-                <li><a href="${pageContext.request.contextPath}/dangxuatservlet?admin=1"><i class="fa-solid fa-right-from-bracket icon"></i><span>Đăng xuất</span></a></li>
-            </ul>
-        </div>
+        <jsp:include page="_admin_sidebar.jsp"><jsp:param name="active" value="qtv"/></jsp:include>
         
         <div class="container">
             <h1>Quản Lý Tài Khoản</h1>
@@ -213,11 +204,12 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
                         <c:forEach var="kh" items="${listkh}">
                             <tr>
                                 <td><span class="badge-kh">Khách hàng</span></td>
-                                <td>${kh.hoten}</td>
-                                <td><strong style="color:#8a6a1c;">${kh.email}</strong></td>
-                                <td>${kh.sodienthoai}</td>
-                                <td>${kh.diachi}</td>
-                                <td>${kh.matkhau}</td>
+                                <td><c:out value="${kh.hoten}"/></td>
+                                <td><strong style="color:#8a6a1c;"><c:out value="${kh.email}"/></strong></td>
+                                <td><c:out value="${kh.sodienthoai}"/></td>
+                                <td><c:out value="${kh.diachi}"/></td>
+                                <%-- Mật khẩu khách hàng KHÔNG hiển thị (DAO cũng không lấy cột matkhau). --%>
+                                <td style="color:#a29e90;">Đã ẩn</td>
                                 <td>
                                     <c:choose>
                                         <c:when test="${kh.trangthai == 'Đã khóa'}"><span class="badge-khoa">Đã khóa</span></c:when>
@@ -238,6 +230,11 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
                                             </c:otherwise>
                                         </c:choose>
                                     </form>
+                                    <c:set var="tk" value="${thongKeKh[fn:toLowerCase(kh.email)]}"/>
+                                    <button type="button" class="btn-thongke"
+                                            data-ten="<c:out value='${kh.hoten}'/>" data-email="<c:out value='${kh.email}'/>"
+                                            data-dat="${empty tk ? 0 : tk[0]}" data-hoan="${empty tk ? 0 : tk[1]}"
+                                            data-khieunai="${empty tk ? 0 : tk[2]}" data-khoa="${empty tk ? 0 : tk[3]}">Thống kê</button>
                                 </td>
                             </tr>
                         </c:forEach>
@@ -245,5 +242,40 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
                 </table>
             </div>
         </div>
+
+        <%-- Thống kê của từng khách hàng --%>
+        <div class="tk-overlay" id="tkOverlay">
+            <div class="tk-box" role="dialog" aria-modal="true">
+                <h3 id="tkTen"></h3>
+                <div class="tk-mail" id="tkMail"></div>
+                <div class="tk-grid">
+                    <div class="tk-card"><b id="tkDat">0</b><span>Sản phẩm đã đặt</span></div>
+                    <div class="tk-card"><b id="tkHoan">0</b><span>Sản phẩm hoàn lại</span></div>
+                    <div class="tk-card"><b id="tkKhieuNai">0</b><span>Lần khiếu nại</span></div>
+                    <div class="tk-card canh"><b id="tkKhoa">0</b><span>Lần bị khóa</span></div>
+                </div>
+                <button type="button" class="tk-close" id="tkDong">Đóng</button>
+            </div>
+        </div>
+        <script>
+            (function () {
+                var ov = document.getElementById('tkOverlay');
+                function g(id) { return document.getElementById(id); }
+                document.querySelectorAll('.btn-thongke').forEach(function (b) {
+                    b.addEventListener('click', function () {
+                        g('tkTen').textContent = b.getAttribute('data-ten');
+                        g('tkMail').textContent = b.getAttribute('data-email');
+                        g('tkDat').textContent = b.getAttribute('data-dat');
+                        g('tkHoan').textContent = b.getAttribute('data-hoan');
+                        g('tkKhieuNai').textContent = b.getAttribute('data-khieunai');
+                        g('tkKhoa').textContent = b.getAttribute('data-khoa');
+                        ov.classList.add('show');
+                    });
+                });
+                g('tkDong').addEventListener('click', function () { ov.classList.remove('show'); });
+                ov.addEventListener('click', function (e) { if (e.target === ov) { ov.classList.remove('show'); } });
+                document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { ov.classList.remove('show'); } });
+            })();
+        </script>
     </body>
-</html>
+</html>

@@ -13,6 +13,10 @@
 <link rel="stylesheet" href="${pageContext.request.contextPath}/css/lodi.css">
 <link rel="stylesheet" href="${pageContext.request.contextPath}/css/lodi-extra.css">
 <link rel="stylesheet" href="${pageContext.request.contextPath}/css/lodi-danhgia.css">
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/sosanh.css">
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/lodi-flashsale.css">
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/lodi-baidang.css">
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/lodi-video.css">
 </head>
 <body>
 <jsp:include page="_lodi_header.jsp"><jsp:param name="active" value="sanpham"/></jsp:include>
@@ -20,7 +24,7 @@
   <div class="breadcrumb">
     <a href="${pageContext.request.contextPath}/view/trangchu.jsp">Trang chủ</a> &rsaquo;
     <a href="${pageContext.request.contextPath}/nguoidungservlet">Sản phẩm</a> &rsaquo;
-    <span>${sp.tensanpham}</span>
+    <span><c:out value="${sp.tensanpham}"/></span>
   </div>
 
   <c:if test="${empty sp}">
@@ -30,58 +34,105 @@
   <c:if test="${not empty sp}">
     <div class="detail">
       <div>
-        <div class="main-img"><img id="mainImg" src="${pageContext.request.contextPath}/image/${not empty sp.hinhanh ? sp.hinhanh : 'default-prod.png'}" alt="${fn:escapeXml(sp.tensanpham)}"></div>
+        <div class="main-img"><img id="mainImg" src="${pageContext.request.contextPath}/image/${fn:escapeXml(not empty sp.hinhanh ? sp.hinhanh : 'default-prod.png')}" alt="${fn:escapeXml(sp.tensanpham)}"></div>
         <div class="thumbs" id="thumbStrip"></div>
         <div id="slideDots" style="display:none"></div>
       </div>
       <div>
-        <h1 id="infoTitle">${sp.tensanpham}</h1>
-        <p class="meta">Mã SP: <span id="infoMa">${sp.masanpham}</span> | Tình trạng: <span class="info-stock-badge" id="infoStockBadge"></span></p>
+        <h1 id="infoTitle"><c:out value="${sp.tensanpham}"/></h1>
+        <p class="meta">Mã SP: <span id="infoMa"><c:out value="${sp.masanpham}"/></span> | Tình trạng: <span class="info-stock-badge" id="infoStockBadge"></span></p>
         <p class="meta" id="infoStockQty"></p>
         <div class="price" id="infoGia"><fmt:formatNumber value="${sp.giasanpham}" pattern="#,###"/>đ</div>
+        <div class="flash-note" id="infoFlashNote" style="display:none"></div>
         <ul>
           <li>Sản phẩm chính hãng 100% Authentic, đầy đủ tem nhãn.</li>
           <li>Chất liệu vải cao cấp, thoáng khí, thấm hút mồ hôi tốt.</li>
           <li>Đổi trả trong 7 ngày nếu sản phẩm lỗi do nhà sản xuất.</li>
           <li>Giao hàng toàn quốc, freeship cho đơn từ 2.000.000đ.</li>
         </ul>
-        <div class="options"><b>Size: </b><div class="size-options" id="sizeOptions"></div></div>
+        <div class="options"><b>Size: </b><a href="${pageContext.request.contextPath}/view/bangsize.jsp" style="margin-left:8px;font-size:13px;color:#164a38;text-decoration:underline;">Xem bảng size &amp; hướng dẫn</a><div class="size-options" id="sizeOptions"></div></div>
         <div class="options"><b>Số lượng: </b>
           <span class="qtybox"><button type="button" id="qtyMinus">&minus;</button><input type="text" id="qtyInput" class="qty" value="1" readonly><button type="button" id="qtyPlus">+</button></span>
         </div>
         <p style="margin-top:18px">
           <button type="button" class="btn" id="btnAddCart">Thêm vào giỏ hàng</button>
-          <button type="button" class="fav-btn fav-wide" data-masanpham="${sp.masanpham}" aria-label="Yêu thích"><span class="fav-icon">&#9829;</span><span class="fav-text">Yêu thích</span></button>
+          <button type="button" class="fav-btn fav-wide" data-masanpham="${fn:escapeXml(sp.masanpham)}" aria-label="Yêu thích"><span class="fav-icon">&#9829;</span><span class="fav-text">Yêu thích</span></button>
+          <button type="button" class="btn dark ss-add-btn ss-detail" data-ma="${fn:escapeXml(sp.masanpham)}" ${sp.trangthai=='0' ? 'disabled' : ''}>&#8644; So sánh</button>
           <a href="${pageContext.request.contextPath}/nguoidungservlet" class="btn dark">Quay lại danh sách</a>
         </p>
       </div>
     </div>
     <div class="desc"><h2>Mô tả sản phẩm</h2><p style="margin-top:10px">Áo đấu Authentic chính hãng của LODI AUTHENTIC STORE, dành cho người hâm mộ yêu thích sự chỉn chu và đẳng cấp. Chất liệu thoáng khí, form áo thể thao vừa vặn, hoàn thiện tinh xảo - phù hợp cổ vũ, sưu tầm và mặc hằng ngày.</p></div>
+    <%-- ===== BÀI VIẾT GẮN VỚI SẢN PHẨM NÀY (admin: Quản lý bài đăng -> gắn vào sản phẩm). Không có bài nào thì khối tự ẩn ===== --%>
+    <%
+        model.nguoidung __spBaiDang = (model.nguoidung) request.getAttribute("sp");
+        if (__spBaiDang != null) {
+            request.setAttribute("dsBaiDang", new modeldao.BaiDangDAO().getTheoSanPham(__spBaiDang.getTensanpham(), 6));
+            request.setAttribute("bdTieuDe", "Bài viết về sản phẩm này");
+            request.setAttribute("bdPhu", "");
+            request.setAttribute("bdXemTatCa", Boolean.FALSE);
+        }
+    %>
+    <jsp:include page="_baidang_khoi.jsp"/>
+    <%-- ===== VIDEO GIỚI THIỆU GẮN VỚI SẢN PHẨM NÀY (admin: Video giới thiệu -> gắn vào sản phẩm). Không có video nào thì khối tự ẩn ===== --%>
+    <%
+        model.nguoidung __spVideo = (model.nguoidung) request.getAttribute("sp");
+        if (__spVideo != null) {
+            request.setAttribute("dsVideo", new modeldao.VideoGioiThieuDAO().getTheoSanPham(__spVideo.getTensanpham(), 6));
+            request.setAttribute("vdTieuDe", "Video về sản phẩm này");
+            request.setAttribute("vdPhu", "");
+            request.setAttribute("vdXemTatCa", Boolean.FALSE);
+        }
+    %>
+    <jsp:include page="_video_khoi.jsp"/>
     <jsp:include page="danhGia.jsp"/>
+
+    <%-- ========== SẢN PHẨM CÙNG LOẠI (cùng danh mục: CLB-CLB, ĐTQG-ĐTQG, Retro-Retro) ========== --%>
+    <c:if test="${not empty dsCungLoai}">
+      <section class="related" style="margin-top:36px">
+        <h2 class="section-title">Sản phẩm cùng loại <small>${sp.danhmuc}</small></h2>
+        <div class="grid">
+          <c:forEach var="r" items="${dsCungLoai}">
+            <div class="card product-card">
+              <a href="${pageContext.request.contextPath}/chitietsanpham?ma=${r.masanpham}" class="thumb">
+                <c:choose>
+                  <c:when test="${r.soluongsanpham <= 0}"><span class="tag out">HẾT HÀNG</span></c:when>
+                  <c:otherwise><span class="tag">AUTHENTIC</span></c:otherwise>
+                </c:choose>
+                <img src="${pageContext.request.contextPath}/image/${not empty r.hinhanh ? r.hinhanh : 'default-prod.png'}" alt="${fn:escapeXml(r.tensanpham)}">
+              </a>
+              <button type="button" class="fav-btn" data-masanpham="${r.masanpham}" aria-label="Yêu thích" title="Thêm vào danh sách yêu thích">&#9829;</button>
+              <div class="info">
+                <h3><a href="${pageContext.request.contextPath}/chitietsanpham?ma=${r.masanpham}">${r.tensanpham}</a></h3>
+                <div class="sub">${r.danhmuc}</div>
+                <div class="price ${r.flash ? 'is-flash' : ''}"><fmt:formatNumber value="${r.giasanpham}" pattern="#,###"/>đ<c:if test="${r.flash}"><span class="old-price"><fmt:formatNumber value="${r.giagoc}" pattern="#,###"/>đ</span><span class="flash-pill">-${r.phantramflash}%</span></c:if></div>
+                <c:choose>
+                  <c:when test="${r.soluongsanpham > 0}"><span class="stock in">Còn hàng</span></c:when>
+                  <c:otherwise><span class="stock out">Hết hàng</span></c:otherwise>
+                </c:choose>
+                <div class="actions">
+                  <a href="${pageContext.request.contextPath}/chitietsanpham?ma=${r.masanpham}" class="btn dark">Xem chi tiết</a>
+                </div>
+              </div>
+            </div>
+          </c:forEach>
+        </div>
+      </section>
+    </c:if>
   </c:if>
 </main>
 
+<jsp:include page="_sosanh_bar.jsp"/>
 <jsp:include page="_lodi_footer.jsp"/>
 <div class="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})">&#8593;</div>
 <script>
-            const ctx = "${pageContext.request.contextPath}";
-            const variants = [
-                <c:forEach var="v" items="${dsSize}" varStatus="st">
-                {
-                    ma: "${v.masanpham}",
-                    kichco: "${v.kichco}",
-                    gia: ${v.giasanpham},
-                    soluong: ${v.soluongsanpham},
-                    trangthai: "${v.trangthai}",
-                    hinhanh: "${not empty v.hinhanh ? v.hinhanh : 'default-prod.png'}"
-                }<c:if test="${!st.last}">,</c:if>
-                </c:forEach>
-            ];
-            const currentMa = "${sp.masanpham}";
+            const ctx = ${contextPathJson};
+            const variants = ${variantsJson};
+            const currentMa = ${currentMaJson};
             const standardSizes = ["S", "M", "L", "XL", "XXL", "XXXL"];
             const images = [...new Set(variants.map(v => v.hinhanh))];
             if (images.length === 0) {
-                images.push("${not empty sp.hinhanh ? sp.hinhanh : 'default-prod.png'}");
+                images.push(${fallbackImageJson});
             }
             let imgIndex = Math.max(0, images.indexOf(variants.find(v => v.ma === currentMa) ? variants.find(v => v.ma === currentMa).hinhanh : images[0]));
             let selected = variants.find(v => v.ma === currentMa) || variants[0];
@@ -163,10 +214,30 @@
                     sizeOptions.appendChild(btn);
                 });
             }
+            // FLASH SALE: hiện giá gốc gạch ngang + nhãn -X% + số suất còn lại / thời gian còn lại (giá thật do server tính)
+            const infoFlashNote = document.getElementById("infoFlashNote");
+            function renderGia(v) {
+                if (v.giagoc > v.gia) {
+                    infoGia.classList.add("is-flash");
+                    infoGia.innerHTML = formatVND(v.gia) + '<span class="old-price">' + formatVND(v.giagoc) + '</span><span class="flash-pill">-' + v.pt + '%</span>';
+                    let note = "\u26A1 Giá Flash Sale";
+                    if (v.giay > 0) {
+                        const h = Math.floor(v.giay / 3600), m = Math.floor(v.giay % 3600 / 60);
+                        note += " \u00B7 kết thúc sau " + (h > 0 ? h + " giờ " : "") + m + " phút";
+                    }
+                    if (v.conlai >= 0) { note += " \u00B7 còn " + v.conlai + " suất"; }
+                    infoFlashNote.textContent = note;
+                    infoFlashNote.style.display = "block";
+                } else {
+                    infoGia.classList.remove("is-flash");
+                    infoGia.textContent = formatVND(v.gia);
+                    infoFlashNote.style.display = "none";
+                }
+            }
             function renderAll() {
                 renderGallery();
                 renderSizes();
-                infoGia.textContent = formatVND(selected.gia);
+                renderGia(selected);
                 infoMa.textContent = selected.ma;
                 renderStockBadge(selected);
                 const disabled = selected.soluong <= 0 || selected.trangthai !== "1";
@@ -183,6 +254,10 @@
                 let n = parseInt(qtyInput.value) || 1;
                 // Cho phép cộng số lượng lên tới đúng số tồn kho hiện có
                 // của size đang chọn (không giới hạn cứng ở 10 nữa).
+                if (selected.conlai >= 0 && n >= selected.conlai) {
+                    alert("Flash Sale chỉ còn " + selected.conlai + " suất cho sản phẩm này");
+                    return;
+                }
                 if (n < selected.soluong) {
                     qtyInput.value = n + 1;
                 } else {
@@ -265,7 +340,7 @@
                                 if (nameSearch.includes(keyword)) {
                                     const item = document.createElement("div");
                                     item.className = "search-item";
-                                    item.innerHTML = name;
+                                    item.textContent = name;
                                     item.onclick = function () {
                                         // Nhảy sang trang Sản phẩm (nguoidung) và nhấp nháy vàng đúng sản phẩm đó
                                         window.location.href = "${pageContext.request.contextPath}/nguoidungservlet?highlight=" + encodeURIComponent(name);
