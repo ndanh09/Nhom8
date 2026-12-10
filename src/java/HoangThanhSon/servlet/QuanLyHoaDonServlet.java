@@ -26,7 +26,7 @@ public class QuanLyHoaDonServlet extends HttpServlet {
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
 
-        if (!AdminGuard.kiemTraQuanLy(request, response)) {
+        if (!AdminGuard.kiemTraAdminHoacQuanLy(request, response)) {
             return;
         }
 

@@ -813,7 +813,7 @@
                     </div>
 
                     <%-- BÁO CÁO DOANH THU THEO MẪU ÁO (nhúng): dữ liệu lấy từ /baocaodoanhthumau?fragment=1 --%>
-                    <c:if test="${sessionScope.vaiTro == 'QUANLY'}">
+                    <c:if test="${sessionScope.vaiTro == 'QUANLY' || sessionScope.vaiTro == 'ADMIN'}">
                         <div class="list-section" id="baoCaoMau">
                             <h2>Báo cáo doanh thu theo mẫu áo</h2>
                             <p class="bc-note" style="margin:-10px 0 18px;"><i class="fa-solid fa-circle-info"></i> Mỗi dòng là một mẫu áo (gộp mọi size). <b>Số lượng đặt</b> tính mọi đơn trừ đơn đã hủy / hoàn trả; <b>doanh thu</b> chỉ tính đơn khách <b>đã nhận hàng</b>. Phụ kiện không nằm trong báo cáo.</p>

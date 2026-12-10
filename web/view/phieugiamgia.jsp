@@ -20,18 +20,18 @@
             body::before { content:""; position:fixed; top:0; left:0; width:100%; height:100%; background-image:#ffffff; background-size:60px 60px; z-index:0; pointer-events:none; }
 
             /* HEADER */
-            .page-header { height:70px; display:flex; justify-content:space-between; align-items:center; padding:0 35px; background:#c9a227; border-bottom:2px solid #164a38; box-shadow:0 4px 25px rgba(40,30,0,0.14); position:fixed; top:0; left:0; width:100%; z-index:1000; }
+            .page-header { height:70px; display:flex; justify-content:space-between; align-items:center; padding:0 35px; background:linear-gradient(135deg, #f6edcf 0%, #c9a227 50%, #164a38 100%); border-bottom:2px solid #164a38; box-shadow:0 4px 25px rgba(40,30,0,0.14); position:fixed; top:0; left:0; width:100%; z-index:1000; }
             .page-header h1 { margin:0; font-family:var(--font-head); font-size:22px; font-weight:700; color:#111; letter-spacing:2px; text-transform:uppercase; text-shadow:0 1px 1px rgba(255,255,255,0.4); }
             .header-admin { display:flex; align-items:center; gap:8px; background:rgba(15, 15, 15, 0.85); padding:8px 18px; border-radius:0; color:#c9a227; font-size:13px; font-weight:600; text-transform:uppercase; border:1px solid rgba(201,162,39,0.4); box-shadow:inset 0 1px 3px rgba(0,0,0,0.5); }
             .header-admin i { color:#c9a227; font-size:15px; }
 
             /* SIDEBAR */
-            .sidebar { width:275px; flex-shrink:0; background-color:#141414; position:fixed; top:70px; left:0; bottom:0; z-index:999; border-right:1px solid #141414; display:flex; flex-direction:column; align-items:center; box-shadow:5px 0 25px rgba(0,0,0,0.5); overflow-y:auto; }
+            .sidebar { width:275px; flex-shrink:0; background-color:#141414; position:fixed; top:70px; left:0; bottom:0; z-index:999; border-right:2px solid #c9a227; display:flex; flex-direction:column; align-items:center; box-shadow:5px 0 25px rgba(0,0,0,0.5); overflow-y:auto; }
             .sidebar::-webkit-scrollbar { width:5px; }
             .sidebar::-webkit-scrollbar-thumb { background:#141414; border-radius:0; }
             .sidebar::-webkit-scrollbar-thumb:hover { background:#c9a227; }
 
-            .sidebar-logo { width:100%; display:flex; justify-content:center; align-items:center; padding:22px 15px; border-bottom:1px solid #141414; margin-bottom:15px; background:rgba(255,255,255,0.01); }
+            .sidebar-logo { width:100%; display:flex; justify-content:center; align-items:center; padding:22px 15px; border-bottom:2px solid #c9a227; margin-bottom:15px; background:rgba(255,255,255,0.01); }
             .sidebar-logo img { max-width:130px; transition:transform 0.3s ease; filter:drop-shadow(0px 0px 10px rgba(201,162,39,0.4)); }
             .sidebar-logo img:hover { transform:scale(1.05); }
 
@@ -50,7 +50,7 @@
             .title-line { height:2px; background:linear-gradient(90deg, #c9a227, transparent); margin-bottom:30px; }
 
             /* FORM STYLING */
-            .admin-form { background:#f2efe4; border:1px solid #141414; border-radius:0; padding:30px; display:grid; grid-template-columns:1fr 1fr; gap:20px 30px; margin-bottom:35px; box-shadow:none; width:100%; }
+            .admin-form { background:#f2efe4; border:2px solid #c9a227; border-radius:0; padding:30px; display:grid; grid-template-columns:1fr 1fr; gap:20px 30px; margin-bottom:35px; box-shadow:0 8px 30px rgba(40,30,0,0.14); width:100%; }
             .form-group { display:flex; flex-direction:column; gap:6px; }
             .form-group label { font-size:12px; font-weight:600; color:#7d7a70; text-transform:uppercase; letter-spacing:0.5px; }
             .form-group input, .form-group select { padding:12px 15px; background:#ebe6d6; border:1px solid rgba(201,162,39,0.4); border-radius:0; color:#1c1b18; font-size:13.5px; outline:none; transition:all 0.3s ease; width:100%; }
@@ -60,7 +60,7 @@
             /* BUTTONS */
             .btn-group { grid-column:span 2; display:flex; gap:15px; border-top:1px solid rgba(201,162,39,0.3); padding-top:20px; }
             .btn-action { padding:11px 24px; border:none; border-radius:0; cursor:pointer; font-weight:700; font-size:12.5px; text-transform:uppercase; letter-spacing:0.5px; transition:all 0.3s ease; }
-            .btn-them { background:#c9a227; color:#000; box-shadow:0 4px 15px rgba(201,162,39,0.3); }
+            .btn-them { background:linear-gradient(135deg, #c9a227, #164a38); color:#000; box-shadow:0 4px 15px rgba(201,162,39,0.3); }
             .btn-them:hover { opacity:0.9; transform:translateY(-2px); }
             .btn-sua { background:transparent; border:1px solid #c9a227; color:#164a38; }
             .btn-sua:hover { background:rgba(201,162,39,0.1); color:#164a38; }
@@ -70,9 +70,9 @@
             .btn-reset:hover { background:linear-gradient(135deg, #333333, #f2efe4); border-color:#c9a227; color:#164a38; transform:translateY(-2px); }
 
             /* TABLE STYLING */
-            .table-container { border-radius:0; overflow-x:auto; border:1px solid #141414; background:#f2efe4; box-shadow:none; width:100%; }
+            .table-container { border-radius:0; overflow-x:auto; border:2px solid #c9a227; background:#f2efe4; box-shadow:0 8px 30px rgba(40,30,0,0.14); width:100%; }
             table { width:100%; border-collapse:collapse; background:#f2efe4; min-width:1000px; }
-            table th { background:#141414; color:#c9a227; padding:16px 18px; border-bottom:1px solid #141414; border-right:1px solid rgba(201,162,39,0.2); text-transform:uppercase; font-size:12px; letter-spacing:0.5px; text-align:center; }
+            table th { background:#141414; color:#c9a227; padding:16px 18px; border-bottom:2px solid #c9a227; border-right:1px solid rgba(201,162,39,0.2); text-transform:uppercase; font-size:12px; letter-spacing:0.5px; text-align:center; }
             table th:last-child { border-right:none; }
             table td { padding:15px 18px; border-bottom:1px solid rgba(201,162,39,0.2); border-right:1px solid rgba(201,162,39,0.15); color:#1c1b18; text-align:center; font-size:13.5px; white-space:nowrap; }
             table td:last-child { border-right:none; }

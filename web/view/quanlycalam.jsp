@@ -17,17 +17,17 @@
             
             body::before { content:""; position:fixed; top:0; left:0; width:100%; height:100%; background-image:#ffffff; background-size:60px 60px; z-index:0; pointer-events:none; }
 
-            .header { background:#141414; padding:0 35px; display:flex; justify-content:space-between; align-items:center; position:fixed; top:0; left:0; width:100%; height:70px; z-index:1000; border-bottom:1px solid #141414; box-shadow:0 4px 25px rgba(0, 0, 0, 0.4); }
+            .header { background:#141414; padding:0 35px; display:flex; justify-content:space-between; align-items:center; position:fixed; top:0; left:0; width:100%; height:70px; z-index:1000; border-bottom:2px solid #c9a227; box-shadow:0 4px 25px rgba(0, 0, 0, 0.4); }
             .header .title-page { color:#e6c65a; font-family:'Barlow Condensed', serif; font-size:22px; font-weight:700; letter-spacing:2px; text-transform:uppercase; text-shadow:none; }
             .header .user { background:rgba(15, 15, 15, 0.85); padding:8px 18px; border-radius:0; color:#c9a227; font-size:13px; font-weight:600; text-transform:uppercase; display:flex; align-items:center; gap:8px; border:1px solid rgba(201,162,39,0.4); box-shadow:inset 0 1px 3px rgba(0,0,0,0.5); }
 
             /* Sidebar */
-            .sidebar { width:275px; background-color:#141414; position:fixed; top:70px; left:0; bottom:0; z-index:999; border-right:1px solid #141414; overflow-y:auto; display:flex; flex-direction:column; align-items:center; box-shadow:5px 0 25px rgba(0,0,0,0.5); }
+            .sidebar { width:275px; background-color:#141414; position:fixed; top:70px; left:0; bottom:0; z-index:999; border-right:2px solid #c9a227; overflow-y:auto; display:flex; flex-direction:column; align-items:center; box-shadow:5px 0 25px rgba(0,0,0,0.5); }
             .sidebar::-webkit-scrollbar { width:5px; }
             .sidebar::-webkit-scrollbar-thumb { background:#141414; border-radius:0; }
             .sidebar::-webkit-scrollbar-thumb:hover { background:#c9a227; }
 
-            .sidebar .sidebar-logo { width:100%; display:flex; justify-content:center; align-items:center; padding:22px 15px; border-bottom:1px solid #141414; margin-bottom:15px; background:rgba(255,255,255,0.01); }
+            .sidebar .sidebar-logo { width:100%; display:flex; justify-content:center; align-items:center; padding:22px 15px; border-bottom:2px solid #c9a227; margin-bottom:15px; background:rgba(255,255,255,0.01); }
             .sidebar .sidebar-logo img { max-width:130px; filter:drop-shadow(0px 0px 10px rgba(201,162,39,0.4)); transition:transform 0.3s ease; }
             .sidebar .sidebar-logo img:hover { transform:scale(1.05); }
 
@@ -52,14 +52,14 @@
             .quy-tac-box { background:rgba(201,162,39,0.06); border:1px solid rgba(201,162,39,0.4); border-radius:0; padding:18px 22px; margin-bottom:26px; font-size:13px; color:#1c1b18; line-height:1.7; box-shadow:0 4px 15px rgba(40,30,0,0.14); }
             .quy-tac-box strong { color:#164a38; }
 
-            form.filter-form { background-color:#f2efe4; padding:22px 28px; border:1px solid #141414; border-radius:0; display:flex; align-items:flex-end; gap:20px; margin-bottom:30px; flex-wrap:wrap; box-shadow:none; }
+            form.filter-form { background-color:#f2efe4; padding:22px 28px; border:2px solid #c9a227; border-radius:0; display:flex; align-items:flex-end; gap:20px; margin-bottom:30px; flex-wrap:wrap; box-shadow:0 8px 30px rgba(40,30,0,0.14); }
             .form-group { display:flex; flex-direction:column; gap:6px; }
             form label { font-weight:600; color:#7d7a70; font-size:12px; text-transform:uppercase; letter-spacing:0.5px; }
             form select, form input { padding:11px 15px; background-color:#ebe6d6; border:1px solid rgba(201,162,39,0.4); border-radius:0; color:#1c1b18; outline:none; font-family:'Inter', sans-serif; font-size:13.5px; transition:all 0.3s ease; }
             form select:focus, form input:focus { border-color:#c9a227; box-shadow:0 0 0 3px rgba(201,162,39,0.15); background-color:#ebe6d6; }
             
             .btn-action { padding:12px 24px; font-size:12.5px; font-weight:700; text-transform:uppercase; cursor:pointer; border-radius:0; transition:all 0.3s ease; letter-spacing:0.5px; border:none; }
-            .btn-them { background:#c9a227; color:#000000; box-shadow:0 4px 15px rgba(201,162,39,0.3); }
+            .btn-them { background:linear-gradient(135deg, #c9a227, #164a38); color:#000000; box-shadow:0 4px 15px rgba(201,162,39,0.3); }
             .btn-them:hover { opacity:0.9; transform:translateY(-2px); box-shadow:0 6px 20px rgba(201,162,39,0.4); }
 
             .btn-chot { background:rgba(56, 189, 248, 0.1); border:1px solid rgba(56, 189, 248, 0.4); color:#1f5fa8; padding:6px 14px; font-size:11.5px; font-weight:700; border-radius:0; cursor:pointer; transition:all 0.2s ease; }
@@ -72,9 +72,9 @@
             .badge-chuathanhtoan { color:#f59e0b; font-weight:700; font-size:11px; text-transform:uppercase; background:rgba(245, 158, 11, 0.1); border:1px solid rgba(245, 158, 11, 0.4); padding:4px 10px; border-radius:0; }
             .badge-dathanhtoan { color:#2f7d4a; font-weight:700; font-size:11px; text-transform:uppercase; background:rgba(34, 197, 94, 0.1); border:1px solid rgba(34, 197, 94, 0.4); padding:4px 10px; border-radius:0; }
 
-            .table-container { background-color:#f2efe4; border:1px solid #141414; border-radius:0; overflow:hidden; overflow-x:auto; box-shadow:none; margin-bottom:40px; }
+            .table-container { background-color:#f2efe4; border:2px solid #c9a227; border-radius:0; overflow:hidden; overflow-x:auto; box-shadow:0 8px 30px rgba(40,30,0,0.14); margin-bottom:40px; }
             table { width:100%; border-collapse:collapse; }
-            table th { background-color:#141414; color:#c9a227; padding:15px 18px; text-transform:uppercase; font-size:11.5px; letter-spacing:0.5px; border-bottom:1px solid #141414; border-right:1px solid rgba(201,162,39,0.2); white-space:nowrap; }
+            table th { background-color:#141414; color:#c9a227; padding:15px 18px; text-transform:uppercase; font-size:11.5px; letter-spacing:0.5px; border-bottom:2px solid #c9a227; border-right:1px solid rgba(201,162,39,0.2); white-space:nowrap; }
             table th:last-child { border-right:none; }
             table td { padding:15px 18px; text-align:center; color:#1c1b18; font-size:13px; border-bottom:1px solid rgba(201,162,39,0.2); border-right:1px solid rgba(201,162,39,0.15); vertical-align:middle; white-space:nowrap; }
             table td:last-child { border-right:none; }
@@ -88,7 +88,7 @@
             .tabs { display:flex; gap:10px; margin-bottom:26px; flex-wrap:wrap; }
             .tabs a.tab { display:inline-flex; align-items:center; gap:8px; padding:11px 22px; border-radius:0; text-decoration:none; font-size:12.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:#164a38; background:#f2efe4; border:1px solid rgba(201,162,39,0.5); transition:all 0.25s ease; }
             .tabs a.tab:hover { background:rgba(201,162,39,0.15); }
-            .tabs a.tab.active { background:#c9a227; color:#000000; border-color:#c9a227; box-shadow:0 4px 15px rgba(201,162,39,0.3); }
+            .tabs a.tab.active { background:linear-gradient(135deg, #c9a227, #164a38); color:#000000; border-color:#c9a227; box-shadow:0 4px 15px rgba(201,162,39,0.3); }
             .warn-box { color:#8a5a00; background:rgba(245,158,11,0.08); border:1px solid rgba(245,158,11,0.5); padding:14px 20px; margin-bottom:26px; font-size:13.5px; line-height:1.7; border-radius:0; }
             .sel-nv { min-width:230px; }
             .btn-luu { background:rgba(201,162,39,0.12); border:1px solid rgba(201,162,39,0.5); color:#164a38; padding:7px 16px; font-size:11.5px; font-weight:700; border-radius:0; cursor:pointer; transition:all 0.2s ease; }
@@ -97,7 +97,7 @@
         
 
             /* ===== Trang quản lý ca làm ===== */
-            .form-them-ca { background-color:#f2efe4; padding:22px 28px; border:1px solid #141414; border-radius:0; margin-bottom:30px; box-shadow:none; }
+            .form-them-ca { background-color:#f2efe4; padding:22px 28px; border:2px solid #c9a227; border-radius:0; margin-bottom:30px; box-shadow:0 8px 30px rgba(40,30,0,0.14); }
             .grid-them { display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:16px; margin-bottom:16px; }
             .thu-box { display:flex; gap:8px; flex-wrap:wrap; }
             .thu-box label { display:inline-flex; align-items:center; gap:6px; text-transform:none; font-size:13px; font-weight:600; color:#1c1b18; background:#ebe6d6; border:1px solid rgba(201,162,39,0.4); border-radius:0; padding:8px 12px; cursor:pointer; letter-spacing:0; }

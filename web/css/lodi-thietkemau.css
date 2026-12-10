@@ -4,7 +4,7 @@
 /* ---------- Trình thiết kế (khách) ---------- */
 .tkm-intro { color: var(--muted, #7d7a70); margin: -6px 0 18px; font-size: 14px; }
 .tkm-wrap { display: grid; grid-template-columns: 430px 1fr; gap: 26px; align-items: start; margin-bottom: 30px; }
-.tkm-preview { position: sticky; top: 90px; background: #fff; border: 1px solid #141414; border-radius: 0; padding: 16px; box-shadow: 0 8px 30px rgba(40, 30, 0, .12); }
+.tkm-preview { position: sticky; top: 90px; background: #fff; border: 2px solid #c9a227; border-radius: 0; padding: 16px; box-shadow: 0 8px 30px rgba(40, 30, 0, .12); }
 .tkm-stage { background: repeating-conic-gradient(#f3efe3 0% 25%, #fbf9f2 0% 50%) 50% / 24px 24px; border-radius: 0; padding: 8px; }
 .tkm-stage svg { width: 100%; height: auto; display: block; }
 .tkm-part { cursor: pointer; }
@@ -12,7 +12,7 @@
 .tkm-hint { font-size: 12.5px; color: #7d7a70; text-align: center; margin-top: 8px; }
 .tkm-hint b { color: #164a38; }
 
-.tkm-panel { background: #fff; border: 1px solid #141414; border-radius: 0; padding: 22px; box-shadow: 0 8px 30px rgba(40, 30, 0, .08); }
+.tkm-panel { background: #fff; border: 2px solid #c9a227; border-radius: 0; padding: 22px; box-shadow: 0 8px 30px rgba(40, 30, 0, .08); }
 .tkm-panel, .tkm-panel * , .tkm-preview, .tkm-card, .tkm-adm-form, .tkm-adm-form * { box-sizing: border-box; }
 .tkm-row input { min-width: 0; }
 .tkm-panel h3 { font-size: 15px; text-transform: uppercase; letter-spacing: .6px; color: #164a38; margin: 22px 0 10px; padding-bottom: 6px; border-bottom: 1px solid #e6dfcd; }
@@ -51,7 +51,7 @@
 .tkm-err { display: none; background: #fdf1f0; border: 1px solid rgba(179, 38, 30, .4); color: #b3261e; padding: 10px 14px; border-radius: 0; font-size: 13px; margin-top: 14px; }
 .tkm-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; padding-top: 16px; border-top: 1px solid #e6dfcd; }
 .tkm-btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 22px; border-radius: 0; border: 0; font-size: 14px; font-weight: 700; cursor: pointer; text-decoration: none; letter-spacing: .3px; }
-.tkm-btn.gold { background: #c9a227; color: #1b1405; }
+.tkm-btn.gold { background: linear-gradient(135deg, #e6c65a 0%, #c9a227 55%, #b08d1c 100%); color: #1b1405; }
 .tkm-btn.line { background: transparent; color: #164a38; border: 1px solid #c9a227; }
 .tkm-btn.red { background: rgba(239, 68, 68, .1); color: #b3261e; border: 1px solid rgba(239, 68, 68, .4); }
 .tkm-btn.small { padding: 7px 14px; font-size: 12.5px; }

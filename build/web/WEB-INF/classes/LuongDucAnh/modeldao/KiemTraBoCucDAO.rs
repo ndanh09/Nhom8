@@ -1,3 +1,0 @@
-modeldao.KiemTraBoCucDAO
-modeldao.KiemTraBoCucDAO$XuLy
-modeldao.KiemTraBoCucDAO$NhatKy

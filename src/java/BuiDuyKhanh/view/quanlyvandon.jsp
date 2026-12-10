@@ -2,7 +2,7 @@
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
-<c:if test="${sessionScope.vaiTro != 'QUANLY'}"><c:redirect url="/view/dangnhap.jsp"/></c:if>
+<c:if test="${sessionScope.vaiTro != 'QUANLY' && sessionScope.vaiTro != 'ADMIN'}"><c:redirect url="/view/dangnhap.jsp"/></c:if>
 <%--
     QUẢN LÝ ĐƠN HÀNG VẬN CHUYỂN - luồng Quản lý sản phẩm (QUANLY) - phần của Bùi Duy Khánh.
     Servlet: QuanLyVanDonServlet (/quanlyvandon). DAO: VanDonDAO. Bảng: vandon, vandon_lichsu (migration_vandon.sql).

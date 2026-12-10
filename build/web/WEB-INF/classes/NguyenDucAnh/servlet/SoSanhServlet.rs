@@ -1,2 +1,0 @@
-servlet.SoSanhServlet
-servlet.SoSanhServlet$KetQua

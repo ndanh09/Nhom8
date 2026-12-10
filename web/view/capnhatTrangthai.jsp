@@ -99,7 +99,7 @@
             .sidebar {
                 width:275px; /* Đồng bộ với sidebar chung ở các trang quản trị */
                 background:#141414;
-                border-right:1px solid #141414;
+                border-right:2px solid #c9a227;
                 flex-shrink:0;
                 position:fixed;
                 top:70px;
@@ -116,7 +116,7 @@
             .sidebar-logo {
                 text-align:center;
                 padding:22px 15px;
-                border-bottom:1px solid #141414;
+                border-bottom:2px solid #c9a227;
                 display:flex;
                 justify-content:center;
                 align-items:center;
@@ -196,11 +196,11 @@
             }
 
             .main-container-box {
-                border:1px solid #141414;
+                border:2px solid #c9a227;
                 border-radius:0;
                 padding:35px;
                 background:#f2efe4;
-                box-shadow:none;
+                box-shadow:0 8px 30px rgba(40,30,0,0.14);
                 width:100%;
             }
 
@@ -280,7 +280,7 @@
                 background:#ebe6d6;
             }
             .btn-search {
-                background:#c9a227;
+                background:linear-gradient(135deg, #c9a227, #164a38);
                 color:#000;
                 border:none;
                 padding:12px 22px;
@@ -308,10 +308,10 @@
             /* BẢNG DỮ LIỆU */
             .table-container {
                 background:#f2efe4;
-                border:1px solid #141414;
+                border:2px solid #c9a227;
                 border-radius:0;
                 overflow-x:auto;
-                box-shadow:none;
+                box-shadow:0 8px 30px rgba(40,30,0,0.14);
                 width:100%;
             }
             table {
@@ -328,7 +328,7 @@
                 text-transform:uppercase;
                 letter-spacing:0.5px;
                 text-align:center;
-                border-bottom:1px solid #141414;
+                border-bottom:2px solid #c9a227;
                 border-right:1px solid rgba(201,162,39,0.2);
             }
             th:last-child { border-right:none; }
@@ -374,7 +374,7 @@
             .btn-save.btn-danger { background:linear-gradient(135deg, #c0504d, #8e2a27); color:#fff; box-shadow:0 2px 8px rgba(142,42,39,0.25); }
 
             .btn-save {
-                background:#c9a227;
+                background:linear-gradient(135deg, #c9a227, #164a38);
                 color:#000;
                 border:none;
                 padding:8px 16px;

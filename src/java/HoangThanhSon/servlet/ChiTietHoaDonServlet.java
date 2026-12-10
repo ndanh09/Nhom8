@@ -60,7 +60,7 @@ public class ChiTietHoaDonServlet extends HttpServlet {
             return;
         }
 
-        boolean isAdmin = AdminGuard.laQuanLy(request);
+        boolean isAdmin = AdminGuard.laAdminHoacQuanLy(request);
         boolean isChuDonHang = email.equalsIgnoreCase(donHang.getMakhachhang());
         if (!isAdmin && !isChuDonHang) {
             response.sendRedirect(request.getContextPath() + "/trangthaiservlet?error=khongcoquyen");

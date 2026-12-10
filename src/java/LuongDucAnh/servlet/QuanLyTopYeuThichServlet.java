@@ -35,7 +35,7 @@ public class QuanLyTopYeuThichServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        if (!AdminGuard.kiemTraQuanLy(request, response)) {
+        if (!AdminGuard.kiemTraAdminHoacQuanLy(request, response)) {
             return;
         }
         String keyword = request.getParameter("keyword");
@@ -59,7 +59,7 @@ public class QuanLyTopYeuThichServlet extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        if (!AdminGuard.kiemTraQuanLy(request, response)) {
+        if (!AdminGuard.kiemTraAdminHoacQuanLy(request, response)) {
             return;
         }
         request.setCharacterEncoding("UTF-8");

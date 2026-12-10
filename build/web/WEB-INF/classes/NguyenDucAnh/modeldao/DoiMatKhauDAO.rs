@@ -1,2 +1,0 @@
-modeldao.DoiMatKhauDAO$Result
-modeldao.DoiMatKhauDAO

@@ -2,7 +2,7 @@
 <%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c" %>
 <%@ taglib uri="http://java.sun.com/jsp/jstl/functions" prefix="fn" %>
 <%@ taglib uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt" %>
-<c:if test="${sessionScope.vaiTro != 'QUANLY'}"><c:redirect url="/view/dangnhap.jsp"/></c:if>
+<c:if test="${sessionScope.vaiTro != 'QUANLY' && sessionScope.vaiTro != 'ADMIN'}"><c:redirect url="/view/dangnhap.jsp"/></c:if>
 <!DOCTYPE html>
 <html lang="vi">
     <head>
@@ -55,7 +55,7 @@
                 align-items:center;
                 padding:0 35px;
                 background:#141414;
-                border-bottom:1px solid #141414;
+                border-bottom:2px solid #c9a227;
                 box-shadow:0 4px 25px rgba(0, 0, 0, 0.4);
                 position:fixed;
                 top:0;
@@ -111,7 +111,7 @@
                 left:0;
                 bottom:0;
                 z-index:999;
-                border-right:1px solid #141414;
+                border-right:2px solid #c9a227;
                 display:flex;
                 flex-direction:column;
                 align-items:center;
@@ -129,7 +129,7 @@
                 justify-content:center;
                 align-items:center;
                 padding:22px 15px;
-                border-bottom:1px solid #141414;
+                border-bottom:2px solid #c9a227;
                 margin-bottom:15px;
                 background:rgba(255,255,255,0.01);
             }
@@ -219,8 +219,8 @@
                 background-color:#f2efe4;
                 border-radius:0;
                 padding:28px;
-                border:1px solid #141414;
-                box-shadow:none;
+                border:2px solid #c9a227;
+                box-shadow:0 8px 30px rgba(40,30,0,0.14);
             }
 
             h2{
@@ -401,7 +401,7 @@
             }
 
             .btn-them{
-                background:#c9a227;
+                background:linear-gradient(135deg, #c9a227, #164a38);
                 color:#000000;
             }
 
@@ -445,7 +445,7 @@
                 background-color:#141414;
                 color:#c9a227;
                 padding:15px 18px;
-                border-bottom:1px solid #141414;
+                border-bottom:2px solid #c9a227;
                 border-right:1px solid rgba(201,162,39,0.2);
                 font-size:11.5px;
                 letter-spacing:0.5px;
@@ -602,10 +602,10 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
             .form-group textarea{height:auto; min-height:84px; padding:12px 15px; resize:vertical; font-family:inherit; font-size:13.5px;}
             .sp-tabs{display:flex; gap:8px; flex-wrap:wrap;}
             .sp-tabs a{padding:10px 22px; border-radius:0; border:1px solid rgba(201,162,39,0.5); color:#164a38; text-decoration:none; font-weight:700; font-size:13.5px; background:transparent;}
-            .sp-tabs a.on{background:#c9a227; color:#000000; border-color:transparent;}
+            .sp-tabs a.on{background:linear-gradient(135deg, #c9a227, #164a38); color:#000000; border-color:transparent;}
             .stats{display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:16px;}
-            .stat-card{display:block; text-decoration:none; background-color:#f2efe4; border:1px solid #141414; border-radius:0;
-                       padding:16px 18px; color:#1c1b18; box-shadow:none; transition:transform 0.2s ease;}
+            .stat-card{display:block; text-decoration:none; background-color:#f2efe4; border:2px solid #c9a227; border-radius:0;
+                       padding:16px 18px; color:#1c1b18; box-shadow:0 8px 30px rgba(40,30,0,0.14); transition:transform 0.2s ease;}
             a.stat-card:hover{transform:translateY(-2px);}
             .stat-card.on{outline:3px solid rgba(201,162,39,0.55);}
             .stat-card .num{display:block; font-size:30px; font-weight:800; line-height:1.1;}
@@ -624,7 +624,7 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
             .out-stock{color:#b3261e; font-weight:700;}
             .modal-bg{position:fixed; inset:0; background:rgba(0,0,0,0.45); display:none; align-items:center; justify-content:center; z-index:3000;}
             .modal-bg.show{display:flex;}
-            .modal-box{background:#f2efe4; border:1px solid #141414; border-radius:0; padding:26px; width:min(420px, 92vw);
+            .modal-box{background:#f2efe4; border:2px solid #c9a227; border-radius:0; padding:26px; width:min(420px, 92vw);
                        box-shadow:0 12px 40px rgba(0,0,0,0.35);}
             .modal-box h3{font-family:var(--font-head); font-size:26px; color:#1c1b18; margin-bottom:6px;}
             .modal-box p{font-size:13px; color:#7d7a70; margin-bottom:16px;}

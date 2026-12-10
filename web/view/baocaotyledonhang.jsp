@@ -52,7 +52,7 @@
                 align-items:center;
                 padding:0 35px;
                 background:#141414;
-                border-bottom:1px solid #141414;
+                border-bottom:2px solid #c9a227;
                 box-shadow:0 4px 25px rgba(0, 0, 0, 0.4);
                 position:fixed;
                 top:0;
@@ -103,7 +103,7 @@
                 left:0;
                 bottom:0;
                 z-index:999;
-                border-right:1px solid #141414;
+                border-right:2px solid #c9a227;
                 display:flex;
                 flex-direction:column;
                 align-items:center;
@@ -119,7 +119,7 @@
                 justify-content:center;
                 align-items:center;
                 padding:22px 15px;
-                border-bottom:1px solid #141414;
+                border-bottom:2px solid #c9a227;
                 margin-bottom:15px;
                 background:rgba(255,255,255,0.01);
                 }

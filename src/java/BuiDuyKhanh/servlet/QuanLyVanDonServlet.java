@@ -59,7 +59,7 @@ public class QuanLyVanDonServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        if (!AdminGuard.kiemTraQuanLy(request, response)) {
+        if (!AdminGuard.kiemTraAdminHoacQuanLy(request, response)) {
             return;
         }
         request.setCharacterEncoding("UTF-8");
@@ -142,7 +142,7 @@ public class QuanLyVanDonServlet extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        if (!AdminGuard.kiemTraQuanLy(request, response)) {
+        if (!AdminGuard.kiemTraAdminHoacQuanLy(request, response)) {
             return;
         }
         request.setCharacterEncoding("UTF-8");

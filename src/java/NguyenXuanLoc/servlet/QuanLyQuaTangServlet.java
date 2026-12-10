@@ -19,7 +19,7 @@ public class QuanLyQuaTangServlet extends HttpServlet {
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-        if (!AdminGuard.kiemTraQuanLy(request, response)) return;
+        if (!AdminGuard.kiemTraAdminHoacQuanLy(request, response)) return;
         HttpSession session = request.getSession();
         moveFlash(session, request, "qtMsg");
         moveFlash(session, request, "qtError");
@@ -41,7 +41,7 @@ public class QuanLyQuaTangServlet extends HttpServlet {
 
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-        if (!AdminGuard.kiemTraQuanLy(request, response)) return;
+        if (!AdminGuard.kiemTraAdminHoacQuanLy(request, response)) return;
         request.setCharacterEncoding("UTF-8");
         HttpSession session = request.getSession();
         String action = request.getParameter("action");

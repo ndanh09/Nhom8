@@ -1,2 +1,0 @@
-servlet.QuanLyFlashSaleServlet$DuLieu
-servlet.QuanLyFlashSaleServlet

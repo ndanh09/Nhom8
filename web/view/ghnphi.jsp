@@ -1,6 +1,6 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
-<c:if test="${sessionScope.vaiTro != 'QUANLY'}"><c:redirect url="/view/dangnhap.jsp"/></c:if>
+<c:if test="${sessionScope.vaiTro != 'QUANLY' && sessionScope.vaiTro != 'ADMIN'}"><c:redirect url="/view/dangnhap.jsp"/></c:if>
 <%--
     DEMO API GIAO HÀNG NHANH (môi trường test) - chỉ tính phí vận chuyển, KHÔNG tạo đơn.
     Servlet: GhnPhiServlet (/ghnphi). Lớp gọi API: util.GhnClient. Cấu hình: xem HUONG_DAN_GHN.md.

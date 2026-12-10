@@ -44,7 +44,7 @@ public class nguoibanservlet extends HttpServlet {
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         // FIX: trang admin phải đăng nhập admin mới được vào/thao tác.
-        if (!AdminGuard.kiemTraQuanLy(request, response)) {
+        if (!AdminGuard.kiemTraAdminHoacQuanLy(request, response)) {
             return;
         }
         request.setAttribute("csrfToken", util.CsrfToken.getOrCreate(request));
@@ -60,7 +60,7 @@ public class nguoibanservlet extends HttpServlet {
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         // FIX: trang admin phải đăng nhập admin mới được vào/thao tác.
-        if (!AdminGuard.kiemTraQuanLy(request, response)) {
+        if (!AdminGuard.kiemTraAdminHoacQuanLy(request, response)) {
             return;
         }
         if (!util.CsrfToken.isValid(request)) {

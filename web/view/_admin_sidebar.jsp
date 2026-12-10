@@ -11,13 +11,15 @@
     Quyền hiển thị khớp đúng AdminGuard ở từng servlet.
 
     CẤU TRÚC MENU (luôn hiện bên trái, KHÔNG còn menu ẩn/menu trượt 3D, KHÔNG còn nhóm xổ-gập):
-      - ADMIN  : danh sách phẳng.
-      - QUANLY : danh sách phẳng, chia 7 khu bằng nhãn nhỏ (<li class="lodi-nav-label">, không bấm được):
+      - ADMIN  : nhãn "Chức năng riêng của Admin" (14 mục chỉ admin thấy) rồi nhãn "Dùng chung với nhân viên"
+                 + toàn bộ nhóm dùng chung bên dưới (cùng danh sách với QUANLY).
+      - QUANLY : (nhân viên) danh sách phẳng nhóm DÙNG CHUNG, chia 7 khu bằng nhãn nhỏ (<li class="lodi-nav-label">, không bấm được):
           Quản lý sản phẩm | Khuyến mãi & Marketing | Quản lý nhập hàng & nhà cung cấp | Quản lý đơn hàng |
-          Quản lý vận chuyển & hậu mãi | Thiết kế & in ấn | Báo cáo & thống kê
+          Quản lý vận chuyển & hậu mãi (gồm Trò chuyện với khách hàng) | Thiết kế & in ấn | Báo cáo & thống kê
       - CSKH   : danh sách phẳng (Quản lý trò chuyện, Khiếu nại đơn hàng).
       - Nút Đăng xuất ghim ở đáy sidebar (div.lodi-nav-foot).
-      - Muốn thêm/bớt mục: thêm/xóa đúng thẻ <li> trong khối c:if của vai trò đó.
+      - Muốn thêm/bớt mục: thêm/xóa đúng thẻ <li> trong khối c:if của vai trò đó. Mục dùng chung thêm vào khối
+        c:if "ADMIN || QUANLY" và đổi guard servlet sang AdminGuard.kiemTraAdminHoacQuanLy.
       - Giao diện (màu tím, thanh hồng ở mục đang mở) nằm ở css/lodi-admin-sidebar.css.
 --%>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
@@ -29,23 +31,25 @@
 <div class="sidebar" id="lodiAdminSidebar">
     <div class="sidebar-logo"><img src="${ctx}/image/logo.png" alt="Lodi Authentic Store" width="130" height="202"></div>
     <ul class="lodi-nav-list" id="lodiAdminNav">
-        <c:if test="${vt == 'ADMIN'}"><li class="${sbAct == 'qtv' ? 'active' : ''}"><a href="${ctx}/qtv" title="Quản trị viên"><i class="fa-solid fa-user-shield icon"></i><span>Quản trị viên</span></a></li></c:if>
-        <c:if test="${vt == 'ADMIN'}"><li class="${sbAct == 'yeuthichtk' ? 'active' : ''}"><a href="${ctx}/quanlyyeuthichtaikhoan" title="Yêu thích theo tài khoản"><i class="fa-solid fa-heart-circle-check icon"></i><span>Yêu thích theo tài khoản</span></a></li></c:if>
-        <c:if test="${vt == 'ADMIN'}"><li class="${sbAct == 'thongtinkh' ? 'active' : ''}"><a href="${ctx}/admin/thongtinkhachhang" title="Quản lý thông tin khách hàng"><i class="fa-solid fa-id-card icon"></i><span>Quản lý thông tin khách hàng</span></a></li></c:if>
-        <c:if test="${vt == 'ADMIN'}"><li class="${sbAct == 'nhaphang' ? 'active' : ''}"><a href="${ctx}/quanlynhaphang" title="Nhập hàng"><i class="fa-solid fa-boxes-packing icon"></i><span>Nhập hàng</span></a></li></c:if>
-        <c:if test="${vt == 'ADMIN'}"><li class="${sbAct == 'lichsuthietke' ? 'active' : ''}"><a href="${ctx}/lichsuthietke" title="Lịch sử thiết kế áo"><i class="fa-solid fa-clock-rotate-left icon"></i><span>Lịch sử thiết kế áo</span></a></li></c:if>
-        <c:if test="${vt == 'ADMIN'}"><li class="${sbAct == 'nhanvien' ? 'active' : ''}"><a href="${ctx}/quanlynhanvienbanhang" title="Quản lý nhân viên bán hàng"><i class="fa-solid fa-user-tie icon"></i><span>Quản lý nhân viên bán hàng</span></a></li></c:if>
-        <c:if test="${vt == 'ADMIN'}"><li class="${sbAct == 'calam' ? 'active' : ''}"><a href="${ctx}/quanlycalam" title="Quản lý ca làm"><i class="fa-solid fa-calendar-days icon"></i><span>Quản lý ca làm</span></a></li></c:if>
-        <c:if test="${vt == 'ADMIN'}"><li class="${sbAct == 'luong' ? 'active' : ''}"><a href="${ctx}/luongnhanvienbanhang" title="Quản lý nhân sự và lương"><i class="fa-solid fa-sack-dollar icon"></i><span>Quản lý nhân sự và lương</span></a></li></c:if>
-        <c:if test="${vt == 'ADMIN'}"><li class="${sbAct == 'banner' ? 'active' : ''}"><a href="${ctx}/quanlybanner" title="Quản lý banner"><i class="fa-solid fa-images icon"></i><span>Quản lý banner</span></a></li></c:if>
-        <c:if test="${vt == 'ADMIN'}"><li class="${sbAct == 'baidang' ? 'active' : ''}"><a href="${ctx}/quanlybaidang" title="Quản lý bài đăng"><i class="fa-solid fa-newspaper icon"></i><span>Quản lý bài đăng</span></a></li></c:if>
-        <c:if test="${vt == 'ADMIN'}"><li class="${sbAct == 'video' ? 'active' : ''}"><a href="${ctx}/quanlyvideo" title="Video giới thiệu"><i class="fa-solid fa-circle-play icon"></i><span>Video giới thiệu</span></a></li></c:if>
-        <c:if test="${vt == 'ADMIN'}"><li class="${sbAct == 'danhgia' ? 'active' : ''}"><a href="${ctx}/quanlydanhgia" title="Quản lý đánh giá"><i class="fa-solid fa-star icon"></i><span>Quản lý đánh giá</span></a></li></c:if>
-        <c:if test="${vt == 'ADMIN'}"><li class="${sbAct == 'baocaodanhgia' ? 'active' : ''}"><a href="${ctx}/quanlybaocaodanhgia" title="Báo cáo đánh giá"><i class="fa-solid fa-flag icon"></i><span>Báo cáo đánh giá</span></a></li></c:if>
-        <c:if test="${vt == 'ADMIN'}"><li class="${sbAct == 'canhcao' ? 'active' : ''}"><a href="${ctx}/quanlycanhcao" title="Tài khoản vi phạm"><i class="fa-solid fa-user-lock icon"></i><span>Tài khoản vi phạm</span></a></li></c:if>
-        <c:if test="${vt == 'ADMIN'}"><li class="${sbAct == 'chatluong' ? 'active' : ''}"><a href="${ctx}/quanlychatluongdaura" title="Quản lý chất lượng đầu ra"><i class="fa-solid fa-clipboard-check icon"></i><span>Quản lý chất lượng đầu ra</span></a></li></c:if>
-        <c:if test="${vt == 'ADMIN'}"><li class="${sbAct == 'thanhtoan' ? 'active' : ''}"><a href="${ctx}/quanlythanhtoanonline" title="Quản lý thanh toán online"><i class="fa-solid fa-credit-card icon"></i><span>Quản lý thanh toán online</span></a></li></c:if>
-        <c:if test="${vt == 'QUANLY'}">
+        <c:if test="${vt == 'ADMIN'}">
+        <li class="lodi-nav-label">Chức năng riêng của Admin</li>
+        <li class="${sbAct == 'qtv' ? 'active' : ''}"><a href="${ctx}/qtv" title="Quản trị viên"><i class="fa-solid fa-user-shield icon"></i><span>Quản trị viên</span></a></li>
+        <li class="${sbAct == 'yeuthichtk' ? 'active' : ''}"><a href="${ctx}/quanlyyeuthichtaikhoan" title="Yêu thích theo tài khoản"><i class="fa-solid fa-heart-circle-check icon"></i><span>Yêu thích theo tài khoản</span></a></li>
+        <li class="${sbAct == 'thongtinkh' ? 'active' : ''}"><a href="${ctx}/admin/thongtinkhachhang" title="Quản lý thông tin khách hàng"><i class="fa-solid fa-id-card icon"></i><span>Quản lý thông tin khách hàng</span></a></li>
+        <li class="${sbAct == 'lichsuthietke' ? 'active' : ''}"><a href="${ctx}/lichsuthietke" title="Lịch sử thiết kế áo"><i class="fa-solid fa-clock-rotate-left icon"></i><span>Lịch sử thiết kế áo</span></a></li>
+        <li class="${sbAct == 'nhanvien' ? 'active' : ''}"><a href="${ctx}/quanlynhanvienbanhang" title="Quản lý nhân viên bán hàng"><i class="fa-solid fa-user-tie icon"></i><span>Quản lý nhân viên bán hàng</span></a></li>
+        <li class="${sbAct == 'calam' ? 'active' : ''}"><a href="${ctx}/quanlycalam" title="Quản lý ca làm"><i class="fa-solid fa-calendar-days icon"></i><span>Quản lý ca làm</span></a></li>
+        <li class="${sbAct == 'luong' ? 'active' : ''}"><a href="${ctx}/luongnhanvienbanhang" title="Quản lý nhân sự và lương"><i class="fa-solid fa-sack-dollar icon"></i><span>Quản lý nhân sự và lương</span></a></li>
+        <li class="${sbAct == 'banner' ? 'active' : ''}"><a href="${ctx}/quanlybanner" title="Quản lý banner"><i class="fa-solid fa-images icon"></i><span>Quản lý banner</span></a></li>
+        <li class="${sbAct == 'baidang' ? 'active' : ''}"><a href="${ctx}/quanlybaidang" title="Quản lý bài đăng"><i class="fa-solid fa-newspaper icon"></i><span>Quản lý bài đăng</span></a></li>
+        <li class="${sbAct == 'video' ? 'active' : ''}"><a href="${ctx}/quanlyvideo" title="Video giới thiệu"><i class="fa-solid fa-circle-play icon"></i><span>Video giới thiệu</span></a></li>
+        <li class="${sbAct == 'baocaodanhgia' ? 'active' : ''}"><a href="${ctx}/quanlybaocaodanhgia" title="Báo cáo đánh giá"><i class="fa-solid fa-flag icon"></i><span>Báo cáo đánh giá</span></a></li>
+        <li class="${sbAct == 'canhcao' ? 'active' : ''}"><a href="${ctx}/quanlycanhcao" title="Tài khoản vi phạm"><i class="fa-solid fa-user-lock icon"></i><span>Tài khoản vi phạm</span></a></li>
+        <li class="${sbAct == 'chatluong' ? 'active' : ''}"><a href="${ctx}/quanlychatluongdaura" title="Quản lý chất lượng đầu ra"><i class="fa-solid fa-clipboard-check icon"></i><span>Quản lý chất lượng đầu ra</span></a></li>
+        <li class="${sbAct == 'thanhtoan' ? 'active' : ''}"><a href="${ctx}/quanlythanhtoanonline" title="Quản lý thanh toán online"><i class="fa-solid fa-credit-card icon"></i><span>Quản lý thanh toán online</span></a></li>
+        </c:if>
+        <c:if test="${vt == 'ADMIN' || vt == 'QUANLY'}">
+        <c:if test="${vt == 'ADMIN'}"><li class="lodi-nav-label">Dùng chung với nhân viên</li></c:if>
         <li class="lodi-nav-label">Quản lý sản phẩm</li>
         <li class="${sbAct == 'sanpham' ? 'active' : ''}"><a href="${ctx}/nguoibanservlet" title="Quản lý sản phẩm"><i class="fa-solid fa-shirt icon"></i><span>Quản lý sản phẩm</span></a></li>
         <li class="${sbAct == 'topyeuthich' ? 'active' : ''}"><a href="${ctx}/quanlytopyeuthich" title="Top sản phẩm yêu thích"><i class="fa-solid fa-heart icon"></i><span>Top sản phẩm yêu thích</span></a></li>
@@ -69,6 +73,7 @@
         <li class="${sbAct == 'vandon' ? 'active' : ''}"><a href="${ctx}/quanlyvandon" title="Quản lý vận chuyển"><i class="fa-solid fa-truck icon"></i><span>Quản lý vận chuyển</span></a></li>
         <li class="${sbAct == 'ghnphi' ? 'active' : ''}"><a href="${ctx}/ghnphi" title="Demo API Giao Hàng Nhanh"><i class="fa-solid fa-route icon"></i><span>Demo API GHN</span></a></li>
         <li class="${sbAct == 'doitra' ? 'active' : ''}"><a href="${ctx}/quanlydoitraservlet" title="Quản lý đổi trả hàng"><i class="fa-solid fa-rotate-left icon"></i><span>Quản lý đổi trả hàng</span></a></li>
+        <li class="${sbAct == 'trochuyen' ? 'active' : ''}"><a href="${ctx}/quanlytrochuyen" title="Trò chuyện với khách hàng"><i class="fa-solid fa-comments icon"></i><span>Trò chuyện với khách hàng</span></a></li>
         <li class="lodi-nav-label">Thiết kế &amp; in ấn</li>
         <li class="${sbAct == 'thietkein' ? 'active' : ''}"><a href="${ctx}/quanlythietkeservlet" title="Thiết kế áo theo CLB"><i class="fa-solid fa-shirt icon"></i><span>Thiết kế áo theo CLB</span></a></li>
         <li class="${sbAct == 'thietkemau' ? 'active' : ''}"><a href="${ctx}/quanlythietkemauao" title="Thiết kế mẫu áo"><i class="fa-solid fa-palette icon"></i><span>Thiết kế mẫu áo</span></a></li>

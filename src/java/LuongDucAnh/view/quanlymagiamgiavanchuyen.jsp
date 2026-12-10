@@ -2,7 +2,7 @@
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
-<c:if test="${sessionScope.vaiTro != 'QUANLY'}"><c:redirect url="/view/dangnhap.jsp"/></c:if>
+<c:if test="${sessionScope.vaiTro != 'QUANLY' && sessionScope.vaiTro != 'ADMIN'}"><c:redirect url="/view/dangnhap.jsp"/></c:if>
 <%--
     MÃ GIẢM GIÁ VẬN CHUYỂN - luồng Quản lý sản phẩm (QUANLY) - phần của Lương Đức Anh.
     Servlet: QuanLyMaVanChuyenServlet (/quanlymagiamgiavanchuyen). DAO: MaVanChuyenDAO. Bảng: phieugiamgia_vanchuyen.

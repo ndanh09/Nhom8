@@ -53,7 +53,7 @@
                 align-items:center;
                 padding:0 35px;
                 background:#141414;
-                border-bottom:1px solid #141414;
+                border-bottom:2px solid #c9a227;
                 box-shadow:0 4px 25px rgba(0, 0, 0, 0.4);
                 position:fixed;
                 top:0;
@@ -109,7 +109,7 @@
                 left:0;
                 bottom:0;
                 z-index:999;
-                border-right:1px solid #141414;
+                border-right:2px solid #c9a227;
                 display:flex;
                 flex-direction:column;
                 align-items:center;
@@ -127,7 +127,7 @@
                 justify-content:center;
                 align-items:center;
                 padding:22px 15px;
-                border-bottom:1px solid #141414;
+                border-bottom:2px solid #c9a227;
                 margin-bottom:15px;
                 background:rgba(255,255,255,0.01);
             }
@@ -217,8 +217,8 @@
                 background-color:#f2efe4;
                 border-radius:0;
                 padding:28px;
-                border:1px solid #141414;
-                box-shadow:none;
+                border:2px solid #c9a227;
+                box-shadow:0 8px 30px rgba(40,30,0,0.14);
             }
 
             h2{
@@ -319,7 +319,7 @@
             }
 
             .btn-them{
-                background:#c9a227;
+                background:linear-gradient(135deg, #c9a227, #164a38);
                 color:#000000;
             }
 
@@ -367,7 +367,7 @@
                 background-color:#141414;
                 color:#c9a227;
                 padding:15px 18px;
-                border-bottom:1px solid #141414;
+                border-bottom:2px solid #c9a227;
                 border-right:1px solid rgba(201,162,39,0.2);
                 font-size:11.5px;
                 letter-spacing:0.5px;

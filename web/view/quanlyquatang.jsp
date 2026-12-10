@@ -11,18 +11,18 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
   <style>
     *{box-sizing:border-box}body{margin:0;background:#e7e2d2;color:#1c1b18;font-family:var(--font-body,'Inter',Arial,sans-serif)}
-    .top{position:fixed;z-index:1000;inset:0 0 auto;height:70px;background:#141414;border-bottom:1px solid #141414;display:flex;align-items:center;justify-content:space-between;padding:0 34px;color:#e6c65a}
+    .top{position:fixed;z-index:1000;inset:0 0 auto;height:70px;background:#141414;border-bottom:2px solid #c9a227;display:flex;align-items:center;justify-content:space-between;padding:0 34px;color:#e6c65a}
     .top strong{font:700 20px var(--font-head,Georgia,serif);letter-spacing:1.5px}.top span{font-size:12px;color:#c9a227}
-    .sidebar{position:fixed;z-index:999;top:70px;left:0;bottom:0;width:275px;background:#141414;border-right:1px solid #141414;overflow-y:auto;display:flex;flex-direction:column;align-items:center;box-shadow:5px 0 25px #0008}
+    .sidebar{position:fixed;z-index:999;top:70px;left:0;bottom:0;width:275px;background:#141414;border-right:2px solid #c9a227;overflow-y:auto;display:flex;flex-direction:column;align-items:center;box-shadow:5px 0 25px #0008}
     .sidebar::-webkit-scrollbar{width:5px}.sidebar::-webkit-scrollbar-thumb{background:#29251a;border-radius:0}
-    .sidebar .sidebar-logo{width:100%;display:flex;justify-content:center;align-items:center;padding:22px 15px;border-bottom:1px solid #141414;margin-bottom:15px;background:#ffffff03}
+    .sidebar .sidebar-logo{width:100%;display:flex;justify-content:center;align-items:center;padding:22px 15px;border-bottom:2px solid #c9a227;margin-bottom:15px;background:#ffffff03}
     .sidebar .sidebar-logo img{display:block;width:130px;height:auto;max-width:100%;filter:drop-shadow(0 0 10px #c9a22766);transition:transform .3s}
     .sidebar .sidebar-logo img:hover{transform:scale(1.05)}.sidebar ul{list-style:none;width:100%;padding:0 12px;margin:0}
     .sidebar ul li{margin:0 0 4px}.sidebar ul li a{display:flex;align-items:center;min-width:0;padding:12px 16px;border:1px solid transparent;border-radius:0;color:#a3a3a3;text-decoration:none;white-space:nowrap;font-size:13.5px;font-weight:500;line-height:1.35;transition:all .25s}
     .sidebar ul li a .icon{flex:0 0 22px;width:22px;margin:0 14px 0 0;text-align:center;color:#c9a227;font-size:15px}
     .sidebar ul li a span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .sidebar ul li a:hover{background:#c9a22714;color:#e6c65a;transform:translateX(4px)}
-    .sidebar ul li.active a{background:#c9a227;color:#fff;border-color:#c9a22780;box-shadow:0 4px 15px #0005}
+    .sidebar ul li.active a{background:linear-gradient(135deg,#c9a22733,#c9a2270d);color:#fff;border-color:#c9a22780;box-shadow:0 4px 15px #0005}
     .sidebar ul li.active a .icon,.sidebar ul li a:hover .icon{color:#c9a227;text-shadow:0 0 10px #c9a22780}
     .page{width:calc(100% - 275px);margin:70px 0 0 275px;padding:34px clamp(18px,3vw,44px);max-width:none;min-width:0}
     h1{font:700 30px var(--font-head,Georgia,serif);margin:0 0 6px}.sub{color:#716b5e;margin-bottom:22px}

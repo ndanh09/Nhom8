@@ -11,7 +11,7 @@
 .bf-chip.big .bf-sample { font-size:38px; }
 .bf-swatch { display:inline-block; width:14px; height:14px; border-radius:50%; border:1px solid #888; vertical-align:middle; margin-right:6px; }
 
-.bf-top { background:#f2efe4; border:1px solid #141414; border-radius:0; padding:18px 24px; margin-bottom:22px; box-shadow:none; }
+.bf-top { background:#f2efe4; border:2px solid #c9a227; border-radius:0; padding:18px 24px; margin-bottom:22px; box-shadow:0 8px 30px rgba(40,30,0,0.14); }
 .bf-top-label { font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:#164a38; margin-bottom:12px; }
 .bf-top-body { display:flex; align-items:center; gap:24px; flex-wrap:wrap; }
 .bf-top-name { font-family:var(--font-head); font-size:28px; font-weight:700; color:#141414; }

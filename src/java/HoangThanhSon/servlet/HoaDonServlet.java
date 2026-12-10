@@ -55,8 +55,8 @@ public class HoaDonServlet extends HttpServlet {
             return;
         }
 
-        // Nhân viên xem được mọi hóa đơn: vai trò QUANLY (trang cập nhật trạng thái đơn hàng).
-        boolean isAdmin = AdminGuard.laQuanLy(request);
+        // Nhân viên (QUANLY) và ADMIN xem được mọi hóa đơn.
+        boolean isAdmin = AdminGuard.laAdminHoacQuanLy(request);
         boolean isChuDonHang = email.equalsIgnoreCase(donHang.getMakhachhang());
 
         if (!isAdmin && !isChuDonHang) {

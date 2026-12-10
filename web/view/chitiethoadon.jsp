@@ -66,7 +66,7 @@
                 width:100%;
                 max-width:850px;
                 background:#ffffff;
-                border:1px solid #141414;
+                border:2px solid #c9a227;
                 border-radius:0;
                 padding:40px;
                 box-shadow:0 0 15px rgba(241, 202, 107, 0.2), inset 0 0 10px rgba(241, 202, 107, 0.05);
@@ -193,7 +193,7 @@
                 color:#3a372f;
             }
             .summary div.total {
-                border-top:1px solid #141414;
+                border-top:2px solid #c9a227;
                 margin-top:6px;
                 padding-top:14px;
                 font-size:17px;

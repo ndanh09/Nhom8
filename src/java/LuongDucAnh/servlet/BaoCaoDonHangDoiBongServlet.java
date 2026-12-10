@@ -25,7 +25,7 @@ public class BaoCaoDonHangDoiBongServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        if (!AdminGuard.kiemTraQuanLy(request, response)) {
+        if (!AdminGuard.kiemTraAdminHoacQuanLy(request, response)) {
             return;
         }
 

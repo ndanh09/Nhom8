@@ -8,30 +8,32 @@ import java.io.IOException;
 /**
  * Phân quyền khu quản trị theo 3 VAI TRÒ (lưu ở session "vaiTro"):
  *
- *  - ADMIN    : trang admin (/qtv), xem thiết kế áo đã lưu + lịch sử thiết kế (/lichsuthietke, chỉ xem),
- *               quản lý video giới thiệu sản phẩm (/quanlyvideo), báo cáo đánh giá + tài khoản vi phạm (/quanlybaocaodanhgia, /quanlycanhcao),
- *               yêu thích theo tài khoản, quản lý Top sản phẩm yêu thích,
- *               quản lý vận chuyển, quản lý nhân viên bán hàng, quản lý nhân sự và lương, quản lý banner, quản lý bài đăng (/quanlybaidang),
- *               quản lý chất lượng đầu ra (/quanlychatluongdaura),
- *               quản lý thanh toán online (/quanlythanhtoanonline).
- *  - QUANLY   : quản lý sản phẩm (+ size), quản lý thiết kế màu áo của khách (/quanlythietkemauao, duyệt đơn áo thiết kế),
- *               quản lý nhà phân phối (/quanlynhaphanphoi), quản lý quà tặng kèm (/quanlyquatang),
- *               kiểm tra bố cục & vùng in (/kiemtrabocuc), quản lý đơn hàng, quản lý kho hàng,
- *               quản lý doanh thu (/doanhthuservlet),
- *               quản lý mã giảm giá, cập nhật trạng thái đơn hàng; quản lý phụ kiện (/quanlyphukien) và
- *               quản lý Flash Sale (/quanlyflashsale) là các tab "Phụ kiện" / "Flash Sale" ngay trong
- *               luồng Quản lý sản phẩm; In áo theo yêu cầu (/quanlyinan) và
- *               Báo cáo font chữ & mẫu in (/baocaofontin).
+ *  - ADMIN    : trang admin (/qtv) + 14 chức năng RIÊNG của admin (QUANLY/CSKH không vào được):
+ *               quản trị viên, yêu thích theo tài khoản (/quanlyyeuthichtaikhoan), quản lý thông tin khách hàng,
+ *               lịch sử thiết kế áo (/lichsuthietke, chỉ xem), quản lý nhân viên bán hàng, quản lý ca làm,
+ *               quản lý nhân sự và lương, quản lý banner, quản lý bài đăng, video giới thiệu,
+ *               báo cáo đánh giá + tài khoản vi phạm (/quanlybaocaodanhgia, /quanlycanhcao),
+ *               quản lý chất lượng đầu ra, quản lý thanh toán online.
+ *               Ngoài ra ADMIN CŨNG vào được toàn bộ nhóm chức năng DÙNG CHUNG bên dưới.
  *
- *  - CSKH     : chăm sóc khách hàng (luồng riêng, email chamsockhachhang@gmail.com): quản lý trò chuyện
- *               (/quanlytrochuyen) và khiếu nại đơn hàng (/quanlykhieunai, dùng chung với QUANLY).
+ *  - QUANLY   : NHÂN VIÊN bán hàng. Vào được nhóm chức năng DÙNG CHUNG (ADMIN + QUANLY):
+ *               sản phẩm, phụ kiện, size, Top sản phẩm yêu thích; Flash Sale, mã giảm giá (+ mã vận chuyển), quà tặng kèm;
+ *               nhập hàng, nhà phân phối, kho hàng; đơn hàng, trạng thái đơn hàng, hóa đơn;
+ *               vận chuyển, đổi trả, khiếu nại; thiết kế áo CLB, thiết kế mẫu áo, kiểm tra bố cục & vùng in, in áo,
+ *               báo cáo font chữ & mẫu in, tổng hợp đồng phục; doanh thu + các báo cáo đơn hàng
+ *               (theo mẫu áo, tỷ lệ đơn, theo đội bóng); quản lý đánh giá; trò chuyện với khách hàng.
+ *               Dùng kiemTraAdminHoacQuanLy.
  *
- * Muốn chuyển một trang sang vai trò khác: đổi lời gọi kiemTraAdmin / kiemTraQuanLy
- * ở servlet đó và đổi nhãn menu tương ứng trong JSP (c:if vaiTro).
+ *  - CSKH     : chăm sóc khách hàng (luồng riêng, email chamsockhachhang@gmail.com): chỉ vào trò chuyện
+ *               với khách (/quanlytrochuyen) và khiếu nại đơn hàng (/quanlykhieunai). Hai trang này dùng chung cho
+ *               CẢ 3 vai trò (kiemTraAdminQuanLyHoacCskh).
  *
- * Session "isAdmin" vẫn được đặt = true cho CẢ 2 vai trò, nghĩa là "đang đăng nhập khu
+ * Muốn chuyển một trang sang vai trò khác: đổi lời gọi kiemTraAdmin / kiemTraAdminHoacQuanLy / ...
+ * ở servlet đó và đổi nhãn menu tương ứng trong web/view/_admin_sidebar.jsp (c:if vaiTro).
+ *
+ * Session "isAdmin" vẫn được đặt = true cho CẢ 3 vai trò, nghĩa là "đang đăng nhập khu
  * quản trị (không phải khách hàng)" - header/footer/chatbot dùng cờ này. Quyền vào từng
- * trang quản trị phải kiểm tra bằng vai trò (kiemTraAdmin / kiemTraQuanLy), không dùng isAdmin.
+ * trang quản trị phải kiểm tra bằng vai trò (kiemTra...), không dùng isAdmin.
  */
 public final class AdminGuard {
 
@@ -145,6 +147,18 @@ public final class AdminGuard {
         return CSKH.equals(vaiTroHienTai(request));
     }
 
+    /** ADMIN hoặc QUANLY (nhân viên): nhóm chức năng DÙNG CHUNG. Dùng cho các API JSON/AJAX không được chuyển hướng. */
+    public static boolean laAdminHoacQuanLy(HttpServletRequest request) {
+        String vt = vaiTroHienTai(request);
+        return ADMIN.equals(vt) || QUANLY.equals(vt);
+    }
+
+    /** Một trong 3 vai trò (ADMIN / QUANLY / CSKH): trò chuyện với khách và khiếu nại. */
+    public static boolean laAdminQuanLyHoacCskh(HttpServletRequest request) {
+        String vt = vaiTroHienTai(request);
+        return ADMIN.equals(vt) || QUANLY.equals(vt) || CSKH.equals(vt);
+    }
+
     /**
      * @return true nếu đúng vai trò. Nếu không: chưa đăng nhập -> về trang đăng nhập;
      * đã đăng nhập vai trò khác -> về trang chủ của vai trò đó. Trả về false (servlet
@@ -198,6 +212,20 @@ public final class AdminGuard {
             return true;
         }
         response.sendRedirect(request.getContextPath() + (vt == null ? "/view/dangnhap.jsp" : trangChu(vt)));
+        return false;
+    }
+
+    /**
+     * Trang dùng chung cho CẢ 3 vai trò ADMIN, QUANLY và CSKH (trò chuyện với khách /quanlytrochuyen,
+     * khiếu nại /quanlykhieunai). Chưa đăng nhập khu quản trị -> trang đăng nhập.
+     */
+    public static boolean kiemTraAdminQuanLyHoacCskh(HttpServletRequest request, HttpServletResponse response)
+            throws IOException {
+        String vt = vaiTroHienTai(request);
+        if (ADMIN.equals(vt) || QUANLY.equals(vt) || CSKH.equals(vt)) {
+            return true;
+        }
+        response.sendRedirect(request.getContextPath() + "/view/dangnhap.jsp");
         return false;
     }
 }

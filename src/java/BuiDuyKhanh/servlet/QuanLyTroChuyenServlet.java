@@ -35,7 +35,7 @@ public class QuanLyTroChuyenServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         if ("poll".equals(req.getParameter("action"))) {   // trang chat gọi định kỳ: có tin mới chưa?
-            if (!AdminGuard.laCskh(req)) {
+            if (!AdminGuard.laAdminQuanLyHoacCskh(req)) {
                 resp.sendError(HttpServletResponse.SC_UNAUTHORIZED);
                 return;
             }
@@ -50,7 +50,7 @@ public class QuanLyTroChuyenServlet extends HttpServlet {
             resp.getWriter().write("{\"sig\":" + sig + "}");
             return;
         }
-        if (!AdminGuard.kiemTraCskh(req, resp)) return;
+        if (!AdminGuard.kiemTraAdminQuanLyHoacCskh(req, resp)) return;
         req.setCharacterEncoding("UTF-8");
         String keyword = req.getParameter("keyword");
         int id = parseId(req.getParameter("id"));
@@ -81,7 +81,7 @@ public class QuanLyTroChuyenServlet extends HttpServlet {
 
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        if (!AdminGuard.kiemTraCskh(req, resp)) return;
+        if (!AdminGuard.kiemTraAdminQuanLyHoacCskh(req, resp)) return;
         req.setCharacterEncoding("UTF-8");
         String action = req.getParameter("action");
         String keyword = req.getParameter("keyword");

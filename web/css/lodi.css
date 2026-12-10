@@ -12,7 +12,7 @@
   --text:#1c1b18;
   --muted:#7d7a70;
   --line:#e6dfcd;
-  --gold-grad:#c9a227;
+  --gold-grad:linear-gradient(135deg,#e6c65a 0%,#c9a227 55%,#b08d1c 100%);
 }
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:var(--font-body);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;color:var(--text);background:var(--bg);line-height:1.5}
@@ -56,7 +56,7 @@ nav a:hover,nav a.active{color:var(--gold);border-bottom-color:var(--gold)}
 .banner .slide.active .caption>:nth-child(4){transition-delay:.8s}
 .banner .caption{position:absolute;left:96px;top:50%;transform:translateY(-50%);color:#fff;max-width:470px}
 .banner .caption .eyebrow{display:block;font-size:12px;letter-spacing:6px;color:var(--gold);margin-bottom:12px}
-.banner .caption h2{font-size:38px;line-height:1.3;padding-top:6px;overflow:visible;margin-bottom:12px;background:#c9a227;-webkit-background-clip:text;background-clip:text;color:transparent}
+.banner .caption h2{font-size:38px;line-height:1.3;padding-top:6px;overflow:visible;margin-bottom:12px;background:linear-gradient(135deg,#fff 0%,#e6c65a 60%,#c9a227 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .banner .caption p{color:#d8d5cb;margin-bottom:6px}
 .banner .caption a{display:inline-block;margin-top:14px;background:var(--gold-grad);color:#1b1405;font-weight:bold;letter-spacing:1px;padding:11px 28px;border-radius:0}
 .banner .caption a:hover{filter:brightness(1.08)}

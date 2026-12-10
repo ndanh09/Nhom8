@@ -43,7 +43,7 @@
 <c:set var="muaNgay" value="${not empty sessionScope.muaNgayGio and fn:length(sessionScope.listCart) == 1 and sessionScope.listCart[0].magiohang == sessionScope.muaNgayGio}"/>
 <c:choose>
 <c:when test="${muaNgay}">
-<div style="background:#141414;border-bottom:1px solid #141414;padding:12px 0;">
+<div style="background:#141414;border-bottom:2px solid #c9a227;padding:12px 0;">
   <div style="max-width:1100px;margin:0 auto;padding:0 20px;display:flex;align-items:center;justify-content:space-between;">
     <a href="${pageContext.request.contextPath}/view/trangchu.jsp" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:#e6c65a;font-weight:700;letter-spacing:2px;">
       <img src="${pageContext.request.contextPath}/image/logo.png" alt="LODI" style="height:40px" onerror="this.style.display='none'">LODI

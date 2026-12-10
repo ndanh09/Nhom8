@@ -27,12 +27,12 @@
 
             /* WRAPPER & SIDEBAR */
             .wrapper { display:flex; margin-top:70px; min-height:calc(100vh - 70px); position:relative; z-index:1; width:100%; }
-            .sidebar { width:275px; flex-shrink:0; background-color:#141414; position:fixed; top:70px; left:0; bottom:0; z-index:999; border-right:1px solid #141414; display:flex; flex-direction:column; align-items:center; box-shadow:5px 0 25px rgba(0,0,0,0.5); overflow-y:auto; }
+            .sidebar { width:275px; flex-shrink:0; background-color:#141414; position:fixed; top:70px; left:0; bottom:0; z-index:999; border-right:2px solid #c9a227; display:flex; flex-direction:column; align-items:center; box-shadow:5px 0 25px rgba(0,0,0,0.5); overflow-y:auto; }
             .sidebar::-webkit-scrollbar { width:5px; }
             .sidebar::-webkit-scrollbar-thumb { background:#141414; border-radius:0; }
             .sidebar::-webkit-scrollbar-thumb:hover { background:#c9a227; }
 
-            .sidebar-logo { width:100%; display:flex; justify-content:center; align-items:center; padding:22px 15px; border-bottom:1px solid #141414; margin-bottom:15px; background:rgba(255,255,255,0.01); }
+            .sidebar-logo { width:100%; display:flex; justify-content:center; align-items:center; padding:22px 15px; border-bottom:2px solid #c9a227; margin-bottom:15px; background:rgba(255,255,255,0.01); }
             .sidebar-logo img { max-width:130px; transition:transform 0.3s ease; filter:drop-shadow(0px 0px 10px rgba(201,162,39,0.4)); }
             .sidebar-logo img:hover { transform:scale(1.05); }
 
@@ -50,11 +50,11 @@
             .container-fluid-custom { display:flex; flex-direction:column; gap:35px; }
 
             /* CARD & TABLE SECTIONS */
-            .card-body-custom { background-color:#f2efe4; border-radius:0; padding:28px; border:1px solid #141414; box-shadow:none; }
+            .card-body-custom { background-color:#f2efe4; border-radius:0; padding:28px; border:2px solid #c9a227; box-shadow:0 8px 30px rgba(40,30,0,0.14); }
             h2.page-heading { font-family:var(--font-head); font-size:32px; color:#1c1b18; letter-spacing:1px; text-transform:uppercase; margin-bottom:25px; background:none; -webkit-background-clip:text; -webkit-text-fill-color:#141414; }
 
             /* BUTTONS */
-            .btn-primary { background:#c9a227 !important; color:#000000 !important; border:none !important; border-radius:0; padding:11px 20px; font-size:12.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; transition:all 0.3s ease; box-shadow:0 4px 15px rgba(201,162,39,0.3); }
+            .btn-primary { background:linear-gradient(135deg, #c9a227, #164a38) !important; color:#000000 !important; border:none !important; border-radius:0; padding:11px 20px; font-size:12.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; transition:all 0.3s ease; box-shadow:0 4px 15px rgba(201,162,39,0.3); }
             .btn-primary:hover { opacity:0.9; transform:translateY(-2px); box-shadow:0 6px 20px rgba(201,162,39,0.4); }
             .btn-outline-warning { background:transparent !important; color:#164a38 !important; border:1px solid #c9a227 !important; border-radius:0; font-weight:600; font-size:12px; padding:8px 14px; transition:all 0.2s ease; }
             .btn-outline-warning:hover { background:rgba(201,162,39,0.1) !important; color:#164a38 !important; }
@@ -65,9 +65,9 @@
             .btn-outline-secondary { background:#e4dfd0 !important; border:1px solid rgba(0,0,0,.10) !important; color:#1c1b18 !important; border-radius:0; font-size:13px; }
 
             /* TABLES */
-            .table-responsive-custom { border-radius:0; overflow:hidden; border:1px solid #141414; background-color:#f2efe4; box-shadow:none; margin-top:20px; }
+            .table-responsive-custom { border-radius:0; overflow:hidden; border:2px solid #c9a227; background-color:#f2efe4; box-shadow:0 8px 30px rgba(40,30,0,0.14); margin-top:20px; }
             table { width:100%; border-collapse:collapse; margin:0 !important; }
-            table th { background-color:#141414 !important; color:#c9a227 !important; padding:15px 18px !important; text-transform:uppercase; font-size:11.5px !important; letter-spacing:0.5px; border-bottom:1px solid #141414 !important; border-right:1px solid rgba(201,162,39,0.2) !important; text-align:center; }
+            table th { background-color:#141414 !important; color:#c9a227 !important; padding:15px 18px !important; text-transform:uppercase; font-size:11.5px !important; letter-spacing:0.5px; border-bottom:2px solid #c9a227 !important; border-right:1px solid rgba(201,162,39,0.2) !important; text-align:center; }
             table th:last-child { border-right:none !important; }
             table td { background-color:transparent !important; color:#1c1b18 !important; padding:15px 18px !important; text-align:center; vertical-align:middle; font-size:13px; border-bottom:1px solid rgba(201,162,39,0.2) !important; border-right:1px solid rgba(201,162,39,0.15) !important; white-space:nowrap; }
             table td:last-child { border-right:none !important; }
@@ -80,8 +80,8 @@
             .badge.bg-danger { background:rgba(239, 68, 68, 0.1) !important; color:#b3261e !important; border:1px solid rgba(239, 68, 68, 0.4); }
 
             /* MODALS */
-            .modal-content { background-color:#f2efe4; border:1px solid #141414; border-radius:0; box-shadow:0 10px 40px rgba(40,30,0,0.14); color:#1c1b18; }
-            .modal-header { background:#141414; border-bottom:1px solid #141414; padding:18px 25px; }
+            .modal-content { background-color:#f2efe4; border:2px solid #c9a227; border-radius:0; box-shadow:0 10px 40px rgba(40,30,0,0.14); color:#1c1b18; }
+            .modal-header { background:#141414; border-bottom:2px solid #c9a227; padding:18px 25px; }
             .modal-title { color:#164a38; font-family:var(--font-head); font-size:20px; font-weight:700; text-transform:uppercase; letter-spacing:1px; }
             .modal-body { background:#f2efe4; padding:25px; }
             .modal-footer { background:#f2efe4; border-top:1px solid rgba(201,162,39,0.3); padding:15px 25px; }

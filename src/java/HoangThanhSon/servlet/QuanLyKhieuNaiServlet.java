@@ -54,7 +54,7 @@ public class QuanLyKhieuNaiServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        if (!AdminGuard.kiemTraCskhHoacQuanLy(request, response)) {
+        if (!AdminGuard.kiemTraAdminQuanLyHoacCskh(request, response)) {
             return;
         }
         if ("chitiet".equals(lam(request.getParameter("action")))) {
@@ -189,7 +189,7 @@ public class QuanLyKhieuNaiServlet extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        if (!AdminGuard.kiemTraCskhHoacQuanLy(request, response)) {
+        if (!AdminGuard.kiemTraAdminQuanLyHoacCskh(request, response)) {
             return;
         }
         request.setCharacterEncoding("UTF-8");

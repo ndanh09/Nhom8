@@ -22,7 +22,7 @@ public class quanlykhachhangservlet extends HttpServlet {
             throws ServletException, IOException {
 
         // FIX: trang admin phải đăng nhập admin mới được vào/thao tác.
-        if (!AdminGuard.kiemTraQuanLy(request, response)) {
+        if (!AdminGuard.kiemTraAdminHoacQuanLy(request, response)) {
             return;
         }
 
@@ -117,7 +117,7 @@ public class quanlykhachhangservlet extends HttpServlet {
             throws ServletException, IOException {
 
         // FIX: trang admin phải đăng nhập admin mới được vào/thao tác.
-        if (!AdminGuard.kiemTraQuanLy(request, response)) {
+        if (!AdminGuard.kiemTraAdminHoacQuanLy(request, response)) {
             return;
         }
 

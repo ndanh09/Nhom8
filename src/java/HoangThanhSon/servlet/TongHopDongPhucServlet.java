@@ -62,7 +62,7 @@ public class TongHopDongPhucServlet extends HttpServlet {
 
         if (ajax == null) {
             // Trang giao diện: chưa đăng nhập -> trang đăng nhập; vai trò khác -> trang chủ của vai trò đó.
-            if (!AdminGuard.kiemTraQuanLy(request, response)) {
+            if (!AdminGuard.kiemTraAdminHoacQuanLy(request, response)) {
                 return;
             }
             response.setHeader("Cache-Control", "no-store");
@@ -70,8 +70,8 @@ public class TongHopDongPhucServlet extends HttpServlet {
             return;
         }
 
-        // API JSON: cùng điều kiện QUANLY nhưng trả 401 JSON thay vì chuyển hướng HTML.
-        if (!AdminGuard.laQuanLy(request)) {
+        // API JSON: cùng điều kiện ADMIN hoặc QUANLY nhưng trả 401 JSON thay vì chuyển hướng HTML.
+        if (!AdminGuard.laAdminHoacQuanLy(request)) {
             guiJson(response, HttpServletResponse.SC_UNAUTHORIZED, loiJson("Chưa đăng nhập hoặc không đủ quyền."));
             return;
         }

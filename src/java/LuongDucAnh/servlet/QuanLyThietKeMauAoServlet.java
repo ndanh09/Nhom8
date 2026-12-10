@@ -34,7 +34,7 @@ public class QuanLyThietKeMauAoServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        if (!AdminGuard.kiemTraQuanLy(request, response)) {
+        if (!AdminGuard.kiemTraAdminHoacQuanLy(request, response)) {
             return;
         }
         // Endpoint nhẹ cho 4 thẻ thống kê: trang gọi định kỳ để số tự nhảy (không cần tải lại trang)
@@ -74,7 +74,7 @@ public class QuanLyThietKeMauAoServlet extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        if (!AdminGuard.kiemTraQuanLy(request, response)) {
+        if (!AdminGuard.kiemTraAdminHoacQuanLy(request, response)) {
             return;
         }
         request.setCharacterEncoding("UTF-8");
