@@ -1,0 +1,6 @@
+CHỨC NĂNG THIẾT KẾ MÀU ÁO - gói riêng (khách hàng + QLSP)
+- Cấu trúc thư mục giống hệt dự án: chép đè vào dự án NetBeans đúng đường dẫn rồi Clean and Build.
+- SQL: chạy thietkemau_TONG.sql (1 file là đủ: bảng thiết kế, mua áo + áo nền 6 size S-XXXL, duyệt đơn). Chạy lại an toàn.
+- Khách hàng: thietkemauao.jsp, ThietKeMauAoServlet, _thietkemau_dong.jspf, lodi-thietkemau.js/css.
+- QLSP: quanlythietkemauao.jsp, QuanLyThietKeMauAoServlet, ThietKeMauAoDAO (duyệt / từ chối đơn, thống kê tự nhảy).
+- File ở thư mục của người khác (HoangThanhSon, NguyenXuanLoc, NguyenDucAnh, BuiDuyKhanh) là chỗ nối chức năng vào giỏ / đơn / cập nhật trạng thái.

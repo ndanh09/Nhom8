@@ -1,0 +1,9 @@
+<%@page contentType="text/html" pageEncoding="UTF-8"%>
+<%@taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core"%>
+<%@page import="util.CsrfToken"%>
+<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quên mật khẩu - LODI</title><link rel="stylesheet" href="${pageContext.request.contextPath}/css/fonts.css"><link rel="stylesheet" href="${pageContext.request.contextPath}/css/lodi.css"><link rel="stylesheet" href="${pageContext.request.contextPath}/css/lodi-extra.css"></head><body>
+<jsp:include page="_lodi_header.jsp"><jsp:param name="active" value=""/></jsp:include>
+<main class="container"><div class="form-box"><h2>Quên mật khẩu</h2><p class="form-intro">Nhập Gmail đăng ký để nhận mã xác thực đặt lại mật khẩu.</p>
+<c:if test="${not empty error}"><div class="alert error" style="display:flex">${error}</div></c:if><c:if test="${not empty message}"><div class="alert" style="display:flex">${message}</div></c:if>
+<form action="${pageContext.request.contextPath}/sendotp" method="post" id="forgotForm"><input type="hidden" name="csrfToken" value="<%= CsrfToken.getOrCreate(request) %>"><div class="field"><label for="email">Địa chỉ Gmail <span class="req">*</span></label><input id="email" name="email" type="email" placeholder="email@gmail.com" required autocomplete="email" pattern="[A-Za-z0-9._%+-]+@gmail\.com" maxlength="100"></div><button type="submit" class="btn" id="sendButton">Gửi mã OTP</button></form>
+<p class="note"><a href="${pageContext.request.contextPath}/view/dangnhap.jsp">Quay lại đăng nhập</a></p></div></main><jsp:include page="_lodi_footer.jsp"/><script>document.getElementById('forgotForm').addEventListener('submit',function(){var b=document.getElementById('sendButton');b.disabled=true;b.textContent='Đang gửi mã…'});</script></body></html>

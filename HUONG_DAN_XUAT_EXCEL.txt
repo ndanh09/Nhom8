@@ -1,0 +1,12 @@
+XUAT LICH SU DON HANG RA EXCEL
+
+Goi nay gom servlet, DAO, model, trang lich su don hang, smoke test va thu vien Apache POI/JDBC can thiet.
+
+Tich hop:
+1. Giai nen tai thu muc goc project va giu nguyen cau truc src/java, web, test, lib.
+2. Trang web/view/donhang.jsp trong goi la trang day du. Neu project dich co thay doi rieng, ghep nut "Xuat lich su Excel" voi href /xuatlichsudonhang thay vi ghi de ca trang.
+3. Them cac JAR POI trong web/WEB-INF/lib vao javac.classpath, web-module-libraries va phan copy JAR vao WAR (xem cac tep additions trong nbproject/).
+4. Project dich can co connect.dbconnect, model.DonHang, model.TrangThai, modeldao.DonHangDAO, modeldao.TrangThaiDAO va cac bang donhang/trangthai/nguoidung. Khong can migration rieng cho chuc nang xuat.
+5. Servlet chi xuat du lieu cua email khach hang trong session. Dang nhap truoc, sau do truy cap /xuatlichsudonhang.
+
+Luu y: Tong don duoc lap lai tren moi dong san pham; khong cong truc tiep cot tong don khi tong hop. Trang thai thanh toan online hien neu bang thanhtoan_online ton tai; COD duoc ghi chu theo du lieu he thong hien co.

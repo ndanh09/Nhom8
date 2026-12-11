@@ -1,0 +1,2 @@
+util.AvatarStorage
+util.AvatarStorage$AvatarException

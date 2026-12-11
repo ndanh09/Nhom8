@@ -1,0 +1,6 @@
+GOI RIENG CHUC NANG: QUAN LY NHA PHAN PHOI AO (Nike, Adidas, Puma...) - Luong Duc Anh
+Cach dung: giai nen DE LEN du an SD22333_JAV102_Nhom8 (cac file giu nguyen duong dan), roi chay migration_nhaphanphoi.sql.
+ - FILE MOI  : src/java/LuongDucAnh/*, web/view/quanlynhaphanphoi.jsp, web/css/lodi-nhaphanphoi.css, migration_nhaphanphoi.sql
+ - FILE SUA  : web/view/_admin_sidebar.jsp, web/view/_sp_tabs.jsp (them menu/tab), Kho hang (NguyenDucAnh: model/dao/servlet/jsp + web/view/quanlykhohang.jsp),
+               HoangThanhSon/servlet/QuanLyNhapHangServlet.java (goi y nha cung cap)
+Chi tiet: src/java/LuongDucAnh/khac/HUONG_DAN_NHAPHANPHOI.md

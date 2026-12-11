@@ -1,0 +1,2 @@
+servlet.QuanLyNhapHangServlet
+servlet.QuanLyNhapHangServlet$FormLai

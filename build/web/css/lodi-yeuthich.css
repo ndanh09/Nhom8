@@ -1,0 +1,42 @@
+/* ===== YÊU THÍCH (nút tim, mục Top áo yêu thích, trang Yêu thích) ===== */
+.card{position:relative}
+.fav-btn{border:1px solid var(--line);background:#fff;color:#8f8b7d;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.2s;font-family:inherit}
+.card .fav-btn{position:absolute;top:10px;right:10px;z-index:5;width:36px;height:36px;border-radius:50%;font-size:18px;line-height:1;background:rgba(255,255,255,.92);box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.card .fav-btn:hover,.fav-btn.fav-wide:hover{color:#c0392b;transform:scale(1.06)}
+.fav-btn.on{color:#c0392b;border-color:#e8b4ae;background:#fff}
+.fav-btn[disabled]{opacity:.6;cursor:wait}
+.fav-btn.fav-wide{position:static;width:auto;height:auto;border-radius:0;padding:12px 20px;font-size:14px;font-weight:bold;gap:8px;margin-left:8px;display:inline-flex;vertical-align:middle}
+.fav-btn.fav-wide .fav-icon{font-size:18px}
+.rank-badge{position:absolute;top:10px;left:10px;z-index:3;min-width:34px;height:34px;padding:0 8px;border-radius:0;background:var(--gold-grad);color:#1b1405;font-weight:bold;display:flex;align-items:center;justify-content:center;font-size:14px;box-shadow:0 4px 10px rgba(0,0,0,.25)}
+.rank-badge.top1{background:linear-gradient(135deg,#f6e27a,#c9a227 60%,#164a38)}
+.card .love{font-size:13px;color:#a12a2a;font-weight:600;margin:2px 0 8px}
+.card .love .fav-count{font-weight:bold}
+.pin-tag{position:absolute;bottom:10px;left:10px;z-index:3;background:var(--ink);color:var(--gold);font-size:10px;letter-spacing:1px;padding:3px 8px;border-radius:0;font-weight:bold}
+.fav-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.fav-head p{color:var(--muted);margin:0 0 6px}
+
+/* ===== ĐÁNH GIÁ SAO (dải sao ở Top trang chủ + trang "Đánh giá sản phẩm đã mua") ===== */
+/* Dải sao chỉ đọc: --p = % sao tô vàng (4.7 sao -> 94%) */
+.stars{--p:0%;display:inline-block;font-size:17px;line-height:1;letter-spacing:2px;color:transparent;background:linear-gradient(90deg,#d9a21b var(--p),#d8d3c4 var(--p));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;vertical-align:middle}
+.card .rate{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:13px;color:var(--muted);margin:2px 0 8px}
+.card .rate b{color:var(--ink);font-size:14px}
+.rv-intro{color:var(--muted);margin:-6px 0 20px}
+.rv-item{display:flex;gap:18px;align-items:flex-start;background:#fff;border:1px solid var(--line,#e6dfcd);border-radius:0;padding:16px;margin-bottom:16px;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+.rv-item.rv-focus{border-color:var(--gold,#c9a227);box-shadow:0 0 0 3px rgba(201,162,39,.25)}
+.rv-thumb img{width:96px;height:96px;object-fit:cover;border-radius:0;border:1px solid var(--line,#e6dfcd);background:#f4efe3;display:block}
+.rv-body{flex:1;min-width:0}
+.rv-body h3{margin:0 0 4px;font-size:16px}
+.rv-body h3 a{color:inherit;text-decoration:none}
+.rv-sub{font-size:12.5px;color:var(--muted);margin-bottom:8px}
+.rv-current{font-size:13.5px;margin-bottom:10px}
+.rv-current b{color:var(--ink)}
+.rv-form textarea{width:100%;box-sizing:border-box;margin:8px 0 10px;padding:10px 12px;border:1px solid var(--line,#e6dfcd);border-radius:0;font:inherit;font-size:13.5px;resize:vertical}
+.rv-form .btn{width:auto;display:inline-block;padding:10px 22px}
+/* Chọn sao: 5 radio xếp ngược trong DOM (5..1) + flex row-reverse để tô vàng từ trái sang phải mà không cần JS */
+.star-input{position:relative;display:inline-flex;flex-direction:row-reverse}
+.star-input input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.star-input label{font-size:32px;line-height:1;padding:0 3px;color:#d8d3c4;cursor:pointer;transition:color .15s}
+.star-input input:checked~label,.star-input label:hover,.star-input label:hover~label{color:#d9a21b}
+.star-input input:focus-visible+label{outline:2px solid var(--gold,#c9a227);border-radius:0}
+.rv-empty{text-align:center;color:var(--muted);padding:40px 0}
+@media(max-width:600px){.rv-item{flex-direction:column}}

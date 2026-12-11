@@ -1,0 +1,49 @@
+# Compiled class file
+*.class
+
+# Log file
+*.log
+
+# BlueJ files
+*.ctxt
+
+# Mobile Tools for Java (J2ME)
+.mtj.tmp/
+
+# Package Files #
+*.jar
+# Runtime libraries required by the Ant web project
+!/lib/jakarta.servlet.jsp.jstl-3.0.1.jar
+!/lib/jakarta.servlet.jsp.jstl-api-3.0.0.jar
+!/lib/mssql-jdbc-13.4.0.jre11.jar
+!/lib/jakarta.mail-api-2.1.5.jar
+!/lib/angus-mail-2.0.5.jar
+!/lib/jakarta.activation-api-2.1.4.jar
+!/lib/angus-activation-2.0.3.jar
+*.war
+*.nar
+*.ear
+*.zip
+*.tar.gz
+*.rar
+
+# virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
+hs_err_pid*
+replay_pid*
+
+# Local database connection - do not sync
+/src/java/**/connect/
+/dist/
+# Apache POI (xuất lịch sử đơn hàng ra Excel)
+!/web/WEB-INF/lib/poi-5.4.1.jar
+!/web/WEB-INF/lib/poi-ooxml-5.4.1.jar
+!/web/WEB-INF/lib/poi-ooxml-lite-5.4.1.jar
+!/web/WEB-INF/lib/xmlbeans-5.3.0.jar
+!/web/WEB-INF/lib/commons-compress-1.27.1.jar
+!/web/WEB-INF/lib/commons-io-2.18.0.jar
+!/web/WEB-INF/lib/curvesapi-1.08.jar
+!/web/WEB-INF/lib/log4j-api-2.24.3.jar
+!/web/WEB-INF/lib/commons-collections4-4.4.jar
+!/web/WEB-INF/lib/commons-codec-1.18.0.jar
+!/web/WEB-INF/lib/commons-math3-3.6.1.jar
+!/web/WEB-INF/lib/SparseBitSet-1.3.jar

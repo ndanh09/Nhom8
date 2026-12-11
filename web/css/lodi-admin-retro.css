@@ -1,0 +1,45 @@
+/* =====================================================================
+   LODI SPORT — giao diện trang quản trị (đồng bộ với trang khách)
+   Nạp từ _admin_sidebar.jsp nên mọi trang admin / quản lý / CSKH đều dùng.
+   Chỉ đổi màu, font, góc vuông, viền đen — KHÔNG đụng bố cục hay chức năng.
+   ===================================================================== */
+body{background:#f4efe3!important;font-family:'Inter',system-ui,sans-serif}
+body::before{display:none!important}
+
+/* thanh tiêu đề trên cùng */
+body .header{background:#f4efe3!important;border-bottom:1px solid #141414!important;box-shadow:none!important}
+body .header .header-title,body .header .title-page{font-family:'Barlow Condensed','Arial Narrow',sans-serif!important;font-style:italic;font-weight:800!important;text-transform:uppercase;font-size:30px!important;letter-spacing:0!important;color:#141414!important;text-shadow:none!important;line-height:1}
+body .header .header-admin,body .header .user{background:#164a38!important;color:#fff!important;border:1px solid #141414!important;border-radius:0!important;box-shadow:none!important;font-size:11px!important;font-weight:600!important;letter-spacing:.02em}
+body .header .header-admin i,body .header .user i{color:#c9a227!important}
+
+/* tiêu đề mục trong trang */
+body .title-line,body .panel-title,body .main-content h1,body .main-content h2{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-style:italic;font-weight:800;text-transform:uppercase;color:#141414}
+body .title-line{font-size:26px;letter-spacing:0;border-color:#141414}
+
+/* khối nội dung: góc vuông + viền đen mảnh */
+body .container :is(.table-container,.list-section,.stat,.form-box,.form-section,.panel,.box,.card){border-radius:0!important;border:1px solid #141414!important;box-shadow:none!important;background:#fbf8f0!important}
+
+/* bảng */
+body table{border-radius:0!important}
+body table thead th,body table th{background:#164a38!important;color:#fff!important;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:10px!important;letter-spacing:.08em;text-transform:uppercase;font-weight:500!important;border-color:#164a38!important}
+body table tbody tr:hover td{background:#efe9d8!important}
+
+/* nút */
+body :is(.btn,.btn-them,.btn-sua,.btn-xoa,.btn-update,.btn-action,.btn-mokhoa,.btn-wide,.act){border-radius:0!important;font-weight:600!important;box-shadow:none!important}
+body :is(.btn-them,.btn-update,.btn-wide){background:#c9a227!important;color:#141414!important;border:1px solid #141414!important}
+body :is(.btn-them,.btn-update,.btn-wide):hover{background:#141414!important;color:#c9a227!important}
+
+/* ô nhập */
+body :is(input[type=text],input[type=email],input[type=password],input[type=number],input[type=tel],input[type=date],input[type=search],input[type=datetime-local],select,textarea){border-radius:0!important;border:1px solid #141414!important;background:#fbf8f0!important}
+body :is(input,select,textarea):focus{outline:2px solid #164a38!important;outline-offset:0;background:#fff!important}
+
+/* nhãn trạng thái */
+body :is(.badge,.badge-khoa,.badge-hoatdong,.badge-qtv,.badge-kh,.badge-top,.badge-pin,.badge-muted,.badge-hide){border-radius:0!important;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:10px!important;letter-spacing:.04em;text-transform:uppercase}
+
+/* hóa đơn + trang demo GHN (không có sidebar) */
+body .header .role-title{font-family:'Barlow Condensed','Arial Narrow',sans-serif!important;font-style:italic;font-weight:800!important;text-transform:uppercase;font-size:28px!important;color:#141414!important;letter-spacing:0!important}
+body .header .actions a,body .header .actions button{border-radius:0!important;background:#c9a227!important;color:#141414!important;border:1px solid #141414!important;font-weight:600!important;box-shadow:none!important}
+body .header .actions a:hover,body .header .actions button:hover{background:#141414!important;color:#c9a227!important}
+body .box{border-radius:0!important;border:1px solid #141414!important;box-shadow:none!important;background:#fbf8f0!important}
+body .box h1{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-style:italic;text-transform:uppercase;font-weight:800;color:#141414}
+@media print{body .header{display:none!important}}
