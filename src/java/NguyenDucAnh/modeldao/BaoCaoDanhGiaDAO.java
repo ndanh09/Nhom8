@@ -149,6 +149,18 @@ public class BaoCaoDanhGiaDAO {
         return "%" + x + "%";
     }
 
+    private static boolean laQuanTriVien(Connection con, String email) {
+        try (PreparedStatement ps = con.prepareStatement("SELECT 1 FROM quantrivien WHERE email = ?")) {
+            ps.setString(1, email);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+
     private static void rollbackQuiet(Connection con) {
         try {
             if (con != null) {
@@ -774,7 +786,8 @@ public class BaoCaoDanhGiaDAO {
                     noiDungCanhCao(tenSanPham, lyDo, lan), maDanhGia);
 
             // ---- 4) Đủ 3 lần: khóa tài khoản tự động + thông báo khóa ----
-            if (lan >= TOI_DA_CANH_CAO) {
+            // Tài khoản QUẢN TRỊ VIÊN không bao giờ bị tự động khóa (tránh admin tự bị chặn khỏi hệ thống).
+            if (lan >= TOI_DA_CANH_CAO && !laQuanTriVien(con, emailTk)) {
                 try (PreparedStatement ps = con.prepareStatement(
                         "UPDATE dangky SET trangthai = N'Đã khóa', ngaykhoa = GETDATE(), lydokhoa = ? "
                         + "WHERE email = ? AND (trangthai IS NULL OR trangthai <> N'Đã khóa')")) {

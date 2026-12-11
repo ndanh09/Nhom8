@@ -80,6 +80,11 @@ public class DonHangDAO {
         } catch (SQLException e) {
             // chưa có cột -> bỏ qua
         }
+        try {
+            dh.setTiengiamdiem(rs.getInt("sotiengiamdiem"));
+        } catch (SQLException e) {
+            // chưa có cột -> coi như không dùng điểm
+        }
     }
 
     public boolean themDonHang(DonHang dh) {

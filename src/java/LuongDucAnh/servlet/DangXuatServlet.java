@@ -22,6 +22,7 @@ public class DangXuatServlet extends HttpServlet {
             session.removeAttribute("isAdmin");
             session.removeAttribute("vaiTro");
             session.removeAttribute("maGiamGia");
+            session.removeAttribute("maVanChuyenChon");
             session.removeAttribute("listCart");
             session.removeAttribute("thanhTien");
             session.removeAttribute("selectedCartIds");

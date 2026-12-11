@@ -239,6 +239,128 @@ public class LuongNhanVienBanHangDAO {
         return false;
     }
 
+    // ------------------------------------------------------------------ TỰ ĐỘNG GÁN ĐƠN
+
+    private static volatile boolean daCoCotGan = false;
+
+    private boolean coCotGan(Connection con) {
+        if (daCoCotGan) {
+            return true;
+        }
+        try (PreparedStatement ps = con.prepareStatement("SELECT COL_LENGTH('donhang','emailnhanvienbanhang')");
+                ResultSet rs = ps.executeQuery()) {
+            if (rs.next() && rs.getObject(1) != null) {
+                daCoCotGan = true;
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return daCoCotGan;
+    }
+
+    /**
+     * Chọn nhân viên phụ trách cho một đơn đặt vào thời điểm {@code thoiDiem}. Thứ tự ưu tiên:
+     *   1) nhân viên đang TRONG CA và đã chấm công (đã đăng nhập trong ca),
+     *   2) nhân viên đang trong ca nhưng chưa chấm công,
+     *   3) nhân viên không có ca nào lúc đó,
+     * rồi trong cùng nhóm ưu tiên người có ÍT đơn nhất trong tháng (chia đều hoa hồng), cuối cùng theo email.
+     * Bỏ qua tài khoản bị khóa và nhân viên đã CHỐT lương tháng đó. Trả về null nếu không có ai phù hợp.
+     */
+    private String chonNhanVien(Connection con, Timestamp thoiDiem) throws SQLException {
+        String trongCa = "EXISTS (SELECT 1 FROM calam c WHERE c.email = n.email AND c.ngay = CAST(@t AS DATE) "
+                + "AND CAST(@t AS TIME(0)) BETWEEN c.giobatdau AND c.gioketthuc%s)";
+        String uuTien = new CaLamDAO().daChayMigration()
+                ? "CASE WHEN " + String.format(trongCa, " AND c.giovao IS NOT NULL") + " THEN 0 "
+                  + "WHEN " + String.format(trongCa, "") + " THEN 1 ELSE 2 END"
+                : "0";
+        String sql = "DECLARE @t DATETIME = ?; "
+                + "SELECT TOP 1 n.email FROM nhanvienbanhang n "
+                + "WHERE n.trangthai <> N'Khóa' "
+                + "AND NOT EXISTS (SELECT 1 FROM luongnhanvienbanhang l WHERE l.email = n.email "
+                + "AND l.thang = MONTH(@t) AND l.nam = YEAR(@t)) "
+                + "ORDER BY " + uuTien + ", "
+                + "(SELECT COUNT(DISTINCT t2.madonhang) FROM donhang d JOIN trangthai t2 ON t2.madonhang = d.madonhang "
+                + "WHERE d.emailnhanvienbanhang = n.email AND MONTH(t2.ngaymua) = MONTH(@t) AND YEAR(t2.ngaymua) = YEAR(@t)), "
+                + "n.email";
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setTimestamp(1, thoiDiem);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getString(1) : null;
+            }
+        }
+    }
+
+    /**
+     * Gọi NGAY SAU KHI tạo đơn (cùng connection / transaction với việc đặt hàng): tự gán đơn cho nhân viên phụ trách.
+     * Không bao giờ ném lỗi - không gán được thì đơn vẫn đặt bình thường (admin gán tay ở trang lương như trước).
+     * @return email nhân viên được gán, hoặc null nếu không gán được.
+     */
+    public String tuDongGanDon(Connection con, int maDonHang) {
+        try {
+            if (!coCotGan(con)) {
+                return null;
+            }
+            String email = chonNhanVien(con, new Timestamp(System.currentTimeMillis()));
+            if (email == null) {
+                return null;
+            }
+            try (PreparedStatement ps = con.prepareStatement(
+                    "UPDATE donhang SET emailnhanvienbanhang = ? WHERE madonhang = ? AND emailnhanvienbanhang IS NULL")) {
+                ps.setString(1, email);
+                ps.setInt(2, maDonHang);
+                return ps.executeUpdate() > 0 ? email : null;
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
+
+    /**
+     * Gán bù cho các đơn CHƯA CÓ nhân viên trong tháng/năm (đơn cũ đặt trước khi có tính năng tự động).
+     * Mỗi đơn được xét theo thời điểm khách đặt (ca làm lúc đó). Đơn đã gán tay thì giữ nguyên.
+     * @return số đơn đã gán, -1 nếu lỗi.
+     */
+    public int tuDongGanDonChuaGan(int thang, int nam) {
+        String sql = "SELECT d.madonhang, MIN(t.ngaymua) AS ngaymua FROM donhang d "
+                + "JOIN trangthai t ON t.madonhang = d.madonhang "
+                + "WHERE d.emailnhanvienbanhang IS NULL AND MONTH(t.ngaymua) = ? AND YEAR(t.ngaymua) = ? "
+                + "GROUP BY d.madonhang HAVING SUM(CASE WHEN t.tinhtrang <> 3 THEN 1 ELSE 0 END) > 0 "
+                + "ORDER BY MIN(t.ngaymua), d.madonhang";
+        int dem = 0;
+        try (Connection con = dbconnect.getConnection()) {
+            if (!coCotGan(con)) {
+                return -1;
+            }
+            List<Object[]> ds = new ArrayList<>();
+            try (PreparedStatement ps = con.prepareStatement(sql)) {
+                ps.setInt(1, thang);
+                ps.setInt(2, nam);
+                try (ResultSet rs = ps.executeQuery()) {
+                    while (rs.next()) {
+                        ds.add(new Object[]{rs.getInt(1), rs.getTimestamp(2)});
+                    }
+                }
+            }
+            for (Object[] o : ds) {
+                String email = chonNhanVien(con, (Timestamp) o[1]);
+                if (email == null) {
+                    continue;
+                }
+                try (PreparedStatement ps = con.prepareStatement(
+                        "UPDATE donhang SET emailnhanvienbanhang = ? WHERE madonhang = ? AND emailnhanvienbanhang IS NULL")) {
+                    ps.setString(1, email);
+                    ps.setInt(2, (Integer) o[0]);
+                    dem += ps.executeUpdate();
+                }
+            }
+            return dem;
+        } catch (Exception e) {
+            e.printStackTrace();
+            return -1;
+        }
+    }
+
     // ------------------------------------------------------------------ GÁN ĐƠN CHO NHÂN VIÊN
 
     /**

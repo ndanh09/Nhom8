@@ -246,6 +246,58 @@ public class PhieuNhapDAO {
         }
     }
 
+    // ------------------------------------------------------------ mã sản phẩm trên phiếu (cho Quản lý sản phẩm)
+
+    /**
+     * Các mã sản phẩm có trên phiếu "Hoàn tất" mà CHƯA có ở Quản lý sản phẩm (nguoiban): mỗi phần tử gồm mã gốc, tên,
+     * và danh sách size kèm tổng số lượng theo phiếu. Quản lý sản phẩm chọn mã từ đây; size nào không có trên phiếu thì không thêm được.
+     * Mã gốc đã có ở nguoiban nhưng còn size chưa thêm vẫn được liệt kê (chỉ kèm những size còn thiếu).
+     */
+    public List<Object[]> layMaTuPhieu() {
+        // Object[]{magoc, ten, LinkedHashMap<size, tongSoLuong>}
+        Map<String, Object[]> kq = new LinkedHashMap<>();
+        String sql = "SELECT c.magoc, c.kichco, MAX(c.tensanpham) AS ten, SUM(c.soluong) AS tong, c.masanpham "
+                + "FROM phieunhap_chitiet c JOIN phieunhap p ON p.maphieunhap = c.maphieunhap "
+                + "WHERE p.trangthai = ? AND NOT EXISTS (SELECT 1 FROM nguoiban nb WHERE nb.masanpham = c.masanpham) "
+                + "GROUP BY c.magoc, c.kichco, c.masanpham ORDER BY c.magoc";
+        try (Connection con = dbconnect.getConnection()) {
+            if (con == null) {
+                return new ArrayList<>();
+            }
+            try (PreparedStatement ps = con.prepareStatement(sql)) {
+                ps.setString(1, HOAN_TAT);
+                try (ResultSet rs = ps.executeQuery()) {
+                    while (rs.next()) {
+                        String goc = rs.getString("magoc");
+                        Object[] o = kq.get(goc);
+                        if (o == null) {
+                            o = new Object[]{goc, rs.getString("ten"), new LinkedHashMap<String, Integer>()};
+                            kq.put(goc, o);
+                        }
+                        @SuppressWarnings("unchecked")
+                        Map<String, Integer> sizes = (Map<String, Integer>) o[2];
+                        sizes.put(rs.getString("kichco"), rs.getInt("tong"));
+                    }
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();   // chưa có bảng phiếu nhập: danh sách trống
+        }
+        List<Object[]> ds = new ArrayList<>(kq.values());
+        for (Object[] o : ds) {   // xếp size theo S, M, L, XL...
+            @SuppressWarnings("unchecked")
+            Map<String, Integer> m = (Map<String, Integer>) o[2];
+            List<String> ks = new ArrayList<>(m.keySet());
+            ks.sort(Comparator.comparingInt(PhieuNhapDAO::hangSize));
+            Map<String, Integer> sx = new LinkedHashMap<>();
+            for (String k : ks) {
+                sx.put(k, m.get(k));
+            }
+            o[2] = sx;
+        }
+        return ds;
+    }
+
     // ------------------------------------------------------------ lập phiếu
 
     /**
@@ -305,18 +357,12 @@ public class PhieuNhapDAO {
             }
         }
 
-        // Quy tắc: phiếu GHI NHẬN số lượng đang có ở Quản lý sản phẩm mà chưa có phiếu ("chưa phiếu"); chỉ phần VƯỢT
-        // quá số đó mới là hàng nhập thêm và được cộng vào tồn (nguoiban + khohang). Phần cộng lưu ở soluongcong để hủy phiếu trừ đúng.
-        // Cộng tồn nguoiban: chỉ chuyển "Hết hàng" ('2') -> "Còn hàng" ('1'), giữ nguyên "Ngừng bán" ('0')
-        String sqlNguoiBan = "UPDATE nguoiban SET soluongsanpham = soluongsanpham + ?, "
-                + "trangthai = CASE WHEN trangthai = '2' THEN '1' ELSE trangthai END WHERE masanpham = ?";
-        String sqlDocSp = "SELECT tensanpham, kichco, magoc, soluongsanpham FROM nguoiban WHERE masanpham = ?";
-        String sqlTimKho = "SELECT TOP 1 makho, soluongnhap FROM khohang WHERE masanpham = ? ORDER BY makho";
-        String sqlDaGhi = "SELECT ISNULL(SUM(c.soluong), 0) FROM phieunhap_chitiet c "
-                + "JOIN phieunhap p ON p.maphieunhap = c.maphieunhap WHERE c.masanpham = ? AND p.trangthai = ?";
-        String sqlCongKho = "UPDATE khohang SET "
-                + "soluongnhap = CASE WHEN soluongnhap + ? >= ? THEN soluongnhap + ? ELSE ? END, "
-                + "soluongton = ?, ngaynhapkho = CASE WHEN ? > 0 THEN CAST(GETDATE() AS DATE) ELSE ngaynhapkho END, "
+        // PHIẾU NHẬP LÀ NGUỒN GỐC CỦA KHO HÀNG: mỗi dòng phiếu cộng thẳng vào khohang (SL nhập + SL tồn).
+        // KHÔNG đụng Quản lý sản phẩm: Quản lý sản phẩm chỉ "đưa lên bán" một phần số tồn kho (không vượt tồn kho).
+        String sqlDocSp = "SELECT tensanpham, kichco, magoc, giasanpham FROM nguoiban WHERE masanpham = ?";
+        String sqlTimKho = "SELECT TOP 1 makho FROM khohang WHERE masanpham = ? ORDER BY makho";
+        String sqlCongKho = "UPDATE khohang SET soluongnhap = soluongnhap + ?, soluongton = soluongton + ?, "
+                + "ngaynhapkho = CAST(GETDATE() AS DATE), "
                 + "nhacungcap = CASE WHEN ? <> '' THEN ? ELSE nhacungcap END WHERE makho = ?";
         String sqlTaoKho = "INSERT INTO khohang (masanpham, soluongnhap, soluongton, vitri, nhacungcap) VALUES (?,?,?,?,?)";
         final boolean coCotCong = coCot(con, "phieunhap_chitiet", "soluongcong");
@@ -335,76 +381,70 @@ public class PhieuNhapDAO {
 
         String ncc = tu(phieu.getNhacungcap());
         for (PhieuNhapChiTiet d : dsDong) {
-            String ten;
-            String kichco;
-            String magoc;
-            int tonCu;
+            // Dòng phiếu do người dùng nhập MÃ + TÊN + SIZE. Mã dòng luôn là <mã>-<size>.
+            String maDong = d.getMasanpham();
+            if (maDong == null || maDong.isEmpty()) {
+                try (PreparedStatement ps = con.prepareStatement(
+                        "SELECT TOP 1 masanpham FROM nguoiban WHERE kichco = ? AND (magoc = ? OR masanpham = ?)")) {
+                    ps.setString(1, d.getKichco());
+                    ps.setString(2, d.getMagoc());
+                    ps.setString(3, d.getMagoc() + "-" + d.getKichco());
+                    try (ResultSet rs = ps.executeQuery()) {
+                        maDong = rs.next() ? rs.getString(1) : d.getMagoc() + "-" + d.getKichco();
+                    }
+                }
+                d.setMasanpham(maDong);
+            }
+            String ten = d.getTensanpham();
+            String kichco = d.getKichco();
+            String magoc = d.getMagoc();
+            int giaBan = 0;
+            boolean dangBan = false;
             try (PreparedStatement ps = con.prepareStatement(sqlDocSp)) {
                 ps.setString(1, d.getMasanpham());
                 try (ResultSet rs = ps.executeQuery()) {
-                    if (!rs.next()) {
-                        throw new IllegalArgumentException("Sản phẩm \"" + d.getMasanpham()
-                                + "\" không còn trong danh sách sản phẩm (có thể vừa bị xóa). Hãy tải lại trang và chọn lại.");
+                    if (rs.next()) {
+                        dangBan = true;
+                        ten = rs.getString("tensanpham");
+                        kichco = rs.getString("kichco");
+                        magoc = maGocDuPhong(d.getMasanpham(), kichco, rs.getString("magoc"));
+                        giaBan = rs.getInt("giasanpham");
                     }
-                    ten = rs.getString("tensanpham");
-                    kichco = rs.getString("kichco");
-                    magoc = maGocDuPhong(d.getMasanpham(), kichco, rs.getString("magoc"));
-                    tonCu = rs.getInt("soluongsanpham");   // tồn hiện có ở trang Quản lý sản phẩm
                 }
             }
+            // Giá bán ở Quản lý sản phẩm không được thấp hơn giá nhập -> không cho nhập với giá cao hơn giá đang bán.
+            if (dangBan && d.getGianhap() > giaBan) {
+                throw new IllegalArgumentException("Giá nhập " + d.getGianhap() + "đ của \"" + d.getMasanpham()
+                        + "\" cao hơn giá bán hiện tại (" + giaBan + "đ). Hãy nâng giá bán ở Quản lý sản phẩm trước khi lập phiếu.");
+            }
+
+            // Toàn bộ số lượng của dòng được cộng vào KHO (hủy phiếu sẽ trừ đúng số này).
+            int cong = d.getSoluong();
+            d.setSoluongcong(cong);
 
             int makho = 0;
-            int nhapKho = 0;
             try (PreparedStatement ps = con.prepareStatement(sqlTimKho)) {
                 ps.setString(1, d.getMasanpham());
                 try (ResultSet rs = ps.executeQuery()) {
                     if (rs.next()) {
                         makho = rs.getInt(1);
-                        nhapKho = rs.getInt(2);
                     }
                 }
             }
-            int daGhi = 0;
-            try (PreparedStatement ps = con.prepareStatement(sqlDaGhi)) {
-                ps.setString(1, d.getMasanpham());
-                ps.setString(2, HOAN_TAT);
-                try (ResultSet rs = ps.executeQuery()) {
-                    if (rs.next()) {
-                        daGhi = rs.getInt(1);
-                    }
-                }
-            }
-            int chuaPhieu = Math.max(0, Math.max(nhapKho, tonCu) - daGhi);
-            int cong = Math.max(0, d.getSoluong() - chuaPhieu);   // phần nhập THÊM thật sự
-            d.setSoluongcong(cong);
-
-            if (cong > 0) {
-                try (PreparedStatement ps = con.prepareStatement(sqlNguoiBan)) {
-                    ps.setInt(1, cong);
-                    ps.setString(2, d.getMasanpham());
-                    ps.executeUpdate();
-                }
-            }
-            int tonMoi = tonCu + cong;
-
             if (makho > 0) {
                 try (PreparedStatement ps = con.prepareStatement(sqlCongKho)) {
                     ps.setInt(1, cong);
-                    ps.setInt(2, tonMoi);
-                    ps.setInt(3, cong);
-                    ps.setInt(4, tonMoi);
-                    ps.setInt(5, tonMoi);
-                    ps.setInt(6, cong);
-                    ps.setString(7, ncc);
-                    ps.setString(8, ncc);
-                    ps.setInt(9, makho);
+                    ps.setInt(2, cong);
+                    ps.setString(3, ncc);
+                    ps.setString(4, ncc);
+                    ps.setInt(5, makho);
                     ps.executeUpdate();
                 }
             } else {
                 try (PreparedStatement ps = con.prepareStatement(sqlTaoKho)) {
                     ps.setString(1, d.getMasanpham());
-                    ps.setInt(2, tonMoi);
-                    ps.setInt(3, tonMoi);
+                    ps.setInt(2, cong);
+                    ps.setInt(3, cong);
                     ps.setString(4, "");
                     ps.setString(5, ncc);
                     ps.executeUpdate();
@@ -441,7 +481,7 @@ public class PhieuNhapDAO {
     // ------------------------------------------------------------ hủy phiếu
 
     /**
-     * Hủy phiếu nhập: đánh dấu "Đã hủy" và TRỪ LẠI số lượng đã cộng ở nguoiban + khohang, trong 1 transaction.
+     * Hủy phiếu nhập: đánh dấu "Đã hủy" và TRỪ LẠI số lượng đã cộng vào khohang (Quản lý sản phẩm bị kẹp xuống không vượt tồn kho), trong 1 transaction.
      * Nếu hàng của phiếu đã được bán/xuất (tồn hiện tại ít hơn số đã nhập) thì không hủy được - tránh kho bị âm.
      * Sản phẩm đã bị xóa khỏi danh sách thì bỏ qua dòng đó (không còn gì để trừ).
      *
@@ -500,49 +540,57 @@ public class PhieuNhapDAO {
             }
         }
 
-        String sqlTruNguoiBan = "UPDATE nguoiban SET soluongsanpham = soluongsanpham - ?, "
-                + "trangthai = CASE WHEN trangthai = '1' AND soluongsanpham - ? <= 0 THEN '2' ELSE trangthai END "
-                + "WHERE masanpham = ? AND soluongsanpham >= ?";
-        String sqlTonHienTai = "SELECT soluongsanpham FROM nguoiban WHERE masanpham = ?";
+        String sqlDocKho = "SELECT TOP 1 makho, soluongton FROM khohang WHERE masanpham = ? ORDER BY makho";
         String sqlTruKho = "UPDATE khohang SET "
                 + "soluongnhap = CASE WHEN soluongnhap >= ? THEN soluongnhap - ? ELSE 0 END, "
-                + "soluongton = CASE WHEN soluongton >= ? THEN soluongton - ? ELSE 0 END "
-                + "WHERE makho = (SELECT TOP 1 makho FROM khohang WHERE masanpham = ? ORDER BY makho)";
+                + "soluongton = soluongton - ? WHERE makho = ?";
+        // Hàng đang bán ở Quản lý sản phẩm không được vượt tồn kho mới (hết hàng thì chuyển trạng thái "Hết hàng").
+        String sqlKepNguoiBan = "UPDATE nguoiban SET "
+                + "trangthai = CASE WHEN trangthai = '1' AND (CASE WHEN soluongsanpham > ? THEN ? ELSE soluongsanpham END) <= 0 "
+                + "THEN '2' ELSE trangthai END, "
+                + "soluongsanpham = CASE WHEN soluongsanpham > ? THEN ? ELSE soluongsanpham END WHERE masanpham = ?";
 
         for (PhieuNhapChiTiet d : dong) {
             int cong = d.getSoluongcong();
-            if (cong > 0) {
-                try (PreparedStatement ps = con.prepareStatement(sqlTruNguoiBan)) {
-                    ps.setInt(1, cong);
-                    ps.setInt(2, cong);
-                    ps.setString(3, d.getMasanpham());
-                    ps.setInt(4, cong);
-                    if (ps.executeUpdate() == 0) {
-                        try (PreparedStatement ps2 = con.prepareStatement(sqlTonHienTai)) {
-                            ps2.setString(1, d.getMasanpham());
-                            try (ResultSet rs = ps2.executeQuery()) {
-                                if (rs.next()) {
-                                    throw new IllegalArgumentException("Không thể hủy phiếu #" + maPhieu + ": "
-                                            + d.getTensanpham() + " (size " + d.getKichco() + ") hiện chỉ còn "
-                                            + rs.getInt(1) + " trong kho, ít hơn " + cong
-                                            + " đã nhập thêm - số hàng này đã được bán hoặc xuất đi.");
-                                }
-                            }
-                        }
-                        continue;   // sản phẩm đã bị xóa khỏi danh sách: không còn tồn kho để trừ
+            if (cong <= 0) {
+                continue;
+            }
+            int makho = 0;
+            int ton = 0;
+            try (PreparedStatement ps = con.prepareStatement(sqlDocKho)) {
+                ps.setString(1, d.getMasanpham());
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (rs.next()) {
+                        makho = rs.getInt(1);
+                        ton = rs.getInt(2);
                     }
                 }
-                try (PreparedStatement ps = con.prepareStatement(sqlTruKho)) {
-                    ps.setInt(1, cong);
-                    ps.setInt(2, cong);
-                    ps.setInt(3, cong);
-                    ps.setInt(4, cong);
-                    ps.setString(5, d.getMasanpham());
-                    ps.executeUpdate();
-                }
             }
-            // Dòng chỉ GHI NHẬN số đã có (cong = 0): không đổi tồn. Dù sao cũng ép SL tồn dòng kho = tồn ở Quản lý sản phẩm.
-            quanlykhohangdao.dongBoTonTuSanPham(con, d.getMasanpham());
+            if (makho == 0) {
+                continue;   // dòng kho đã bị xóa: không còn gì để trừ
+            }
+            if (ton < cong) {
+                throw new IllegalArgumentException("Không thể hủy phiếu #" + maPhieu + ": "
+                        + d.getTensanpham() + " (size " + d.getKichco() + ") hiện chỉ còn "
+                        + ton + " trong kho, ít hơn " + cong
+                        + " đã nhập - số hàng này đã được bán hoặc xuất đi.");
+            }
+            try (PreparedStatement ps = con.prepareStatement(sqlTruKho)) {
+                ps.setInt(1, cong);
+                ps.setInt(2, cong);
+                ps.setInt(3, cong);
+                ps.setInt(4, makho);
+                ps.executeUpdate();
+            }
+            int tonMoi = ton - cong;
+            try (PreparedStatement ps = con.prepareStatement(sqlKepNguoiBan)) {
+                ps.setInt(1, tonMoi);
+                ps.setInt(2, tonMoi);
+                ps.setInt(3, tonMoi);
+                ps.setInt(4, tonMoi);
+                ps.setString(5, d.getMasanpham());
+                ps.executeUpdate();
+            }
         }
     }
 

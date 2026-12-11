@@ -136,7 +136,7 @@
             </tr>
           </c:forEach>
           <tr class="order-total">
-            <td colspan="3" style="text-align:right;"><b>Tổng đơn hàng #ORD-${grp.maHienThi}</b></td>
+            <td colspan="3" style="text-align:right;"><b>Tổng đơn hàng #ORD-${grp.maHienThi}</b><c:if test="${grp.phiVanChuyen > 0}"><br><small style="color:#5a574d;">(gồm phí vận chuyển <fmt:formatNumber value="${grp.phiVanChuyen}" type="number" groupingUsed="true"/>đ)</small></c:if></td>
             <td class="gold"><b><fmt:formatNumber value="${grp.tongTien}" type="number" groupingUsed="true"/>đ</b></td>
             <td></td>
             <td></td>

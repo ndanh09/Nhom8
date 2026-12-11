@@ -131,7 +131,7 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
                     
                     <div class="card-body-custom">
                         <h2 class="page-heading">Kho hàng</h2>
-                        <p style="margin:-6px 0 18px; font-size:13px; color:#6b6757;">SL tồn của từng dòng luôn khớp với số lượng từng size ở <b>Quản lý sản phẩm</b>; nhập hàng bằng phiếu ở tab <b>Nhập hàng</b> sẽ cập nhật cả hai nơi cùng lúc.</p>
+                        <p style="margin:-6px 0 18px; font-size:13px; color:#6b6757;">Kho hàng lấy số liệu từ <b>phiếu nhập hàng</b> (tab <b>Nhập hàng</b>) và trừ khi bán. <b>Quản lý sản phẩm</b> chỉ đưa lên bán phần hàng có trong kho, không vượt SL tồn.</p>
 
                         <c:if test="${not empty success || not empty error}">
                             <div style="padding:14px 20px; margin-bottom:20px; border-radius:8px; font-size:14px; display:flex; align-items:center; gap:10px; ${not empty success ? 'background:rgba(46, 204, 113, 0.05); color:#2f7d4a; border:1px solid rgba(46, 204, 113, 0.4);' : 'background:rgba(231, 76, 60, 0.05); color:#b3261e; border:1px solid rgba(231, 76, 60, 0.4);'}">
@@ -232,13 +232,14 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
                         </div>
                         <div class="row g-2 mb-3">
                             <div class="col-md-6">
-                                <label>SL nhập thêm</label>
-                                <input type="number" class="form-control" name="soluongnhap" min="0" placeholder="Số lượng nhập bổ sung">
+                                <label>SL nhập (theo phiếu)</label>
+                                <input type="text" class="form-control" value="${kho.soluongnhap}" disabled>
+                                <div class="form-text">Muốn thêm hàng: lập phiếu ở tab Nhập hàng</div>
                             </div>
                             <div class="col-md-6">
                                 <label>SL Tồn hiện tại</label>
                                 <input type="text" class="form-control" value="${kho.soluongton}" disabled>
-                                <div class="form-text">Tự động cộng dồn số lượng</div>
+                                <div class="form-text">Trừ khi có đơn bán, cộng lại khi hủy/trả</div>
                             </div>
                         </div>
                         <div class="mb-3">

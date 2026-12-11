@@ -141,9 +141,9 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
             <div class="quy-tac-box">
                 <i class="fa-solid fa-circle-info"></i> Quy tắc tính lương: <strong>lương cố định <fmt:formatNumber value="${luongCoBan}" pattern="#,###"/>đ / người / tháng</strong>,
                 cộng thêm <strong>hoa hồng ${tiLeHoaHong}%</strong> trên giá trị mỗi đơn <strong>được gán cho nhân viên</strong> và khách đã nhận hàng trong tháng.
-                Đơn chưa gán nhân viên thì không ai được hoa hồng. <strong>Đi muộn cứ 30 phút bị trừ <fmt:formatNumber value="${tienPhatMoiBuoc}" pattern="#,###"/>đ</strong>
+                Đơn mới đặt được hệ thống tự gán cho nhân viên đang trong ca; đơn chưa gán thì không ai được hoa hồng. <strong>Đi muộn cứ 30 phút bị trừ <fmt:formatNumber value="${tienPhatMoiBuoc}" pattern="#,###"/>đ</strong>
                 (chấm công tự động khi nhân viên đăng nhập trong ca, xem mục <a href="${pageContext.request.contextPath}/quanlycalam" style="color:#8a6a1c;font-weight:700;">Quản lý ca làm</a>);
-                tiền phạt cộng dồn trong tháng và được trừ vào lương khi chốt. Gán đơn ở bảng phía dưới; bấm <strong>"Chốt lương"</strong> để lưu cố định số liệu tháng đó,
+                tiền phạt cộng dồn trong tháng và được trừ vào lương khi chốt. Có thể đổi người phụ trách ở bảng phía dưới; bấm <strong>"Chốt lương"</strong> để lưu cố định số liệu tháng đó,
                 sau đó bấm <strong>"Đã thanh toán"</strong> khi đã trả lương xong.
             </div>
 
@@ -240,6 +240,11 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
             </div>
 
             <h2 class="section-title"><i class="fa-solid fa-link"></i> Gán đơn hàng cho nhân viên — tháng ${thang}/${nam}</h2>
+            <form method="post" action="${pageContext.request.contextPath}/luongnhanvienbanhang" style="margin:0 0 10px">
+                <input type="hidden" name="thang" value="${thang}"><input type="hidden" name="nam" value="${nam}">
+                <p style="margin:0 0 8px;font-size:13.5px;color:#555">Đơn mới đặt được <strong>tự động gán</strong> cho nhân viên đang trong ca (chia đều theo số đơn trong tháng). Bảng dưới chỉ để đổi người khi cần.</p>
+                <button type="submit" name="action" value="tudonggan" class="btn-luu">Tự động gán các đơn chưa có nhân viên</button>
+            </form>
             <div class="table-container">
                 <table>
                     <thead>

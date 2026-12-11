@@ -15,6 +15,17 @@ public class NhomDonHang {
     private final List<TrangThai> dong = new ArrayList<>();
     private final List<String> quaTang = new ArrayList<>();
 
+    // Phí vận chuyển của đơn (đã trừ mã giảm phí vận chuyển nếu có) - cộng vào tổng đơn hàng.
+    private int phiVanChuyen;
+
+    public int getPhiVanChuyen() {
+        return phiVanChuyen;
+    }
+
+    public void setPhiVanChuyen(int phiVanChuyen) {
+        this.phiVanChuyen = Math.max(0, phiVanChuyen);
+    }
+
     public NhomDonHang(int madonhang) {
         this.madonhang = madonhang;
     }
@@ -59,7 +70,7 @@ public class NhomDonHang {
 
     /**
      * Tổng tiền đơn = tổng các dòng còn hiệu lực (không tính dòng đã hủy).
-     * Nếu mọi dòng đều đã hủy thì trả về tổng ban đầu của cả đơn.
+     * Nếu mọi dòng đều đã hủy thì trả về tổng ban đầu của cả đơn. Luôn cộng thêm phí vận chuyển của đơn.
      */
     public int getTongTien() {
         int conHieuLuc = 0;
@@ -78,6 +89,7 @@ public class NhomDonHang {
                 break;
             }
         }
-        return tatCaDaHuy ? tatCa : conHieuLuc;
+        // Tổng đơn hàng = tiền hàng + phí vận chuyển (khớp với hóa đơn và số tiền thanh toán online).
+        return (tatCaDaHuy ? tatCa : conHieuLuc) + phiVanChuyen;
     }
 }

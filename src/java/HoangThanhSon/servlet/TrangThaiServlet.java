@@ -69,6 +69,11 @@ public class TrangThaiServlet extends HttpServlet {
         for (NhomDonHang nhom : nhomDon.values()) {
             if (nhom.getMadonhang() > 0) {
                 for (String tenQua : quaTangDAO.layQuaTangCuaDon(nhom.getMadonhang())) nhom.themQuaTang(tenQua);
+                // Phí vận chuyển của đơn để "Tổng đơn hàng" gồm cả phí ship.
+                model.DonHang dhNhom = new modeldao.DonHangDAO().getDonHangTheoMa(nhom.getMadonhang());
+                if (dhNhom != null && dhNhom.getPhiVanChuyen() != null) {
+                    nhom.setPhiVanChuyen(dhNhom.getPhiVanChuyen().intValue());
+                }
             }
         }
         request.setAttribute("listNhomDon", new ArrayList<>(nhomDon.values()));

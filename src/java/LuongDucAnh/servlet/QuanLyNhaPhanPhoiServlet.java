@@ -51,9 +51,6 @@ public class QuanLyNhaPhanPhoiServlet extends HttpServlet {
             return;
         }
 
-        // Số tồn của hãng lấy từ dòng kho -> đồng bộ kho theo Quản lý sản phẩm trước khi thống kê.
-        new modeldao.quanlykhohangdao().dongBoTatCa();
-
         int ma = docSo(request.getParameter("ma"), 0);
         NhaPhanPhoi npp = ma > 0 ? dao.layTheoMa(ma) : null;
 

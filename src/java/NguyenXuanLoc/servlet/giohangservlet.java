@@ -16,11 +16,13 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
 import model.GioHang;
+import model.MaGiamGiaVanChuyen;
 import model.PhieuGiamGia;
 import model.nguoidung;
 
 import modeldao.FlashSaleDAO;
 import modeldao.GioHangDAO;
+import modeldao.MaVanChuyenDAO;
 import modeldao.PhieuGiamGiaDAO;
 import modeldao.nguoidungdao;
 
@@ -31,6 +33,7 @@ public class giohangservlet extends HttpServlet {
     private GioHangDAO ghDAO = new GioHangDAO();
     private FlashSaleDAO flashDAO = new FlashSaleDAO();   // FLASH SALE
     private PhieuGiamGiaDAO pggDAO = new PhieuGiamGiaDAO();
+    private MaVanChuyenDAO mvDAO = new MaVanChuyenDAO();   // MÃ GIẢM GIÁ VẬN CHUYỂN (Lương Đức Anh)
     private modeldao.QuaTangKemDAO quaTangDAO = new modeldao.QuaTangKemDAO();
     private nguoidungdao spDAO = new nguoidungdao();
 
@@ -73,6 +76,34 @@ public class giohangservlet extends HttpServlet {
         }
 
         return selectedIds;
+    }
+
+    // ================== BẢNG CHỌN VOUCHER NGAY TRONG GIỎ (giống Shopee) ==================
+    // Tổng tiền hàng của các sản phẩm ĐANG ĐƯỢC TÍCH CHỌN (cùng cách tính với doGet / checkout).
+    private int tongTienDaChon(String makhachhang, HttpSession session) {
+        ArrayList<GioHang> listCart = ghDAO.getDanhSachGioHang(makhachhang);
+        Set<Integer> selectedIds = getSelectedIds(session, listCart);
+        int tong = 0;
+        for (GioHang item : listCart) {
+            if (selectedIds.contains(item.getMagiohang())) {
+                tong += item.getGiaban() * item.getSoluong();
+            }
+        }
+        return tong;
+    }
+
+    // Tiền hàng sau mã giảm giá sản phẩm (không âm). pgg = null -> không có mã.
+    private int tienSauPhieu(int tong, PhieuGiamGia pgg) {
+        int giam = pgg == null ? 0 : pggDAO.tinhTienGiam(pgg, tong);
+        return Math.max(0, tong - giam);
+    }
+
+    private static String vnd(int n) {
+        return String.format(java.util.Locale.forLanguageTag("vi-VN"), "%,d", n) + "đ";
+    }
+
+    private static String trim(String s) {
+        return s == null ? "" : s.trim();
     }
 
     @Override
@@ -199,6 +230,58 @@ public class giohangservlet extends HttpServlet {
 
         if (thanhTien < 0) {
             thanhTien = 0;
+        }
+
+        // ===== BẢNG CHỌN VOUCHER (giống Shopee): mã giảm giá sản phẩm + mã giảm giá vận chuyển =====
+        // Mã đang dùng được xếp lên trước (giảm nhiều nhất trước); mã chưa đủ điều kiện hiện mờ kèm "mua thêm ... để dùng".
+        final int tongHangChon = totalCartPrice;
+        ArrayList<PhieuGiamGia> dsMaSanPham = pggDAO.getDanhSachMaGiamGiaKhaDung();
+        Map<String, Integer> giamSanPham = new HashMap<>();
+        Map<String, Integer> thieuSanPham = new HashMap<>();
+        for (PhieuGiamGia p : dsMaSanPham) {
+            int thieu = Math.max(0, p.getDieukien() - tongHangChon);
+            thieuSanPham.put(p.getMagiamgia(), thieu);
+            giamSanPham.put(p.getMagiamgia(), thieu == 0 ? Math.min(pggDAO.tinhTienGiam(p, tongHangChon), tongHangChon) : 0);
+        }
+        dsMaSanPham.sort((a, b) -> {
+            boolean oa = thieuSanPham.get(a.getMagiamgia()) == 0, ob = thieuSanPham.get(b.getMagiamgia()) == 0;
+            if (oa != ob) {
+                return oa ? -1 : 1;
+            }
+            return Integer.compare(giamSanPham.get(b.getMagiamgia()), giamSanPham.get(a.getMagiamgia()));
+        });
+        request.setAttribute("dsMaSanPham", dsMaSanPham);
+        request.setAttribute("giamSanPham", giamSanPham);
+        request.setAttribute("thieuSanPham", thieuSanPham);
+        // Mã đang dùng nhưng đơn (các sản phẩm đang chọn) chưa đủ điều kiện -> báo còn thiếu bao nhiêu
+        if (voucher != null && tongHangChon < voucher.getDieukien()) {
+            request.setAttribute("voucherThieu", voucher.getDieukien() - tongHangChon);
+        }
+
+        // Mã vận chuyển: chỉ hiện khi database đã chạy migration_magiamgia_vanchuyen.sql
+        if (mvDAO.coBang()) {
+            request.setAttribute("choPhepMaVC", true);
+            ArrayList<MaGiamGiaVanChuyen> dsMaVC = mvDAO.getKhaDung();
+            Map<String, Integer> thieuVC = new HashMap<>();
+            for (MaGiamGiaVanChuyen m : dsMaVC) {
+                thieuVC.put(m.getMa(), Math.max(0, m.getDieukien() - thanhTien));
+            }
+            dsMaVC.sort((a, b) -> Integer.compare(thieuVC.get(a.getMa()) == 0 ? 0 : 1, thieuVC.get(b.getMa()) == 0 ? 0 : 1));
+            request.setAttribute("dsMaVC", dsMaVC);
+            request.setAttribute("thieuVC", thieuVC);
+
+            // Mã vận chuyển khách đã chọn trước đó: kiểm tra lại với đơn hiện tại, hết phù hợp thì gỡ (kèm lý do)
+            String maVCChon = trim((String) session.getAttribute("maVanChuyenChon"));
+            if (!maVCChon.isEmpty()) {
+                MaGiamGiaVanChuyen vcChon = mvDAO.layTheoMa(maVCChon);
+                String loiVC = vcChon == null ? "Mã vận chuyển không còn tồn tại." : vcChon.kiemTraSoBo(thanhTien);
+                if (loiVC == null) {
+                    request.setAttribute("vcChon", vcChon);
+                } else {
+                    session.removeAttribute("maVanChuyenChon");
+                    toastInfo(request, "Đã gỡ mã vận chuyển đang chọn. " + loiVC);
+                }
+            }
         }
 
         session.setAttribute("thanhTien", thanhTien);
@@ -537,7 +620,87 @@ public class giohangservlet extends HttpServlet {
                     toastSuccess(request, "Áp dụng mã giảm giá thành công! Mã chỉ áp dụng cho các sản phẩm đang được chọn.");
 
                 } else {
-                    toastError(request, "Mã giảm giá không tồn tại!");
+                    // Không phải mã sản phẩm -> thử mã giảm giá vận chuyển (ô nhập mã dùng chung cho cả hai loại mã)
+                    MaGiamGiaVanChuyen vc = mvDAO.coBang() ? mvDAO.layTheoMa(maGiamGia.trim()) : null;
+                    if (vc == null) {
+                        toastError(request, "Mã giảm giá không tồn tại!");
+                    } else {
+                        PhieuGiamGia dangDung = pggDAO.kiemTraMa(trim((String) session.getAttribute("maGiamGia")));
+                        int tienHang = tienSauPhieu(tongTienDaChon(makhachhang, session), dangDung);
+                        String loiVC = vc.kiemTraSoBo(tienHang);
+                        if (loiVC != null) {
+                            toastError(request, loiVC);
+                        } else {
+                            session.setAttribute("maVanChuyenChon", vc.getMa());
+                            toastSuccess(request, "Đã chọn mã vận chuyển " + vc.getMa() + ": " + vc.getMoTaUuDai()
+                                    + ". Số tiền giảm được tính ở bước thanh toán theo địa chỉ và phương thức giao hàng.");
+                        }
+                    }
+                }
+
+            } else if ("chonVoucher".equals(action)) {
+
+                // BẢNG CHỌN VOUCHER trong giỏ: khách tích tối đa 1 mã sản phẩm + 1 mã vận chuyển rồi bấm OK.
+                // Server kiểm tra lại TOÀN BỘ (không tin trình duyệt) và chỉ lưu khi cả hai hợp lệ (hoặc để trống = bỏ mã).
+                String maSP = trim(request.getParameter("magiamgia"));
+                String maVC = trim(request.getParameter("mavanchuyen"));
+
+                int tong = tongTienDaChon(makhachhang, session);
+                String loi = null;
+
+                PhieuGiamGia pgg = null;
+                if (!maSP.isEmpty()) {
+                    pgg = pggDAO.kiemTraMa(maSP);
+                    if (pgg == null) {
+                        loi = "Mã giảm giá sản phẩm đã chọn không còn dùng được (hết hạn, hết lượt hoặc bị tắt).";
+                    } else if (tong < pgg.getDieukien()) {
+                        loi = "Mã " + pgg.getMagiamgia() + " áp dụng cho đơn từ " + vnd(pgg.getDieukien())
+                                + "; các sản phẩm đang chọn hiện là " + vnd(tong) + ".";
+                    }
+                }
+
+                MaGiamGiaVanChuyen vc = null;
+                if (loi == null && !maVC.isEmpty()) {
+                    if (!mvDAO.coBang()) {
+                        loi = "Mã giảm giá vận chuyển chưa sẵn sàng (cửa hàng chưa cập nhật cơ sở dữ liệu).";
+                    } else {
+                        vc = mvDAO.layTheoMa(maVC);
+                        // Đơn tối thiểu của mã vận chuyển tính trên tiền hàng SAU mã giảm giá sản phẩm (giống bước thanh toán)
+                        loi = vc == null ? "Mã vận chuyển đã chọn không tồn tại." : vc.kiemTraSoBo(tienSauPhieu(tong, pgg));
+                    }
+                }
+
+                if (loi != null) {
+                    toastError(request, loi);   // không lưu gì: giữ nguyên lựa chọn cũ
+                } else {
+                    if (pgg != null) {
+                        session.setAttribute("maGiamGia", pgg.getMagiamgia());
+                    } else {
+                        session.removeAttribute("maGiamGia");
+                    }
+                    if (vc != null) {
+                        session.setAttribute("maVanChuyenChon", vc.getMa());
+                    } else {
+                        session.removeAttribute("maVanChuyenChon");
+                    }
+
+                    StringBuilder tb = new StringBuilder();
+                    if (pgg != null) {
+                        tb.append("mã giảm giá ").append(pgg.getMagiamgia())
+                                .append(" (giảm ").append(vnd(Math.min(pggDAO.tinhTienGiam(pgg, tong), tong))).append(")");
+                    }
+                    if (vc != null) {
+                        if (tb.length() > 0) {
+                            tb.append(", ");
+                        }
+                        tb.append("mã vận chuyển ").append(vc.getMa()).append(" (").append(vc.getMoTaUuDai()).append(")");
+                    }
+                    if (tb.length() == 0) {
+                        toastSuccess(request, "Đã bỏ voucher.");
+                    } else {
+                        toastSuccess(request, "Đã áp dụng " + tb + "."
+                                + (vc != null ? " Số tiền giảm phí vận chuyển được tính ở bước thanh toán." : ""));
+                    }
                 }
 
             } else if ("checkout".equals(action)) {

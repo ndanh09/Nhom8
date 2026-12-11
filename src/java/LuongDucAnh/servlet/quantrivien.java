@@ -117,6 +117,11 @@ public class quantrivien extends HttpServlet {
                     } else {
                         request.setAttribute("error", "Không khóa được tài khoản quản trị viên này!");
                     }
+                } else if (email != null && email.equalsIgnoreCase(emailDangNhap)) {
+                    request.setAttribute("error", "Bạn không thể tự khóa tài khoản đang đăng nhập!");
+                } else if (email != null && dao.check(email)) {
+                    // email này là của một quản trị viên -> không khóa qua đường "khách hàng" để lách quy tắc
+                    request.setAttribute("error", "Đây là tài khoản quản trị viên, không thể khóa ở danh sách khách hàng!");
                 } else {
                     if (khdao.capNhatTrangThai(email, "Đã khóa")) {
                         // Ghi lịch sử để thống kê "số lần bị khóa" của khách (lỗi ở đây không làm hỏng việc khóa)

@@ -651,11 +651,18 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
             .nh-lines select:focus, .nh-lines textarea:focus, .nh-lines input:focus{border-color:#c9a24b; box-shadow:0 0 0 3px rgba(201,162,75,0.15);}
             .nh-lines .c-stt{width:44px; text-align:center; font-weight:700; color:#8a6a1c; padding-top:20px;}
             .nh-lines .c-sp{width:23%;}
-            .nh-lines .c-size{width:12%;}
-            .nh-lines .c-mota{width:29%;}
-            .nh-lines .c-sl{width:9%;}
+            .nh-lines .c-size{width:22%;}
+            .nh-lines .c-mota{width:22%;}
+            .nh-lines .c-sl{width:7%; text-align:center; font-weight:700; padding-top:20px;}
             .nh-lines .c-gia{width:13%;}
             .nh-lines .c-tt{width:11%; text-align:right; font-weight:700; padding-top:20px;}
+            .nh-lines .c-sp input + input{margin-top:6px;}
+            .nh-sizes{display:grid; grid-template-columns:repeat(2,1fr); gap:6px;}
+            .nh-sz{display:flex; align-items:center; gap:6px; border:1px solid rgba(201,162,39,0.3); padding:4px 6px; background:#fff;}
+            .nh-sz label{display:flex; align-items:center; gap:4px; font-size:12.5px; font-weight:700; white-space:nowrap; cursor:pointer;}
+            .nh-sz input[type=checkbox]{width:auto; height:auto;}
+            .nh-sz input[type=text]{height:30px; min-width:0; padding:0 6px;}
+            .nh-sz input[type=text]:disabled{background:#eee;}
             .nh-lines .c-xoa{width:48px; text-align:center;}
             .nh-lines .btn-table{margin-top:4px;}
             .nh-lines tr.nh-sai td{background:rgba(239, 68, 68, 0.06);}
@@ -771,8 +778,8 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
                                     <table class="nh-lines">
                                         <thead>
                                             <tr>
-                                                <th>#</th><th>Sản phẩm</th><th>Size</th><th>Mô tả (ghi trên phiếu)</th>
-                                                <th>Số lượng</th><th>Giá nhập (đ)</th><th>Thành tiền</th><th></th>
+                                                <th>#</th><th>Mã &amp; tên sản phẩm</th><th>Tích chọn size &amp; nhập số lượng</th><th>Mô tả (ghi trên phiếu)</th>
+                                                <th>Tổng SL</th><th>Giá nhập (đ)</th><th>Thành tiền</th><th></th>
                                             </tr>
                                         </thead>
                                         <tbody id="dongNhap"></tbody>
@@ -785,16 +792,9 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
                                 </div>
                             </div>
                             <div class="nh-full nh-note">
-                                Mỗi dòng ứng với <b>1 size</b> của 1 sản phẩm (phụ kiện thì size FREE); ô Size chỉ liệt kê đúng các size sản phẩm đang có ở
-                                Quản lý sản phẩm, chọn <b>"Tất cả size"</b> để thêm đủ các size thành từng dòng. <b>Số lượng tự điền</b> = số đang có ở Quản lý
-                                sản phẩm mà chưa có phiếu: phiếu đầu tiên chỉ <b>ghi nhận</b> số này (tồn giữ nguyên). Muốn nhập thêm hàng thì lập phiếu mới với số lượng
-                                lớn hơn số "chưa có phiếu": phần vượt thêm mới được <b>cộng vào tồn</b> của Quản lý sản phẩm, Kho hàng, Nhà phân phối.
-                                Sản phẩm mới chưa có trong danh sách: tạo ở tab Áo đấu / Phụ kiện trước (muốn thêm size mới thì vào Quản lý size).
-                            </div>
-                            <div class="nh-full nh-nhanh">
-                                <span>Điền nhanh số lượng nhập thêm cho các dòng đang trống:</span>
-                                <input type="text" id="slNhanh" inputmode="numeric" maxlength="7" placeholder="VD: 20">
-                                <button type="button" id="btnApSl">Áp dụng</button>
+                                Mỗi dòng là <b>1 sản phẩm</b>: gõ mã, tên, <b>tích chọn các size</b> muốn nhập rồi nhập số lượng cho từng size; mô tả và giá nhập dùng chung cho các size đã tích.
+                                Mã + size chưa có ở Quản lý sản phẩm thì phiếu chỉ <b>ghi nhận</b>; sau đó vào Quản lý sản phẩm chọn mã từ phiếu để thêm lên
+                                (chỉ thêm được các size có trên phiếu, số lượng không vượt phiếu). Mã + size đã có ở Quản lý sản phẩm thì phần nhập vượt số "chưa có phiếu" được <b>cộng vào tồn</b>.
                             </div>
                             <div class="nh-form-btns">
                                 <button type="button" class="btn-action btn-sua" id="btnThemDong"><i class="fa-solid fa-plus"></i> Thêm dòng</button>
@@ -916,6 +916,7 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
 
         <%-- Dữ liệu cho form lập phiếu. JSON do servlet tự escape (<, >, & thành \uXXXX) nên nhúng trong thẻ script là an toàn. --%>
         <script type="application/json" id="dataSP">${sanPhamJson}</script>
+        <script type="application/json" id="dataMa">${maGoiYJson}</script>
         <c:if test="${not empty formLaiJson}"><script type="application/json" id="dataForm">${formLaiJson}</script></c:if>
         <script>
 (function () {
@@ -929,18 +930,13 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
         try { return JSON.parse(el.textContent); } catch (e) { return null; }
     }
 
-    // ---- Dữ liệu sản phẩm do servlet gửi: mỗi phần tử = 1 size của 1 sản phẩm (phụ kiện: size FREE) ----
+    // ---- Dữ liệu do servlet gửi: SP = các size đang có ở Quản lý sản phẩm (để hiện tồn/gợi ý), MA = mã đã biết + tên ----
     var SP = readJson('dataSP') || [];
-    var byMa = {}, groups = {}, order = [];
-    SP.forEach(function (s) {
-        byMa[s.ma] = s;
-        if (!groups[s.goc]) {
-            groups[s.goc] = { goc: s.goc, ten: s.ten, dm: s.dm, items: [] };
-            order.push(s.goc);
-        }
-        groups[s.goc].items.push(s);
-    });
-
+    var MA = readJson('dataMa') || [];
+    var SIZES = ['S', 'M', 'L', 'XL', 'XXL', 'XXXL', 'FREE'];
+    var byKey = {}, tenTheoMa = {};
+    SP.forEach(function (s) { byKey[(s.goc || '').toLowerCase() + '|' + s.size] = s; });
+    MA.forEach(function (m) { tenTheoMa[(m.goc || '').toLowerCase()] = m.ten; });
     var body = $('dongNhap');
     var form = $('nhapForm');
     var btnLap = $('btnLapPhieu');
@@ -958,117 +954,46 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
         return o;
     }
 
-    function dungOChonSanPham(sel) {
-        sel.innerHTML = '';
-        sel.appendChild(taoOption('', '-- Chọn sản phẩm --'));
-        var dmCu = null, og = null;
-        order.forEach(function (goc) {
-            var g = groups[goc];
-            var dm = g.dm || 'Khác';
-            if (dm !== dmCu) {
-                og = document.createElement('optgroup');
-                og.label = dm;
-                sel.appendChild(og);
-                dmCu = dm;
-            }
-            og.appendChild(taoOption(g.goc, g.goc + ' \u2014 ' + g.ten));
-        });
-    }
-
-    var ALL = '__all';
-
-    function dungOChonSize(sel, goc, chon) {
-        sel.innerHTML = '';
-        sel.appendChild(taoOption('', '-- Size --'));
-        var g = groups[goc];
-        if (g) {
-            if (g.items.length > 1) {
-                sel.appendChild(taoOption(ALL, '\u2605 Tất cả size (' + g.items.length + ')'));
-            }
-            g.items.forEach(function (s) {
-                sel.appendChild(taoOption(s.ma, (s.size || '') + '  (tồn ' + s.ton + ')'));
-            });
-        }
-        if (chon) { sel.value = chon; }
-    }
-
-    // Mã dòng sản phẩm (size) đã có ở các dòng khác trong phiếu.
-    function sizeDaDung(boQua) {
-        var d = {};
-        Array.prototype.forEach.call(body.children, function (tr) {
-            if (tr === boQua) { return; }
-            var v = truong(tr).size.value;
-            if (v && v !== ALL) { d[v] = true; }
-        });
-        return d;
-    }
-
-    // Chọn "Tất cả size": dòng hiện tại + các dòng mới, mỗi dòng 1 size chưa có trong phiếu.
-    var lo = 0;
-    function chonTatCaSize(tr) {
-        var f = truong(tr);
-        var g = groups[f.sp.value];
-        if (!g) { f.size.value = ''; return; }
-        var daDung = sizeDaDung(tr);
-        var chuaCo = g.items.filter(function (s) { return !daDung[s.ma]; });
-        if (!chuaCo.length) {
-            f.size.value = '';
-            hienLoi('Tất cả size của sản phẩm "' + g.goc + '" đã có trong phiếu.');
-            return;
-        }
-        anLoi();
-        lo++;
-        var truoc = tr;
-        chuaCo.forEach(function (s, i) {
-            var t = i === 0 ? tr : themDong(null, truoc);
-            var ff = truong(t);
-            if (i > 0) { ff.sp.value = g.goc; dungOChonSize(ff.size, g.goc, s.ma); }
-            ff.size.value = s.ma;
-            t.dataset.all = '1';
-            t.dataset.lo = String(lo);
-            if (i === 0) { t.classList.add('nh-lo'); }
-            apDungGoiY(t);
-            truoc = t;
-        });
-        var dau = truong(tr);
-        // Lô nhiều size: nhảy tới ô số lượng đầu tiên để nhập luôn.
-        dau.sl.focus();
-    }
-
     function truong(tr) {
         return {
-            sp: tr.querySelector('select:not([name])'),
-            size: tr.querySelector('select[name="masanpham"]'),
-            mota: tr.querySelector('textarea[name="mota"]'),
-            sl: tr.querySelector('input[name="soluong"]'),
-            gia: tr.querySelector('input[name="gianhap"]'),
+            goc: tr.querySelector('.f-goc'),
+            ten: tr.querySelector('.f-ten'),
+            mota: tr.querySelector('.f-mota'),
+            gia: tr.querySelector('.f-gia'),
+            sz: tr.querySelectorAll('.nh-sz'),
             ton: tr.querySelector('.nh-ton'),
+            sl: tr.querySelector('.c-sl'),
             tt: tr.querySelector('.c-tt')
         };
     }
 
+    // Các size đã tích: [{size, cb, qty, soluong}]
+    function sizeDaTich(f) {
+        var kq = [];
+        Array.prototype.forEach.call(f.sz, function (box) {
+            var cb = box.querySelector('input[type=checkbox]'), q = box.querySelector('input[type=text]');
+            if (cb.checked) { kq.push({ size: cb.value, cb: cb, qty: q, soluong: so(q.value) }); }
+        });
+        return kq;
+    }
+
     function dongTrong(f) {
-        return !f.sp.value && !f.size.value && !f.mota.value.trim() && !f.sl.value && !f.gia.value;
+        return !f.goc.value.trim() && !f.ten.value.trim() && !f.mota.value.trim() && !f.gia.value && !sizeDaTich(f).length;
     }
 
-    // Dòng được bỏ qua: dòng trống, hoặc dòng sinh ra từ "Tất cả size" mà không nhập số lượng (size đó không nhập đợt này).
-    function boQua(tr, f) {
-        return dongTrong(f) || (tr.dataset.all === '1' && so(f.sl.value) <= 0);
-    }
+    function boQua(tr, f) { return dongTrong(f); }
 
-    // Điền sẵn mô tả + giá nhập gần nhất của size vừa chọn, nhưng KHÔNG ghi đè những gì người dùng đã tự gõ.
+    // Điền tên / mô tả / giá nhập gợi ý theo mã đã biết, KHÔNG ghi đè những gì người dùng đã tự gõ.
     function apDungGoiY(tr) {
         var f = truong(tr);
-        var s = byMa[f.size.value];
-        if (!s) {
-            if (f.mota.dataset.auto === '1') { f.mota.value = ''; }
-            if (f.sl.dataset.auto === '1') { f.sl.value = ''; }
-            return;
+        var ma = f.goc.value.trim().toLowerCase();
+        if (f.ten.dataset.auto === '1') { f.ten.value = tenTheoMa[ma] || ''; }
+        var dau = null;
+        SIZES.forEach(function (z) { if (!dau && byKey[ma + '|' + z]) { dau = byKey[ma + '|' + z]; } });
+        if (dau) {
+            if (f.mota.dataset.auto === '1') { f.mota.value = dau.mota || ''; }
+            if (f.gia.dataset.auto === '1') { f.gia.value = fmt(dau.gia); }
         }
-        if (f.mota.dataset.auto === '1') { f.mota.value = s.mota || ''; }
-        // Số lượng tự điền = số đang có ở Quản lý sản phẩm mà chưa có phiếu nhập nào (vd 100). Hết "chưa phiếu" thì để trống để gõ số nhập thêm.
-        if (f.sl.dataset.auto === '1') { f.sl.value = s.cho > 0 ? String(s.cho) : ''; }
-        if (f.gia.dataset.auto === '1') { f.gia.value = fmt(s.gia); }
     }
 
     function capNhat() {
@@ -1076,26 +1001,23 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
         Array.prototype.forEach.call(body.children, function (tr, i) {
             var f = truong(tr);
             tr.children[0].textContent = i + 1;
-            var tt = so(f.sl.value) * so(f.gia.value);
-            f.tt.textContent = tt > 0 ? money(tt) : '0 đ';
-            // Hiện tồn lấy từ trang Quản lý sản phẩm và tồn sau khi nhập (kho hàng sẽ khớp đúng số này).
-            var sx = byMa[f.size.value];
-            if (sx) {
-                var q = so(f.sl.value);
-                var cong = Math.max(0, q - sx.cho);   // phần vượt số chưa có phiếu = hàng nhập thêm
-                var html = 'Tồn QL sản phẩm: <b>' + sx.ton + '</b> \u00b7 Chưa có phiếu: <b>' + sx.cho + '</b>';
-                if (q > 0) {
-                    html += cong > 0
-                        ? '<br>\u2192 ghi nhận <b>' + (q - cong) + '</b>, nhập thêm <b class="nh-len">+' + cong + '</b> (tồn sau nhập: <b class="nh-len">' + (sx.ton + cong) + '</b>)'
-                        : '<br>\u2192 chỉ ghi nhận số đã có, tồn giữ nguyên <b>' + sx.ton + '</b>';
+            var ma = f.goc.value.trim().toLowerCase(), tich = sizeDaTich(f), slDong = 0, ghiChu = [];
+            tich.forEach(function (t) {
+                slDong += t.soluong;
+                var sx = byKey[ma + '|' + t.size];
+                if (sx && t.soluong > 0) {
+                    var cong = Math.max(0, t.soluong - sx.cho);
+                    ghiChu.push(t.size + ': đã có ở QL sản phẩm (tồn ' + sx.ton + ', chưa phiếu ' + sx.cho + ')'
+                        + (cong > 0 ? ' \u2192 cộng thêm <b class="nh-len">+' + cong + '</b>' : ' \u2192 chỉ ghi nhận'));
                 }
-                f.ton.innerHTML = html;
-            } else {
-                f.ton.textContent = '';
-            }
+            });
+            var tt = slDong * so(f.gia.value);
+            f.sl.textContent = slDong || '';
+            f.tt.textContent = tt > 0 ? money(tt) : '0 đ';
+            f.ton.innerHTML = ghiChu.join('<br>');
             if (!boQua(tr, f)) {
-                tongDong++;
-                tongSl += so(f.sl.value);
+                tongDong += tich.length;
+                tongSl += slDong;
                 tongTien += tt;
             }
         });
@@ -1110,25 +1032,27 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
                 + '<td class="c-sl"></td><td class="c-gia"></td><td class="c-tt">0 đ</td><td class="c-xoa"></td>';
         var c = tr.children;
 
-        var sp = document.createElement('select');       // chỉ để chọn sản phẩm, không gửi lên server
-        dungOChonSanPham(sp);
-        var size = document.createElement('select');     // giá trị gửi lên = mã dòng sản phẩm (đã gồm size)
-        size.name = 'masanpham';
+        var goc = document.createElement('input');
+        goc.type = 'text';
+        goc.className = 'f-goc';
+        goc.maxLength = 40;
+        goc.placeholder = 'Mã sản phẩm (VD: MU25)';
+        goc.autocomplete = 'off';
+        var ten = document.createElement('input');
+        ten.type = 'text';
+        ten.className = 'f-ten';
+        ten.maxLength = 200;
+        ten.placeholder = 'Tên sản phẩm';
+        ten.autocomplete = 'off';
+        ten.dataset.auto = '1';
         var mota = document.createElement('textarea');
-        mota.name = 'mota';
+        mota.className = 'f-mota';
         mota.maxLength = 500;
         mota.placeholder = 'VD: Áo sân nhà 25/26, bản Authentic, vải thoáng khí, màu đỏ';
         mota.dataset.auto = '1';
-        var sl = document.createElement('input');
-        sl.type = 'text';
-        sl.name = 'soluong';
-        sl.inputMode = 'numeric';
-        sl.maxLength = 7;
-        sl.placeholder = '0';
-        sl.dataset.auto = '1';
         var gia = document.createElement('input');
         gia.type = 'text';
-        gia.name = 'gianhap';
+        gia.className = 'f-gia';
         gia.inputMode = 'numeric';
         gia.maxLength = 13;
         gia.placeholder = '0';
@@ -1139,70 +1063,81 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
         xoa.title = 'Xóa dòng';
         xoa.innerHTML = '<i class="fa-solid fa-xmark"></i>';
 
-        var ton = document.createElement('div');          // tồn hiện tại / sau nhập của size đang chọn
+        var luoi = document.createElement('div');
+        luoi.className = 'nh-sizes';
+        SIZES.forEach(function (z) {
+            var box = document.createElement('div');
+            box.className = 'nh-sz';
+            var lb = document.createElement('label');
+            var cb = document.createElement('input');
+            cb.type = 'checkbox';
+            cb.value = z;
+            lb.appendChild(cb);
+            lb.appendChild(document.createTextNode(z));
+            var q = document.createElement('input');
+            q.type = 'text';
+            q.inputMode = 'numeric';
+            q.maxLength = 7;
+            q.placeholder = 'SL';
+            q.disabled = true;
+            box.appendChild(lb);
+            box.appendChild(q);
+            luoi.appendChild(box);
+            cb.addEventListener('change', function () {
+                q.disabled = !cb.checked;
+                if (!cb.checked) { q.value = ''; }
+                else {
+                    var sx = byKey[goc.value.trim().toLowerCase() + '|' + z];
+                    if (sx && sx.cho > 0 && !q.value) { q.value = String(sx.cho); }
+                    q.focus();
+                }
+                capNhat();
+            });
+            q.addEventListener('input', function () { q.value = digits(q.value); capNhat(); });
+        });
+        var ton = document.createElement('div');
         ton.className = 'nh-ton';
 
-        c[1].appendChild(sp);
-        c[2].appendChild(size);
+        c[1].appendChild(goc);
+        c[1].appendChild(ten);
+        c[2].appendChild(luoi);
         c[2].appendChild(ton);
         c[3].appendChild(mota);
-        c[4].appendChild(sl);
         c[5].appendChild(gia);
         c[7].appendChild(xoa);
 
-        if (pre) {
-            var s0 = byMa[pre.ma];
-            if (s0) { sp.value = s0.goc; dungOChonSize(size, s0.goc, pre.ma); } else { dungOChonSize(size, '', ''); }
+        if (pre) {   // pre = {goc, ten, mota, gianhap, sizes: {S: 100, ...}}
+            goc.value = pre.goc || '';
+            ten.value = pre.ten || '';
+            ten.dataset.auto = pre.ten ? '0' : '1';
             mota.value = pre.mota || '';
             mota.dataset.auto = pre.mota ? '0' : '1';
-            sl.value = digits(pre.soluong);
-            sl.dataset.auto = '0';
             var dg = digits(pre.gianhap);
             gia.value = dg ? Number(dg).toLocaleString('vi-VN') : '';
             gia.dataset.auto = dg ? '0' : '1';
-        } else {
-            dungOChonSize(size, '', '');
+            Array.prototype.forEach.call(luoi.querySelectorAll('.nh-sz'), function (box) {
+                var cb = box.querySelector('input[type=checkbox]'), q = box.querySelector('input[type=text]');
+                if (pre.sizes && pre.sizes[cb.value] !== undefined) {
+                    cb.checked = true;
+                    q.disabled = false;
+                    q.value = digits(pre.sizes[cb.value]);
+                }
+            });
         }
 
-        sp.addEventListener('change', function () {
-            dungOChonSize(size, sp.value, '');
-            var g = groups[sp.value];
-            if (g && g.items.length === 1) { size.value = g.items[0].ma; }   // chỉ có 1 size (vd phụ kiện FREE): chọn luôn
-            apDungGoiY(tr);
-            capNhat();
-        });
-        size.addEventListener('change', function () {
-            if (size.value === ALL) { chonTatCaSize(tr); capNhat(); return; }
-            apDungGoiY(tr);
-            capNhat();
-        });
-        mota.addEventListener('input', function () {
-            mota.dataset.auto = '0';
-            // Lô "Tất cả size": mô tả chung của áo, các size còn lại chưa tự gõ thì theo luôn.
-            if (tr.dataset.lo) {
-                Array.prototype.forEach.call(body.children, function (o) {
-                    if (o !== tr && o.dataset.lo === tr.dataset.lo && truong(o).mota.dataset.auto === '1') {
-                        truong(o).mota.value = mota.value;
-                    }
-                });
-            }
-        });
-        sl.addEventListener('input', function () { sl.dataset.auto = '0'; sl.value = digits(sl.value); capNhat(); });
+        goc.addEventListener('input', function () { goc.value = goc.value.replace(/\s+/g, ''); apDungGoiY(tr); capNhat(); });
+        goc.addEventListener('change', function () { apDungGoiY(tr); capNhat(); });
+        ten.addEventListener('input', function () { ten.dataset.auto = '0'; });
+        mota.addEventListener('input', function () { mota.dataset.auto = '0'; });
         gia.addEventListener('input', function () {
             gia.dataset.auto = '0';
             var d = digits(gia.value);
             gia.value = d ? Number(d).toLocaleString('vi-VN') : '';
-            if (tr.dataset.lo) {   // cùng lô: các size chưa tự gõ giá thì lấy theo giá này
-                Array.prototype.forEach.call(body.children, function (o) {
-                    if (o !== tr && o.dataset.lo === tr.dataset.lo && truong(o).gia.dataset.auto === '1') {
-                        truong(o).gia.value = gia.value;
-                    }
-                });
-            }
             capNhat();
         });
         xoa.addEventListener('click', function () {
-            if (body.children.length > 1) { body.removeChild(tr); } else { body.removeChild(tr); themDong(); }
+            body.removeChild(tr);
+            if (!body.children.length) { themDong(); }
             capNhat();
         });
 
@@ -1226,26 +1161,61 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
     function anLoi() { $('nhLoiJs').style.display = 'none'; }
 
     function kiemTra() {
-        var rows = body.children, co = 0, daCo = {};
+        var rows = body.children, co = 0, daCo = {}, tenMa = {};
         Array.prototype.forEach.call(rows, function (tr) { tr.classList.remove('nh-sai'); });
         if (!$('nhacungcap').value.trim()) { return 'Vui lòng chọn nhà phân phối (hoặc nhập nhà cung cấp khác)!'; }
         for (var i = 0; i < rows.length; i++) {
             var tr = rows[i], f = truong(tr);
             if (boQua(tr, f)) { continue; }
             co++;
-            var m = null;
-            if (!f.sp.value || !f.size.value) { m = 'chưa chọn sản phẩm và size'; }
+            var ma = f.goc.value.trim(), tich = sizeDaTich(f), m = null;
+            if (!ma) { m = 'chưa nhập mã sản phẩm'; }
+            else if (!/^[A-Za-z0-9._-]{1,40}$/.test(ma)) { m = 'mã sản phẩm chỉ gồm chữ, số, . _ - (không có dấu cách)'; }
+            else if (!f.ten.value.trim()) { m = 'chưa nhập tên sản phẩm'; }
+            else if (!tich.length) { m = 'chưa tích chọn size nào'; }
             else if (!f.mota.value.trim()) { m = 'chưa ghi mô tả sản phẩm'; }
-            else if (so(f.sl.value) <= 0) { m = 'số lượng phải lớn hơn 0'; }
             else if (so(f.gia.value) <= 0) { m = 'giá nhập phải lớn hơn 0'; }
-            else if (daCo[f.size.value]) { m = 'trùng sản phẩm/size với dòng ' + daCo[f.size.value] + ', hãy gộp thành 1 dòng'; }
+            else if (tenMa[ma.toLowerCase()] && tenMa[ma.toLowerCase()] !== f.ten.value.trim().toLowerCase()) { m = 'mã này đang ghi 2 tên khác nhau trong phiếu'; }
+            if (!m) {
+                for (var k = 0; k < tich.length; k++) {
+                    var key = ma.toLowerCase() + '|' + tich[k].size;
+                    if (tich[k].soluong <= 0) { m = 'size ' + tich[k].size + ' chưa nhập số lượng (hoặc bỏ tích size này)'; break; }
+                    if (daCo[key]) { m = 'size ' + tich[k].size + ' trùng mã với dòng ' + daCo[key] + ', hãy gộp thành 1 dòng'; break; }
+                }
+            }
             if (m) {
                 tr.classList.add('nh-sai');
                 return 'Dòng ' + (i + 1) + ': ' + m + '!';
             }
-            daCo[f.size.value] = i + 1;
+            tich.forEach(function (t) { daCo[ma.toLowerCase() + '|' + t.size] = i + 1; });
+            tenMa[ma.toLowerCase()] = f.ten.value.trim().toLowerCase();
         }
         return co ? null : 'Vui lòng thêm ít nhất 1 sản phẩm vào phiếu nhập!';
+    }
+
+    // Mỗi size đã tích -> 1 dòng phiếu gửi lên server (6 mảng: magoc, tensanpham, kichco, mota, soluong, gianhap).
+    function taoInputGui() {
+        xoaInputGui();
+        Array.prototype.forEach.call(body.children, function (tr) {
+            var f = truong(tr);
+            if (boQua(tr, f)) { return; }
+            sizeDaTich(f).forEach(function (t) {
+                [['magoc', f.goc.value.trim()], ['tensanpham', f.ten.value.trim()], ['kichco', t.size],
+                    ['mota', f.mota.value.trim()], ['soluong', String(t.soluong)], ['gianhap', digits(f.gia.value)]
+                ].forEach(function (kv) {
+                    var h = document.createElement('input');
+                    h.type = 'hidden';
+                    h.name = kv[0];
+                    h.value = kv[1];
+                    h.className = 'nh-gui';
+                    form.appendChild(h);
+                });
+            });
+        });
+    }
+
+    function xoaInputGui() {
+        Array.prototype.forEach.call(form.querySelectorAll('input.nh-gui'), function (h) { h.parentNode.removeChild(h); });
     }
 
     form.addEventListener('submit', function (e) {
@@ -1253,25 +1223,16 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
         var loi = kiemTra();
         if (loi) { e.preventDefault(); hienLoi(loi); return; }
         anLoi();
-        // Dòng sinh từ "Tất cả size" mà không nhập số lượng (hoặc dòng trống) thì không gửi lên server.
-        Array.prototype.forEach.call(body.children, function (tr) {
-            var f = truong(tr);
-            if (boQua(tr, f)) { setDongGui(tr, false); }
-        });
+        taoInputGui();
         daGui = true;
         btnLap.disabled = true;
     });
-
-    function setDongGui(tr, bat) {
-        var f = truong(tr);
-        [f.size, f.mota, f.sl, f.gia].forEach(function (el) { el.disabled = !bat; });
-    }
 
     // Quay lại bằng nút Back của trình duyệt: mở khóa nút để lập phiếu tiếp.
     window.addEventListener('pageshow', function () {
         daGui = false;
         btnLap.disabled = false;
-        Array.prototype.forEach.call(body.children, function (tr) { setDongGui(tr, true); });
+        xoaInputGui();
     });
 
     // ---- Nhà phân phối: chọn trong danh sách -> điền vào ô nhacungcap; "khác" -> cho gõ tay ----
@@ -1300,22 +1261,10 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
         else { nppChon.value = ''; nccInput.value = ''; nccInput.style.display = 'none'; }
     }
 
-    // ---- Điền nhanh số lượng cho các dòng đã chọn size nhưng chưa có số lượng ----
-    $('btnApSl').addEventListener('click', function () {
-        var n = so($('slNhanh').value);
-        if (n <= 0) { hienLoi('Nhập số lượng lớn hơn 0 để điền nhanh!'); return; }
-        anLoi();
-        Array.prototype.forEach.call(body.children, function (tr) {
-            var f = truong(tr);
-            if (f.size.value && f.size.value !== ALL && so(f.sl.value) <= 0) { f.sl.value = String(n); f.sl.dataset.auto = '0'; }
-        });
-        capNhat();
-    });
-
     $('btnThemDong').addEventListener('click', function () {
         var tr = themDong();
         var f = truong(tr);
-        f.sp.focus();
+        f.goc.focus();
     });
 
     $('btnLamMoi').addEventListener('click', function () {
@@ -1357,7 +1306,13 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
         chonNppTheoTen(F.nhacungcap || '');
         if (F.ngaynhap) { $('ngaynhap').value = F.ngaynhap; }
         $('ghichu').value = F.ghichu || '';
-        (F.dong || []).forEach(function (d) { themDong(d); });
+        var nhom = {}, thuTu = [];
+        (F.dong || []).forEach(function (d) {
+            var k = (d.goc || '').toLowerCase();
+            if (!nhom[k]) { nhom[k] = { goc: d.goc, ten: d.ten, mota: d.mota, gianhap: d.gianhap, sizes: {} }; thuTu.push(k); }
+            if (d.size) { nhom[k].sizes[d.size] = d.soluong; }
+        });
+        thuTu.forEach(function (k) { themDong(nhom[k]); });
         var fs = $('formSection');
         if (fs && fs.scrollIntoView) { fs.scrollIntoView(); }
     }

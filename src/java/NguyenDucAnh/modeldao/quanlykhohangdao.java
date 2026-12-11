@@ -40,71 +40,9 @@ public class quanlykhohangdao {
 
 
     // ------------------------------------------------------------------------------------------
-    // ĐỒNG BỘ KHO HÀNG THEO QUẢN LÝ SẢN PHẨM
-    // Nguồn số liệu tồn thật = nguoiban.soluongsanpham (trang Quản lý sản phẩm / Quản lý size, mỗi dòng = 1 size).
-    // Dòng kho (khohang) luôn phải khớp: SL tồn = tồn ở trang sản phẩm, và SL nhập không bao giờ nhỏ hơn SL tồn.
+    // KHO HÀNG LẤY TỪ PHIẾU NHẬP HÀNG (PhieuNhapDAO cộng/trừ khohang khi lập/hủy phiếu).
+    // Kho KHÔNG còn đồng bộ theo Quản lý sản phẩm: Quản lý sản phẩm chỉ "đưa lên bán" một phần tồn kho.
     // ------------------------------------------------------------------------------------------
-    private static final String SQL_DONG_BO_TON
-            = "UPDATE k SET k.soluongton = nb.soluongsanpham, "
-            + "k.soluongnhap = CASE WHEN k.soluongnhap < nb.soluongsanpham THEN nb.soluongsanpham ELSE k.soluongnhap END "
-            + "FROM khohang k JOIN nguoiban nb ON nb.masanpham = k.masanpham "
-            + "WHERE k.makho = (SELECT MIN(k2.makho) FROM khohang k2 WHERE k2.masanpham = k.masanpham) "
-            + "AND (k.soluongton <> nb.soluongsanpham OR k.soluongnhap < nb.soluongsanpham)";
-
-    private static final String SQL_TAO_KHO_THIEU
-            = "INSERT INTO khohang(masanpham, soluongnhap, soluongton, vitri, nhacungcap) "
-            + "SELECT nb.masanpham, nb.soluongsanpham, nb.soluongsanpham, '', N'Người bán' FROM nguoiban nb "
-            + "WHERE NOT EXISTS (SELECT 1 FROM khohang k WHERE k.masanpham = nb.masanpham)";
-
-    /**
-     * Đồng bộ 1 sản phẩm (1 size) trong CÙNG kết nối/transaction của người gọi: kho.soluongton = nguoiban.soluongsanpham.
-     * Chưa có dòng kho thì tạo.
-     */
-    public static void dongBoTonTuSanPham(Connection conn, String masanpham) throws SQLException {
-        try (PreparedStatement ps = conn.prepareStatement(SQL_DONG_BO_TON + " AND k.masanpham = ?")) {
-            ps.setString(1, masanpham);
-            ps.executeUpdate();
-        }
-        try (PreparedStatement ps = conn.prepareStatement(SQL_TAO_KHO_THIEU + " AND nb.masanpham = ?")) {
-            ps.setString(1, masanpham);
-            ps.executeUpdate();
-        }
-    }
-
-    /** Đồng bộ 1 sản phẩm bằng kết nối riêng (dùng cho servlet Quản lý size). */
-    public void dongBoTon(String masanpham) {
-        try (Connection conn = dbconnect.getConnection()) {
-            if (conn != null) {
-                dongBoTonTuSanPham(conn, masanpham);
-            }
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-    }
-
-    /**
-     * Đồng bộ TOÀN BỘ kho theo trang Quản lý sản phẩm: sửa các dòng lệch, tạo dòng kho cho size chưa có.
-     * Idempotent (chạy nhiều lần vẫn an toàn) nên được gọi mỗi khi mở trang Kho hàng / Nhập hàng / Nhà phân phối.
-     *
-     * @return số dòng kho đã được chỉnh (sửa + tạo mới)
-     */
-    public int dongBoTatCa() {
-        int n = 0;
-        try (Connection conn = dbconnect.getConnection()) {
-            if (conn == null) {
-                return 0;
-            }
-            try (PreparedStatement ps = conn.prepareStatement(SQL_DONG_BO_TON)) {
-                n += ps.executeUpdate();
-            }
-            try (PreparedStatement ps = conn.prepareStatement(SQL_TAO_KHO_THIEU)) {
-                n += ps.executeUpdate();
-            }
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-        return n;
-    }
 
     //Hiển thị
     public ArrayList<quanlykhohang> getAll() {
@@ -179,59 +117,6 @@ public class quanlykhohangdao {
         }
 
         return null;
-
-    }
-
-    //Đồng bộ từ trang Người bán: nếu sản phẩm đã có trong kho thì cộng dồn thêm
-    //số lượng vừa nhập vào SL Nhập & SL Tồn, nếu chưa có thì tạo dòng kho mới.
-    //Dùng khi người bán thêm/sửa sản phẩm để SL Nhập tự cập nhật mà không cần
-    //admin phải vào tay nhập lại ở trang Kho hàng.
-    public void themHoacCongDon(String masanpham, int soLuongThem, String nhacungcap) {
-
-        if (soLuongThem <= 0) {
-            return;
-        }
-
-        quanlykhohang hienTai = getByMaSanPham(masanpham);
-
-        try (Connection conn = dbconnect.getConnection()) {
-
-            if (hienTai == null) {
-
-                String sql = "insert into khohang(masanpham,soluongnhap,soluongton,vitri,nhacungcap) values(?,?,?,?,?)";
-
-                try (PreparedStatement ps = conn.prepareStatement(sql)) {
-
-                    ps.setString(1, masanpham);
-                    ps.setInt(2, soLuongThem);
-                    ps.setInt(3, soLuongThem);
-                    ps.setString(4, "");
-                    ps.setString(5, nhacungcap == null ? "" : nhacungcap);
-
-                    ps.executeUpdate();
-                }
-
-            } else {
-
-                // Cộng dồn ngay trong SQL (soluongnhap = soluongnhap + ?) thay vì đọc-rồi-ghi lại
-                // bằng Java để 2 lần nhập cùng lúc không ghi đè mất nhau.
-                String sql = "update khohang set soluongnhap=soluongnhap+?,soluongton=soluongton+?,"
-                        + "ngaynhapkho=CAST(GETDATE() AS DATE) where makho=?";
-
-                try (PreparedStatement ps = conn.prepareStatement(sql)) {
-
-                    ps.setInt(1, soLuongThem);
-                    ps.setInt(2, soLuongThem);
-                    ps.setInt(3, hienTai.getMakho());
-
-                    ps.executeUpdate();
-                }
-
-            }
-
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
 
     }
 
@@ -336,43 +221,19 @@ public class quanlykhohangdao {
 
     }
 
-    /** Cập nhật kho và tồn theo size trong cùng transaction để hai bảng không lệch nhau. */
-    public boolean updateVaDongBoTon(quanlykhohang k, int soLuongNhapThem) {
-        String sqlKho = "update khohang set masanpham=?,soluongnhap=?,soluongton=?,vitri=?,nhacungcap=? where makho=?";
-        String sqlSanPham = "update nguoiban set soluongsanpham=soluongsanpham+?, "
-                + "trangthai=CASE WHEN trangthai='2' THEN '1' ELSE trangthai END where masanpham=?";
-        try (Connection conn = dbconnect.getConnection()) {
-            conn.setAutoCommit(false);
-            try (PreparedStatement psKho = conn.prepareStatement(sqlKho)) {
-                psKho.setString(1, k.getMasanpham());
-                psKho.setInt(2, k.getSoluongnhap());
-                psKho.setInt(3, k.getSoluongton());
-                psKho.setString(4, k.getVitri());
-                psKho.setString(5, k.getNhacungcap());
-                psKho.setInt(6, k.getMakho());
-                if (psKho.executeUpdate() != 1) {
-                    conn.rollback();
-                    return false;
-                }
-            }
-            if (soLuongNhapThem > 0) {
-                try (PreparedStatement psSanPham = conn.prepareStatement(sqlSanPham)) {
-                    psSanPham.setInt(1, soLuongNhapThem);
-                    psSanPham.setString(2, k.getMasanpham());
-                    if (psSanPham.executeUpdate() != 1) {
-                        conn.rollback();
-                        return false;
-                    }
-                }
-            }
-            // Sau khi cộng, ép SL tồn của dòng kho = tồn thật ở trang Quản lý sản phẩm (hết lệch cũ).
-            dongBoTonTuSanPham(conn, k.getMasanpham());
-            conn.commit();
-            return true;
+    /** Sửa 1 dòng kho: chỉ Vị trí + Nhà cung cấp. Số lượng nhập/tồn chỉ đổi qua phiếu nhập hàng và đơn hàng. */
+    public boolean capNhatViTriNcc(int makho, String vitri, String nhacungcap) {
+        String sql = "update khohang set vitri=?, nhacungcap=? where makho=?";
+        try (Connection conn = dbconnect.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, vitri == null ? "" : vitri.trim());
+            ps.setString(2, nhacungcap == null ? "" : nhacungcap.trim());
+            ps.setInt(3, makho);
+            return ps.executeUpdate() > 0;
         } catch (Exception e) {
             e.printStackTrace();
-            return false;
         }
+        return false;
     }
 
     //Xóa

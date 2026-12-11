@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="${pageContext.request.contextPath}/css/lodi-extra.css">
 <link rel="stylesheet" href="${pageContext.request.contextPath}/css/lodi-inan.css">
 <link rel="stylesheet" href="${pageContext.request.contextPath}/css/lodi-xem3d.css">
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/lodi-voucher.css">
 </head>
 <body>
 <jsp:include page="_lodi_header.jsp"><jsp:param name="active" value="giohang"/></jsp:include>
@@ -232,26 +233,37 @@
         </div>
       </c:if>
 
-      <%-- Mã giảm giá --%>
-      <form class="voucher-form" action="${pageContext.request.contextPath}/giohangservlet" method="post">
-        <input type="hidden" name="action" value="applyVoucher">
-        <label class="vlabel" for="magiamgia">Mã giảm giá</label>
-        <div class="vrow">
-          <input type="text" id="magiamgia" name="magiamgia" class="voucher-input" placeholder="Nhập mã giảm giá..."
-                 value="${not empty prefillMaGiamGia ? prefillMaGiamGia : sessionScope.maGiamGia}">
-          <button type="submit" class="btn dark mini">Áp dụng</button>
-        </div>
-      </form>
-      <c:if test="${not empty prefillMaGiamGia}">
-        <p class="vnote">Hãy tích chọn sản phẩm muốn dùng mã ở bảng bên trái rồi bấm <b>Áp dụng</b> để hoàn tất.</p>
-      </c:if>
-      <c:if test="${not empty voucher}">
-        <div class="voucher-success">&#10003; Đang sử dụng mã: <b>${voucher.magiamgia}</b></div>
-      </c:if>
-      <a href="${pageContext.request.contextPath}/magiamgiaservlet" class="vlink">Xem các mã giảm giá đang khả dụng</a>
+      <%-- ===== VOUCHER (giống Shopee): bấm để mở bảng chọn mã giảm giá sản phẩm + mã giảm giá vận chuyển ===== --%>
+      <div class="vc-box">
+        <button type="button" class="vc-open" id="btnMoVoucher" aria-haspopup="dialog" aria-controls="vcModal">
+          <span class="vc-open-l">&#127903; Voucher LODI</span>
+          <span class="vc-open-r">Chọn hoặc nhập mã &rsaquo;</span>
+        </button>
+        <c:if test="${not empty voucher or not empty vcChon}">
+          <div class="vc-applied">
+            <c:if test="${not empty voucher}">
+              <c:choose>
+                <c:when test="${not empty voucherThieu}">
+                  <span class="vc-tag warn">Mã <b><c:out value="${voucher.magiamgia}"/></b> chưa đủ điều kiện &middot; mua thêm <fmt:formatNumber value="${voucherThieu}" type="number" groupingUsed="true"/>đ</span>
+                </c:when>
+                <c:otherwise>
+                  <span class="vc-tag">&#10003; Mã <b><c:out value="${voucher.magiamgia}"/></b> &middot; giảm <fmt:formatNumber value="${tienGiam}" type="number" groupingUsed="true"/>đ</span>
+                </c:otherwise>
+              </c:choose>
+            </c:if>
+            <c:if test="${not empty vcChon}">
+              <span class="vc-tag ship">&#128666; Mã <b><c:out value="${vcChon.ma}"/></b> &middot; <c:out value="${vcChon.moTaUuDai}"/></span>
+            </c:if>
+          </div>
+        </c:if>
+      </div>
+      <a href="${pageContext.request.contextPath}/magiamgiaservlet" class="vlink">Xem tất cả mã giảm giá</a>
 
       <div class="row" style="margin-top:10px"><span>Tổng tiền hàng</span><span><fmt:formatNumber value="${totalCartPrice}" type="number" groupingUsed="true"/>đ</span></div>
-      <div class="row"><span>Giảm giá</span><span class="discount">- <fmt:formatNumber value="${tienGiam}" type="number" groupingUsed="true"/>đ</span></div>
+      <div class="row"><span>Giảm giá<c:if test="${not empty voucher and empty voucherThieu}"> (<c:out value="${voucher.magiamgia}"/>)</c:if></span><span class="discount">- <fmt:formatNumber value="${tienGiam}" type="number" groupingUsed="true"/>đ</span></div>
+      <c:if test="${not empty vcChon}">
+        <div class="row vc-ship-line"><span>Giảm phí vận chuyển (<c:out value="${vcChon.ma}"/>)</span><span>Tính ở bước thanh toán</span></div>
+      </c:if>
       <div class="row total"><span>Thành tiền</span><span><fmt:formatNumber value="${thanhTien}" type="number" groupingUsed="true"/>đ</span></div>
 
       <form action="${pageContext.request.contextPath}/giohangservlet" method="post" onsubmit="return checkCoChonSanPham(event)">
@@ -272,6 +284,111 @@
   </c:otherwise>
   </c:choose>
 </main>
+
+
+<%-- ===== BẢNG CHỌN VOUCHER (giống Shopee) ===== --%>
+<c:if test="${not empty listCart}">
+<div class="vc-modal" id="vcModal" role="dialog" aria-modal="true" aria-labelledby="vcTitle" data-autoopen="${not empty prefillMaGiamGia}">
+  <div class="vc-modal-bg" data-vc-close></div>
+  <div class="vc-panel">
+    <div class="vc-head">
+      <h4 id="vcTitle">Chọn Voucher</h4>
+      <button type="button" class="vc-x" data-vc-close aria-label="Đóng">&times;</button>
+    </div>
+
+    <%-- Nhập tay: ô này nhận cả mã giảm giá sản phẩm lẫn mã giảm giá vận chuyển --%>
+    <form class="vc-codeform" action="${pageContext.request.contextPath}/giohangservlet" method="post">
+      <input type="hidden" name="action" value="applyVoucher">
+      <input type="text" id="magiamgia" class="vc-codeinput" name="magiamgia" maxlength="30" autocomplete="off"
+             placeholder="Nhập mã voucher" value="<c:out value='${prefillMaGiamGia}'/>">
+      <button type="submit" class="btn dark mini">Áp dụng</button>
+    </form>
+    <c:if test="${not empty prefillMaGiamGia}">
+      <p class="vc-note">Hãy tích chọn sản phẩm muốn dùng mã ở bảng bên ngoài (nếu cần) rồi bấm <b>Áp dụng</b> để hoàn tất.</p>
+    </c:if>
+
+    <form class="vc-body" id="vcForm" action="${pageContext.request.contextPath}/giohangservlet" method="post">
+      <input type="hidden" name="action" value="chonVoucher">
+      <div class="vc-scroll">
+
+        <div class="vc-sec"><h5>Mã giảm giá sản phẩm</h5><small>Chọn tối đa 1 mã</small></div>
+        <c:choose>
+          <c:when test="${not empty dsMaSanPham}">
+            <c:forEach var="p" items="${dsMaSanPham}">
+              <c:set var="daChon" value="${not empty voucher and voucher.magiamgia == p.magiamgia}"/>
+              <c:set var="thieu" value="${thieuSanPham[p.magiamgia]}"/>
+              <label class="vc-card ${thieu > 0 ? 'off' : ''} ${daChon ? 'on' : ''}">
+                <div class="vc-card-l">
+                  <b><c:choose><c:when test="${p.loaigiam == 0}"><fmt:formatNumber value="${p.giatrigiam}" type="number" groupingUsed="true"/>đ</c:when><c:otherwise>${p.giatrigiam}%</c:otherwise></c:choose></b>
+                  <small>Giảm giá</small>
+                </div>
+                <div class="vc-card-m">
+                  <div class="vc-t"><c:out value="${p.tenphieu}"/></div>
+                  <div class="vc-code"><c:out value="${p.magiamgia}"/></div>
+                  <div class="vc-d">
+                    <c:choose>
+                      <c:when test="${p.loaigiam == 0}">Giảm <fmt:formatNumber value="${p.giatrigiam}" type="number" groupingUsed="true"/>đ</c:when>
+                      <c:otherwise>Giảm ${p.giatrigiam}%<c:if test="${p.giamtoida > 0}"> (tối đa <fmt:formatNumber value="${p.giamtoida}" type="number" groupingUsed="true"/>đ)</c:if></c:otherwise>
+                    </c:choose>
+                  </div>
+                  <div class="vc-c">
+                    <c:choose><c:when test="${p.dieukien > 0}">Đơn từ <fmt:formatNumber value="${p.dieukien}" type="number" groupingUsed="true"/>đ</c:when><c:otherwise>Không yêu cầu đơn tối thiểu</c:otherwise></c:choose>
+                    &middot; HSD <fmt:formatDate value="${p.ngayketthuc}" pattern="dd/MM/yyyy"/> &middot; Còn ${p.soluong} lượt
+                  </div>
+                  <c:choose>
+                    <c:when test="${thieu > 0}"><div class="vc-warn">Mua thêm <fmt:formatNumber value="${thieu}" type="number" groupingUsed="true"/>đ để dùng mã này</div></c:when>
+                    <c:otherwise><div class="vc-save">Tiết kiệm <fmt:formatNumber value="${giamSanPham[p.magiamgia]}" type="number" groupingUsed="true"/>đ</div></c:otherwise>
+                  </c:choose>
+                </div>
+                <div class="vc-card-r">
+                  <input type="checkbox" class="vc-cb" name="magiamgia" value="<c:out value='${p.magiamgia}'/>" data-group="sp"
+                         ${daChon ? 'checked' : ''} ${(thieu > 0 and not daChon) ? 'disabled' : ''}>
+                </div>
+              </label>
+            </c:forEach>
+          </c:when>
+          <c:otherwise><div class="vc-empty">Hiện chưa có mã giảm giá sản phẩm nào đang áp dụng.</div></c:otherwise>
+        </c:choose>
+
+        <c:if test="${choPhepMaVC}">
+          <div class="vc-sec"><h5>Mã giảm giá vận chuyển</h5><small>Chọn tối đa 1 mã</small></div>
+          <c:choose>
+            <c:when test="${not empty dsMaVC}">
+              <c:forEach var="mv" items="${dsMaVC}">
+                <c:set var="daChonVC" value="${not empty vcChon and vcChon.ma == mv.ma}"/>
+                <c:set var="thieuVc" value="${thieuVC[mv.ma]}"/>
+                <label class="vc-card ship ${thieuVc > 0 ? 'off' : ''} ${daChonVC ? 'on' : ''}">
+                  <div class="vc-card-l"><b><c:out value="${mv.nhanLon}"/></b><small>Vận chuyển</small></div>
+                  <div class="vc-card-m">
+                    <div class="vc-t"><c:out value="${mv.tenphieu}"/></div>
+                    <div class="vc-code"><c:out value="${mv.ma}"/></div>
+                    <div class="vc-d"><c:out value="${mv.moTaUuDai}"/></div>
+                    <div class="vc-c"><c:out value="${mv.dieuKienText}"/> &middot; <c:out value="${mv.tenApDung}"/> &middot; HSD <c:out value="${mv.ngayKetThucText}"/> &middot; Còn ${mv.soluong} lượt</div>
+                    <c:if test="${thieuVc > 0}"><div class="vc-warn">Mua thêm <fmt:formatNumber value="${thieuVc}" type="number" groupingUsed="true"/>đ để dùng mã này</div></c:if>
+                  </div>
+                  <div class="vc-card-r">
+                    <input type="checkbox" class="vc-cb" name="mavanchuyen" value="<c:out value='${mv.ma}'/>" data-group="vc"
+                           ${daChonVC ? 'checked' : ''} ${(thieuVc > 0 and not daChonVC) ? 'disabled' : ''}>
+                  </div>
+                </label>
+              </c:forEach>
+              <p class="vc-hint">Số tiền giảm phí vận chuyển được tính ở bước thanh toán, theo địa chỉ và phương thức giao hàng bạn chọn.</p>
+            </c:when>
+            <c:otherwise><div class="vc-empty">Hiện chưa có mã giảm giá vận chuyển nào đang áp dụng.</div></c:otherwise>
+          </c:choose>
+        </c:if>
+
+        <p class="vc-hint">Điều kiện đơn tối thiểu được tính trên các sản phẩm đang tích chọn trong giỏ.</p>
+      </div>
+      <div class="vc-foot">
+        <div class="vc-sum" id="vcSum">Chưa chọn voucher</div>
+        <button type="button" class="btn dark mini" data-vc-close>Trở lại</button>
+        <button type="submit" class="btn mini">OK</button>
+      </div>
+    </form>
+  </div>
+</div>
+</c:if>
 
 <jsp:include page="_lodi_footer.jsp"/>
 <div class="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})">&#8593;</div>
@@ -541,6 +658,54 @@
                 });
             }
         </script>
+<script>
+(function () {
+  var modal = document.getElementById("vcModal");
+  if (!modal) return;
+  var openBtn = document.getElementById("btnMoVoucher");
+  var sum = document.getElementById("vcSum");
+  var lastFocus = null;
+
+  function openModal() {
+    lastFocus = document.activeElement;
+    modal.classList.add("open");
+    document.body.classList.add("vc-lock");
+    var f = modal.querySelector(".vc-codeinput");
+    if (f) f.focus();
+  }
+  function closeModal() {
+    modal.classList.remove("open");
+    document.body.classList.remove("vc-lock");
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  function capNhatTong() {
+    if (!sum) return;
+    var n = modal.querySelectorAll(".vc-cb:checked").length;
+    sum.textContent = n === 0 ? "Chưa chọn voucher" : "Đã chọn " + n + " voucher";
+  }
+
+  if (openBtn) openBtn.addEventListener("click", openModal);
+  modal.querySelectorAll("[data-vc-close]").forEach(function (el) { el.addEventListener("click", closeModal); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && modal.classList.contains("open")) closeModal(); });
+
+  // Mỗi nhóm (mã sản phẩm / mã vận chuyển) chỉ được chọn 1 mã; bấm lại mã đang chọn để bỏ chọn
+  modal.querySelectorAll(".vc-cb").forEach(function (cb) {
+    cb.addEventListener("change", function () {
+      if (cb.checked) {
+        modal.querySelectorAll('.vc-cb[data-group="' + cb.getAttribute("data-group") + '"]').forEach(function (o) {
+          if (o !== cb) { o.checked = false; o.closest(".vc-card").classList.remove("on"); }
+        });
+      }
+      cb.closest(".vc-card").classList.toggle("on", cb.checked);
+      capNhatTong();
+    });
+  });
+  capNhatTong();
+
+  // Khách bấm "Dùng ngay" ở trang Mã giảm giá -> mở sẵn bảng với mã đã điền
+  if (modal.getAttribute("data-autoopen") === "true") openModal();
+})();
+</script>
 <script src="${pageContext.request.contextPath}/js/jspdf.umd.min.js"></script>
 <script src="${pageContext.request.contextPath}/js/lodi-giohang-pdf.js"></script>
 <script src="${pageContext.request.contextPath}/js/lodi-xem3d.js" charset="UTF-8"></script>

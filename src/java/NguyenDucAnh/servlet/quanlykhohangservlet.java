@@ -29,9 +29,6 @@ public class quanlykhohangservlet extends HttpServlet {
         }
         request.setAttribute("csrfToken", util.CsrfToken.getOrCreate(request));
 
-        // Kho hàng luôn phải khớp trang Quản lý sản phẩm: mở trang là đồng bộ lại SL tồn theo từng size.
-        dao.dongBoTatCa();
-
         // Gợi ý tên nhà phân phối (luồng Quản lý sản phẩm > Nhà phân phối) cho ô "Nhà cung cấp".
         // Gõ trùng tên thì dòng kho tự liên kết với nhà phân phối (trigger trong migration_nhaphanphoi.sql).
         request.setAttribute("dsNhaPhanPhoi", new NhaPhanPhoiDAO().layTenHopTac());
@@ -147,48 +144,23 @@ public class quanlykhohangservlet extends HttpServlet {
                 // Mã sản phẩm lấy từ dòng kho trong DB, không tin giá trị gửi từ trình duyệt.
                 String masp = hienTai.getMasanpham();
 
-                // SỬA: "soluongnhap" trong form Cập nhật giờ là SỐ LƯỢNG NHẬP THÊM của đợt
-                // này (không phải tổng mới), để tránh admin phải tự cộng tay số cũ + số mới.
-                String slnThemStr = request.getParameter("soluongnhap");
-                int slnThem = 0;
-                if (slnThemStr != null && !slnThemStr.trim().isEmpty()) {
-                    slnThem = Integer.parseInt(slnThemStr.trim());
-                }
-                // Không cho phép nhập thêm số lượng âm
-                if (slnThem < 0) {
-                    slnThem = 0;
-                }
-
+                // Kho hàng LẤY TỪ PHIẾU NHẬP: ở đây chỉ sửa Vị trí và Nhà cung cấp.
+                // Muốn thêm hàng vào kho thì lập phiếu ở tab Nhập hàng.
                 String vitri = request.getParameter("vitri");
-
                 String ncc = request.getParameter("nhacungcap");
 
-                // Số lượng nhập thêm được tự động cộng vào cả tổng SL Nhập lẫn SL Tồn,
-                // thay vì phải ghi đè thủ công.
-                int tongSoLuongNhap = hienTai.getSoluongnhap() + slnThem;
-                int tongSoLuongTon = hienTai.getSoluongton() + slnThem;
-
-                quanlykhohang k = new quanlykhohang();
-
-                k.setMakho(id);
-                k.setMasanpham(masp);
-                k.setSoluongnhap(tongSoLuongNhap);
-                k.setSoluongton(tongSoLuongTon);
-                k.setVitri(vitri);
-                k.setNhacungcap(ncc);
-
-                boolean ok = dao.updateVaDongBoTon(k, slnThem);
+                boolean ok = dao.capNhatViTriNcc(id, vitri, ncc);
 
                 if (ok) {
-                    session.setAttribute("success", slnThem > 0
-                            ? "Nhập thêm " + slnThem + " sản phẩm \"" + masp + "\" thành công!"
-                            : "Cập nhật dòng kho \"" + masp + "\" thành công!");
+                    session.setAttribute("success", "Cập nhật dòng kho \"" + hienTai.getMasanpham() + "\" thành công!");
                 } else {
                     session.setAttribute("error", "Cập nhật thất bại, vui lòng thử lại.");
                 }
 
             } catch (NumberFormatException e) {
-                session.setAttribute("error", "Số lượng nhập thêm phải là số hợp lệ!");
+                session.setAttribute("error", "Mã dòng kho không hợp lệ!");
+            } catch (IllegalArgumentException e) {
+                session.setAttribute("error", e.getMessage());
             } catch (Exception e) {
                 e.printStackTrace();
                 session.setAttribute("error", "Có lỗi xảy ra, vui lòng thử lại.");

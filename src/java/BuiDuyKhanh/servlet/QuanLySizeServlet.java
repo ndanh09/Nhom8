@@ -8,8 +8,11 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import model.nguoiban;
 import model.nhomsanpham;
+import modeldao.GioiHanNhapHang;
 import modeldao.nguoibandao;
 import modeldao.quanlykhohangdao;
 import util.AdminGuard;
@@ -56,6 +59,30 @@ public class QuanLySizeServlet extends HttpServlet {
         request.setAttribute("magoc", magoc);
         request.setAttribute("daidien", dt);
         request.setAttribute("dssize", dsSize);
+        // Hạn mức theo phiếu nhập: size đang có -> còn thêm được bao nhiêu; size chưa có -> chỉ hiện size có trên phiếu.
+        Map<String, Integer> conThem = new LinkedHashMap<>();
+        Map<String, int[]> thongKe = new LinkedHashMap<>();
+        for (nguoiban s : dsSize) {
+            int nhap = GioiHanNhapHang.tongDaNhap(s.getMasanpham());
+            int ban = GioiHanNhapHang.daBan(s.getMasanpham());
+            int ct = GioiHanNhapHang.conThemDuoc(s.getMasanpham(), s.getSoluongsanpham());
+            conThem.put(s.getMasanpham(), ct);
+            thongKe.put(s.getMasanpham(), new int[]{nhap, ban, ct});   // {đã nhập theo phiếu, đã bán, chưa thêm vào QLSP}
+        }
+        Map<String, Integer> sizeThem = new LinkedHashMap<>();
+        for (String sz : TAT_CA_SIZE) {
+            String ma = magoc + "-" + sz;
+            if (dao.check(ma)) {
+                continue;
+            }
+            int toiDa = GioiHanNhapHang.toiDaChoPhep(ma);
+            if (toiDa == GioiHanNhapHang.KHONG_GIOI_HAN || toiDa > 0) {
+                sizeThem.put(sz, toiDa);
+            }
+        }
+        request.setAttribute("conthem", conThem);
+        request.setAttribute("thongke", thongKe);
+        request.setAttribute("sizethem", sizeThem);
         request.setAttribute("tatcasize", TAT_CA_SIZE);
         request.getRequestDispatcher("/view/quanlysize.jsp").forward(request, response);
     }
@@ -110,10 +137,13 @@ public class QuanLySizeServlet extends HttpServlet {
                     if (dao.check(maMoi)) {
                         session.setAttribute("error", "Size \"" + kichco + "\" đã tồn tại cho sản phẩm này!");
                     } else if (dt != null) {
+                        // Số lượng không được vượt phiếu nhập; giá không được thấp hơn giá nhập.
+                        GioiHanNhapHang.kiemTraCoPhieu(maMoi);   // size phải có trên phiếu nhập
+                        GioiHanNhapHang.kiemTraSoLuong(maMoi, 0, soluong);
+                        GioiHanNhapHang.kiemTraGia(maMoi, dt.getGiasanpham());
                         nguoiban spMoi = new nguoiban(maMoi, magoc, dt.getTensanpham(), dt.getHinhanh(), soluong,
                                 kichco, dt.getGiasanpham(), dt.getNgayban(), dt.getTrangthai(), dt.getDanhmuc());
                         dao.them(spMoi);
-                        khoDao.themHoacCongDon(maMoi, soluong, "Người bán");
                         session.setAttribute("success", "Thêm size \"" + kichco + "\" thành công!");
                     }
                 }
@@ -145,17 +175,15 @@ public class QuanLySizeServlet extends HttpServlet {
                         }
                     }
 
+                    // Số lượng không được vượt phiếu nhập; giá không được thấp hơn giá nhập.
+                    GioiHanNhapHang.kiemTraSoLuong(masanpham, spCu.getSoluongsanpham(), soluongMoi);
+                    GioiHanNhapHang.kiemTraGia(masanpham, giaMoi);
+
                     nguoiban spCapNhat = new nguoiban(masanpham, spCu.getMagoc(), spCu.getTensanpham(), spCu.getHinhanh(),
                             soluongMoi, spCu.getKichco(), giaMoi, spCu.getNgayban(), spCu.getTrangthai(), spCu.getDanhmuc());
                     dao.sua(spCapNhat);
 
-                    // Số lượng TĂNG = coi như 1 đợt nhập mới (cộng SL nhập). Sau đó luôn ép SL tồn của dòng kho
-                    // bằng đúng số vừa sửa ở đây (kể cả khi giảm) để Kho hàng và Quản lý sản phẩm không lệch nhau.
-                    int chenhLech = soluongMoi - spCu.getSoluongsanpham();
-                    if (chenhLech > 0) {
-                        khoDao.themHoacCongDon(masanpham, chenhLech, "Người bán");
-                    }
-                    khoDao.dongBoTon(masanpham);
+                    // Kho hàng lấy từ phiếu nhập nên KHÔNG ghi gì vào kho ở đây; số lượng đã bị chặn <= tồn kho.
                     session.setAttribute("success", "Cập nhật size \"" + spCu.getKichco() + "\" thành công!");
                 }
             } else if ("delete".equals(action)) {
@@ -171,6 +199,9 @@ public class QuanLySizeServlet extends HttpServlet {
                     return;
                 }
             }
+        } catch (IllegalArgumentException e) {
+            // Câu báo lỗi tự viết (vượt giới hạn phiếu nhập...) -> hiện thẳng cho người dùng.
+            session.setAttribute("error", e.getMessage());
         } catch (Exception e) {
             e.printStackTrace();
             session.setAttribute("error", "Có lỗi xảy ra, vui lòng thử lại.");

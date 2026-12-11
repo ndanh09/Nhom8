@@ -16,6 +16,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 import model.PhuKien;
+import modeldao.GioiHanNhapHang;
 import modeldao.PhuKienDAO;
 import util.AdminGuard;
 
@@ -216,6 +217,9 @@ public class QuanLyPhuKienServlet extends HttpServlet {
         String mota = tuyChon(request.getParameter("mota"), "Mô tả", 1000);
         int gia = docGia(request.getParameter("giasanpham"));
         int soLuong = docSoLuong(request.getParameter("soluongsanpham"), "số lượng", true);
+        // Số lượng không được vượt phiếu nhập; giá không được thấp hơn giá nhập.
+        GioiHanNhapHang.kiemTraSoLuong(ma, 0, soLuong);
+        GioiHanNhapHang.kiemTraGia(ma, gia);
         String ngay = docNgay(request.getParameter("ngayban"));
         boolean ngungBan = "0".equals(request.getParameter("trangthai"));
 
@@ -251,6 +255,7 @@ public class QuanLyPhuKienServlet extends HttpServlet {
         String hang = tuyChon(request.getParameter("thuonghieu"), "Thương hiệu", 100);
         String mota = tuyChon(request.getParameter("mota"), "Mô tả", 1000);
         int gia = docGia(request.getParameter("giasanpham"));
+        GioiHanNhapHang.kiemTraGia(ma, gia);   // giá bán không được thấp hơn giá nhập trên phiếu
         String ngay = docNgay(request.getParameter("ngayban"));
         boolean ngungBan = "0".equals(request.getParameter("trangthai"));
 
@@ -304,6 +309,11 @@ public class QuanLyPhuKienServlet extends HttpServlet {
         int soLuong = docSoLuong(request.getParameter("soluong"), "số lượng nhập thêm", false);
         if (soLuong <= 0) {
             throw new IllegalArgumentException("Số lượng nhập thêm phải lớn hơn 0!");
+        }
+        PhuKien hienTai = dao.layTheoMa(ma);
+        if (hienTai != null) {
+            // Nhập thêm không được làm tồn vượt tổng số đã ghi trên phiếu nhập hàng.
+            GioiHanNhapHang.kiemTraSoLuong(ma, hienTai.getSoluongsanpham(), hienTai.getSoluongsanpham() + soLuong);
         }
         String ncc = tuyChon(request.getParameter("nhacungcap"), "Nhà cung cấp", 100);
         if (dao.nhapThem(ma, soLuong, ncc)) {

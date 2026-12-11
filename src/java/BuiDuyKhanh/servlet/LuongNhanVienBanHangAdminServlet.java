@@ -132,6 +132,18 @@ public class LuongNhanVienBanHangAdminServlet extends HttpServlet {
                     break;
                 }
 
+                case "tudonggan": {
+                    int n = dao.tuDongGanDonChuaGan(thang, nam);
+                    if (n < 0) {
+                        session.setAttribute("error", "Không tự động gán được. Kiểm tra đã chạy migration_luong_nhanvienbanhang.sql chưa.");
+                    } else {
+                        session.setAttribute("success", n == 0
+                                ? "Không còn đơn nào chưa gán trong tháng " + thang + "/" + nam + " (hoặc chưa có nhân viên phù hợp)."
+                                : "Đã tự động gán " + n + " đơn chưa có nhân viên trong tháng " + thang + "/" + nam + ".");
+                    }
+                    break;
+                }
+
                 default:
                     break;
             }

@@ -548,7 +548,7 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
                         <h2>Chi tiết theo size</h2>
                         <table class="bang-size">
                             <thead>
-                                <tr><th>Mã đầy đủ</th><th>Size</th><th>Số lượng</th><th>Giá</th><th>Trạng thái</th><th>Hành động</th></tr>
+                                <tr><th>Mã đầy đủ</th><th>Size</th><th>Số lượng hiện có</th><th>Đã nhập (phiếu)</th><th>Đã bán</th><th>Chưa thêm vào đây</th><th>Giá</th><th>Trạng thái</th><th>Hành động</th></tr>
                             </thead>
                             <tbody>
                                 <c:forEach var="s" items="${dssize}">
@@ -556,6 +556,17 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
                                         <td>${s.masanpham}</td>
                                         <td><b>${s.kichco}</b></td>
                                         <td>${s.soluongsanpham}</td>
+                                        <c:set var="tk" value="${thongke[s.masanpham]}"/>
+                                        <c:choose>
+                                            <c:when test="${tk == null || tk[0] < 0}">
+                                                <td>&mdash;</td><td>&mdash;</td><td>&mdash;</td>
+                                            </c:when>
+                                            <c:otherwise>
+                                                <td>${tk[0]}</td>
+                                                <td>${tk[1]}</td>
+                                                <td><b style="color:${tk[2] > 0 ? '#1a6b3c' : '#7d7a70'};">${tk[2]}</b></td>
+                                            </c:otherwise>
+                                        </c:choose>
                                         <td><span class="format-price">${s.giasanpham}</span>đ</td>
                                         <td>
                                             <c:choose>
@@ -573,7 +584,7 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
                                         <td>
                                             <button class="btn-table btn-table-edit" onclick="suaSize(this)"
                                                     data-ma="${s.masanpham}" data-size="${s.kichco}"
-                                                    data-soluong="${s.soluongsanpham}" data-gia="${s.giasanpham}">Sửa</button>
+                                                    data-soluong="${s.soluongsanpham}" data-conthem="${conthem[s.masanpham] == null ? -1 : conthem[s.masanpham]}" data-gia="${s.giasanpham}">Sửa</button>
                                             <button class="btn-table btn-table-del" onclick="xoaSize('${s.masanpham}')">Xoá</button>
                                         </td>
                                     </tr>
@@ -589,15 +600,19 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
                             <input type="hidden" name="magoc" value="${magoc}">
                             <div class="form-group">
                                 <label>Size:</label>
-                                <select name="kichco" required>
-                                    <c:forEach var="sz" items="${tatcasize}">
-                                        <option value="${sz}">${sz}</option>
+                                <select name="kichco" id="addKichco" required>
+                                    <c:forEach var="e" items="${sizethem}">
+                                        <option value="${e.key}" data-max="${e.value}">${e.key}<c:if test="${e.value >= 0}"> (tối đa ${e.value} theo phiếu)</c:if></option>
                                     </c:forEach>
                                 </select>
+                                <c:if test="${empty sizethem}">
+                                    <div style="color:#b3261e; font-size:12px; margin-top:6px;">Không còn size nào trên phiếu nhập để thêm. Lập phiếu nhập mới ở tab Nhập hàng.</div>
+                                </c:if>
                             </div>
                             <div class="form-group">
                                 <label>Số lượng:</label>
-                                <input type="number" name="soluong" min="0" required>
+                                <input type="number" name="soluong" id="addSoluong" min="0" required>
+                                <div id="addHint" style="color:#7d7a70; font-size:12px; margin-top:6px;"></div>
                             </div>
                             <div class="btn-group" style="border-top:none; padding-top:0; margin-top:0;">
                                 <button type="submit" class="btn-action btn-them">Thêm size</button>
@@ -643,11 +658,42 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
             function suaSize(btn) {
                 document.getElementById('editMasanpham').value = btn.getAttribute('data-ma');
                 document.getElementById('editSoluong').value = btn.getAttribute('data-soluong');
+                const conThem = Number(btn.getAttribute('data-conthem'));
+                const dangCo = Number(btn.getAttribute('data-soluong'));
+                const eq = document.getElementById('editSoluong');
+                if (conThem >= 0) {
+                    eq.max = dangCo + conThem;
+                    eq.title = 'Tối đa ' + (dangCo + conThem) + ' (còn thêm được ' + conThem + ')';
+                } else {
+                    eq.removeAttribute('max');
+                }
                 document.getElementById('editGia').value = Number(btn.getAttribute('data-gia')).toLocaleString('vi-VN');
                 document.getElementById('suaSizeTen').innerText = btn.getAttribute('data-size');
                 document.getElementById('suaSizeBox').style.display = 'block';
                 document.getElementById('suaSizeBox').scrollIntoView({behavior: 'smooth'});
             }
+
+            (function () {
+                const sel = document.getElementById('addKichco');
+                const qty = document.getElementById('addSoluong');
+                const hint = document.getElementById('addHint');
+                if (!sel || !qty) {
+                    return;
+                }
+                function ap() {
+                    const o = sel.options[sel.selectedIndex];
+                    const mx = o ? Number(o.getAttribute('data-max')) : -1;
+                    if (mx >= 0) {
+                        qty.max = mx;
+                        hint.textContent = 'Size ' + o.value + ': nhập tối đa ' + mx + ' (theo phiếu nhập hàng).';
+                    } else {
+                        qty.removeAttribute('max');
+                        hint.textContent = '';
+                    }
+                }
+                sel.addEventListener('change', ap);
+                ap();
+            })();
 
             function xoaSize(masanpham) {
                 if (!confirm("Xoá size \"" + masanpham + "\"?")) {

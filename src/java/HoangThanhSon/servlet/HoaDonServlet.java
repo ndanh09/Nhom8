@@ -66,18 +66,23 @@ public class HoaDonServlet extends HttpServlet {
 
         List<TrangThai> chiTiet = trangThaiDAO.getChiTietHoaDon(maDonHang);
 
-        int tongTienHang = 0;
-
+        // Giá từng dòng trong trangthai ĐÃ trừ giảm giá (phiếu + điểm). Số tiền khách phải trả = donhang.tongtien
+        // (= tiền hàng sau giảm + phí vận chuyển sau giảm), cũng là số tiền thanh toán online dùng.
+        int tienHangSauGiam = 0;
         for (TrangThai ct : chiTiet) {
-            tongTienHang += ct.getGiaban() * ct.getSoluong();
+            tienHangSauGiam += ct.getGiaban() * ct.getSoluong();
         }
 
-        // Giá từng dòng trong trangthai đã được trừ phần giảm giá, nên khi đơn có áp
-        // mã giảm giá thì "Tổng tiền hàng" phải là tổng TRƯỚC giảm = tổng thanh toán + tiền giảm.
-        if (donHang.getSotiengiam() > 0) {
-            tongTienHang = donHang.getTongtien() + donHang.getSotiengiam();
-        }
+        // "Tổng tiền hàng" hiển thị = tiền hàng TRƯỚC giảm = sau giảm + giảm phiếu + giảm điểm
+        // (trước đây cộng nhầm cả phí vận chuyển và bỏ sót giảm điểm).
+        int tongTienHang = tienHangSauGiam + donHang.getSotiengiam() + donHang.getTiengiamdiem();
 
+        // Phí vận chuyển hiển thị: phí GỐC nếu có mã giảm phí vận chuyển, ngược lại là phí đã lưu.
+        java.math.BigDecimal phiVanChuyenHienThi = (donHang.getTiengiamvc() > 0 && donHang.getPhiVanChuyenGoc() != null)
+                ? donHang.getPhiVanChuyenGoc() : donHang.getPhiVanChuyen();
+
+        request.setAttribute("phiVanChuyenHienThi", phiVanChuyenHienThi);
+        request.setAttribute("tongThanhToan", donHang.getTongtien());
         request.setAttribute("donHang", donHang);
         request.setAttribute("chiTiet", chiTiet);
         request.setAttribute("tongTienHang", tongTienHang);

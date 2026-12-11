@@ -672,8 +672,16 @@
                             <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>">
                             <input type="hidden" id="formAction" name="action" value="add">
                             <input type="hidden" id="magoc" name="magoc" value="">
-                            <div class="form-group"><label>Mã sản phẩm:</label><input type="text" id="masanpham" name="masanpham" required></div>
+                            <div class="form-group">
+                                <label id="maLabel">Mã sản phẩm (chọn từ phiếu nhập hàng):</label>
+                                <select id="maChon" required>
+                                    <option value="">-- Chọn mã sản phẩm từ phiếu nhập --</option>
+                                </select>
+                                <input type="text" id="masanpham" name="masanpham" style="display:none;">
+                                <div id="maHint" style="color:#7d7a70; font-size:12px; margin-top:6px;">Chỉ chọn được mã đã có trên phiếu nhập hàng. Chưa có mã? Lập phiếu ở tab "Nhập hàng" trước.</div>
+                            </div>
                             <div class="form-group"><label>Tên sản phẩm:</label><input type="text" id="tensanpham" name="tensanpham" required></div>
+                            <script type="application/json" id="dataMaPhieu">${maPhieuJson}</script>
                             <div class="form-group">
                                 <label>Danh mục:</label>
                                 <select id="danhmuc" name="danhmuc" required>
@@ -718,10 +726,10 @@
                                             <input type="number" min="0" class="size-qty-input" name="soluong_XXXL" data-size="XXXL" placeholder="Số lượng XXXL">
                                         </div>
                                     </div>
-                                    <div id="sizeHint" style="color:#7d7a70; font-size:12px; margin-top:6px;">Chọn size cho sản phẩm mới. Muốn thêm/sửa/xoá size cho sản phẩm đã có sẵn, dùng nút "Xem size" ở bảng bên phải.</div>
+                                    <div id="sizeHint" style="color:#7d7a70; font-size:12px; margin-top:6px;">Chỉ chọn được size có trên phiếu nhập hàng, số lượng mỗi size không được quá số lượng trên phiếu. Muốn thêm/sửa/xoá size cho sản phẩm đã có sẵn, dùng nút "Xem size" ở bảng bên phải.</div>
                                     <div id="sizeError" style="color:#b3261e; font-size:13px; margin-top:6px; display:none;">Vui lòng chọn ít nhất 1 kích cỡ.</div>
                                 </div>
-                                <div class="form-group" id="soluongMacDinhGroup" style="grid-column:auto;">
+                                <div class="form-group" id="soluongMacDinhGroup" style="grid-column:auto; display:none;">
                                     <label>Số lượng mặc định (tuỳ chọn):</label>
                                     <input type="number" id="soluongsanpham" name="soluongsanpham" min="0">
                                 </div>
@@ -848,6 +856,54 @@
             const sizeCheckboxes = document.querySelectorAll('.size-cb');
             const soluongMacDinh = document.getElementById('soluongsanpham');
 
+            // ===== Mã sản phẩm / size / số lượng lấy từ PHIẾU NHẬP HÀNG =====
+            let DS_PHIEU = [];
+            try {
+                DS_PHIEU = JSON.parse(document.getElementById('dataMaPhieu').textContent) || [];
+            } catch (e) {
+                DS_PHIEU = [];
+            }
+            const maChon = document.getElementById('maChon');
+            DS_PHIEU.forEach(function (m) {
+                const o = document.createElement('option');
+                o.value = m.goc;
+                o.textContent = m.goc + ' \u2014 ' + m.ten;
+                maChon.appendChild(o);
+            });
+
+            // Áp giới hạn của phiếu lên 6 dòng size: size không có trên phiếu bị khoá, số lượng tối đa = số lượng trên phiếu.
+            function apDungPhieu() {
+                const m = DS_PHIEU.find(function (x) { return x.goc === maChon.value; });
+                document.getElementById('masanpham').value = m ? m.goc : '';
+                const ten = document.getElementById('tensanpham');
+                ten.value = m ? m.ten : '';
+                ten.readOnly = !!m;
+                sizeCheckboxes.forEach(function (cb) {
+                    const input = getQtyInput(cb.value);
+                    const toiDa = m && m.sizes[cb.value] !== undefined ? m.sizes[cb.value] : null;
+                    const row = cb.closest('.size-row');
+                    cb.checked = false;
+                    cb.disabled = toiDa === null;
+                    input.value = "";
+                    input.disabled = toiDa === null;
+                    if (toiDa === null) {
+                        input.removeAttribute('max');
+                        input.placeholder = m ? 'Không có trên phiếu' : 'Số lượng ' + cb.value;
+                    } else {
+                        input.max = toiDa;
+                        input.placeholder = 'Tối đa ' + toiDa + ' (theo phiếu)';
+                    }
+                    if (row) {
+                        row.style.opacity = (m && toiDa === null) ? '0.45' : '1';
+                    }
+                });
+            }
+            maChon.addEventListener('change', function () {
+                apDungPhieu();
+                document.getElementById('sizeError').style.display = "none";
+            });
+            apDungPhieu();
+
             function getQtyInput(size) {
                 return document.querySelector(`.size-qty-input[data-size="${size}"]`);
             }
@@ -881,8 +937,12 @@
                 const magoc = btn.getAttribute('data-magoc');
 
                 document.getElementById('masanpham').value = magoc;
+                document.getElementById('masanpham').style.display = "block";
                 document.getElementById('masanpham').readOnly = true;
-                document.getElementById('masanpham').required = false;
+                maChon.style.display = "none";
+                maChon.required = false;
+                document.getElementById('maHint').style.display = "none";
+                document.getElementById('tensanpham').readOnly = false;
                 document.getElementById('magoc').value = magoc;
                 document.getElementById('tensanpham').value = btn.getAttribute('data-ten');
                 document.getElementById('danhmuc').value = btn.getAttribute('data-danhmuc');
@@ -909,17 +969,17 @@
 
             function resetForm() {
                 document.getElementById('productForm').reset();
-                document.getElementById('masanpham').readOnly = false;
-                document.getElementById('masanpham').required = true;
+                document.getElementById('masanpham').style.display = "none";
+                maChon.style.display = "";
+                maChon.required = true;
+                document.getElementById('maHint').style.display = "";
+                maChon.value = "";
+                apDungPhieu();
                 document.getElementById('formAction').value = "add";
                 document.getElementById('magoc').value = "";
                 document.getElementById('formImgPreview').style.display = "none";
                 document.getElementById('sizeSectionWrap').style.display = "flex";
                 document.getElementById('sizeEditNote').style.display = "none";
-                sizeCheckboxes.forEach(cb => {
-                    cb.checked = false;
-                    syncQtyInputState(cb);
-                });
                 const submitBtn = document.getElementById('btnSubmit');
                 submitBtn.innerText = "Thêm sản phẩm mới";
                 submitBtn.className = "btn-action btn-them";
@@ -981,21 +1041,38 @@
                         return;
                     }
 
-                    const defaultQty = soluongMacDinh.value.trim();
+                    if (!maChon.value) {
+                        e.preventDefault();
+                        const err = document.getElementById('sizeError');
+                        err.innerText = "Vui lòng chọn mã sản phẩm từ phiếu nhập hàng.";
+                        err.style.display = "block";
+                        return;
+                    }
+                    const defaultQty = "";
                     let thieuSoLuong = false;
+                    let vuotPhieu = "";
                     sizeCheckboxes.forEach(cb => {
                         if (cb.checked) {
                             const input = getQtyInput(cb.value);
                             const val = input ? input.value.trim() : "";
                             if (val === "" && defaultQty === "") {
                                 thieuSoLuong = true;
+                            } else if (input && input.max !== "" && Number(val) > Number(input.max)) {
+                                vuotPhieu = "Size " + cb.value + " tối đa " + input.max + " (theo phiếu nhập hàng).";
                             }
                         }
                     });
+                    if (vuotPhieu) {
+                        e.preventDefault();
+                        const err = document.getElementById('sizeError');
+                        err.innerText = vuotPhieu;
+                        err.style.display = "block";
+                        return;
+                    }
                     if (thieuSoLuong) {
                         e.preventDefault();
                         const err = document.getElementById('sizeError');
-                        err.innerText = "Vui lòng nhập số lượng riêng cho từng size, hoặc nhập số lượng mặc định để áp dụng chung.";
+                        err.innerText = "Vui lòng nhập số lượng cho từng size đã chọn (không vượt số lượng trên phiếu nhập).";
                         err.style.display = "block";
                         return;
                     }

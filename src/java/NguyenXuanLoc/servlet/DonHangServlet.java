@@ -38,6 +38,7 @@ public class DonHangServlet extends HttpServlet {
     private ThanhToanOnlineDAO ttDAO = new ThanhToanOnlineDAO();   // THANH TOÁN ONLINE (chuyển khoản QR)
     private modeldao.QuaTangKemDAO quaTangDAO = new modeldao.QuaTangKemDAO();
     private MaVanChuyenDAO maVanChuyenDAO = new MaVanChuyenDAO();   // MÃ GIẢM GIÁ VẬN CHUYỂN (Lương Đức Anh)
+    private modeldao.DiaChiKhachHangDAO diaChiDAO = new modeldao.DiaChiKhachHangDAO();   // SỔ ĐỊA CHỈ (mặc định + địa chỉ phụ)
 
     // FIX (mua nhiều sản phẩm bị tách thành nhiều đơn / đơn bị tạo trùng): mỗi khách chỉ được xử lý
     // MỘT yêu cầu thanh toán tại một thời điểm. Trước đây bấm "Xác nhận đặt hàng" 2 lần liên tiếp
@@ -57,6 +58,14 @@ public class DonHangServlet extends HttpServlet {
         }
 
         return new ArrayList<>(selected);
+    }
+
+    private static Integer parseIntOrNull(String v) {
+        try {
+            return (v == null || v.trim().isEmpty()) ? null : Integer.valueOf(v.trim());
+        } catch (NumberFormatException e) {
+            return null;
+        }
     }
 
     // Trang giỏ hàng hiển thị thông báo qua session "toastMessage"/"toastType" (không phải "error").
@@ -113,6 +122,8 @@ public class DonHangServlet extends HttpServlet {
         if (maVanChuyenDAO.coBang()) {
             request.setAttribute("choPhepMaVanChuyen", true);
             request.setAttribute("dsMaVanChuyen", maVanChuyenDAO.getKhaDung());
+            // Mã vận chuyển khách đã chọn ở giỏ hàng: điền sẵn vào ô mã, trình duyệt tự kiểm tra lại khi chọn địa chỉ / phương thức
+            request.setAttribute("maVanChuyenChon", session.getAttribute("maVanChuyenChon"));
         }
 
         // ĐIỂM THƯỞNG: thông tin để form thanh toán hiện ô "Dùng điểm"
@@ -137,6 +148,12 @@ public class DonHangServlet extends HttpServlet {
         // Lấy thông tin khách hàng đã lưu từ lần thanh toán trước (nếu có) để tự điền form
         dangkytaikhoan thongTinKH = dkDAO.layThongTin(maKH);
         request.setAttribute("thongTinKH", thongTinKH);
+
+        // SỔ ĐỊA CHỈ: chỉ hiện khi DB đã chạy migration_diachi_khachhang.sql. Danh sách đã sắp sẵn: mặc định đứng đầu.
+        if (diaChiDAO.coBang()) {
+            request.setAttribute("coSoDiaChi", true);
+            request.setAttribute("diaChiJson", model.DiaChiKhachHang.jsonDanhSach(diaChiDAO.layDanhSach(maKH)));
+        }
 
         // Các ngân hàng đang bật để khách chọn chuyển khoản (rỗng nếu chưa chạy migration -> form chỉ còn COD)
         List<model.PhuongThucThanhToan> dsNganHang = ttDAO.getPhuongThuc(true);
@@ -434,6 +451,11 @@ public class DonHangServlet extends HttpServlet {
                 if (loiDatHang == null && !donHangDAO.themDonHang(conn, dh, dh.getPhuongthucthanhtoan())) {
                     loiDatHang = "Không tạo được đơn hàng.";
                 }
+                // LƯƠNG NHÂN VIÊN BÁN HÀNG: tự gán đơn cho nhân viên phụ trách (ưu tiên người đang trong ca, chia đều theo số đơn)
+                // để tính 10% hoa hồng; không gán được thì đơn vẫn đặt bình thường.
+                if (loiDatHang == null) {
+                    new modeldao.LuongNhanVienBanHangDAO().tuDongGanDon(conn, dh.getMadonhang());
+                }
                 // MÃ GIẢM GIÁ (phiếu): trừ lượt ĐÚNG LÚC đặt hàng thành công, cùng transaction với việc tạo đơn
                 // (trước đây trừ ngay khi khách bấm "Áp dụng" nên khách đổi ý không mua vẫn mất 1 lượt của mã).
                 String maPhieuDung = (String) session.getAttribute("maGiamGia");
@@ -521,17 +543,44 @@ public class DonHangServlet extends HttpServlet {
         // Lưu lại thông tin để lần thanh toán sau tự điền sẵn (khách vẫn sửa được nếu muốn)
         dkDAO.capNhatThongTinKhachHang(maKhachHang, hoten, sodienthoai, diachiDuong);
 
+        // SỔ ĐỊA CHỈ: khách chưa có địa chỉ nào -> địa chỉ vừa nhập tự thành địa chỉ MẶC ĐỊNH (lần sau khỏi nhập lại).
+        // Lỗi ở bước này không ảnh hưởng đơn đã đặt.
+        try {
+            if (diaChiDAO.coBang() && diaChiDAO.dem(maKhachHang) == 0) {
+                model.DiaChiKhachHang dc = new model.DiaChiKhachHang();
+                dc.setMakhachhang(maKhachHang);
+                dc.setHoten(hoten);
+                dc.setSodienthoai(sodienthoai);
+                dc.setDiachi(diachiDuong);
+                dc.setTinhTen(tinhthanh);
+                dc.setTinhId(parseIntOrNull(request.getParameter("ghn_tinh")));
+                dc.setQuanId(parseIntOrNull(ghnQuan));
+                dc.setQuanTen(request.getParameter("ghn_tenquan"));
+                dc.setPhuongMa(ghnPhuong);
+                dc.setPhuongTen(request.getParameter("ghn_tenphuong"));
+                dc.setMacdinh(true);
+                if (dc.chuanHoaVaKiemTra() == null) {
+                    diaChiDAO.them(dc);
+                }
+            }
+        } catch (RuntimeException e) {
+            e.printStackTrace();
+        }
+
         // Ghi mã giảm giá đã dùng vào đơn (hóa đơn hiển thị + hoàn lượt dùng mã khi đơn bị hủy).
         String maGiamGia = (String) session.getAttribute("maGiamGia");
-        // ĐIỂM THƯỞNG: chỉ ghi phần giảm của PHIẾU (tienGiamPhieu), không lẫn phần giảm do điểm.
+        // ĐIỂM THƯỞNG: chỉ ghi phần giảm của PHIẾU (tienGiamPhieu); phần giảm do điểm nằm riêng ở donhang.sotiengiamdiem.
+        // FIX: tongtiensaugiam phải là số tiền khách THỰC TRẢ (= tongtien, đã trừ phiếu + điểm, đã gồm phí vận chuyển).
+        // Trước đây cộng thêm tienGiamDiem nên hóa đơn / khiếu nại / Excel hiện cao hơn số tiền thật khi khách dùng điểm.
         if (tienGiamPhieu > 0 && maGiamGia != null && !maGiamGia.trim().isEmpty()) {
             donHangDAO.luuThongTinGiamGia(dh.getMadonhang(), maGiamGia.trim(), tienGiamPhieu,
-                    Math.addExact(dh.getTongtien(), tienGiamDiem));
+                    dh.getTongtien());
         }
 
         // Lượt của mã giảm giá đã được trừ ở trên, trong transaction tạo đơn (truLuotKhiDatHang) -> ở đây không trừ lại.
         session.removeAttribute("thanhTien");
         session.removeAttribute("maGiamGia");
+        session.removeAttribute("maVanChuyenChon");
         session.removeAttribute("listCart");
         session.removeAttribute("selectedCartIds");
         session.removeAttribute("totalCartPrice");

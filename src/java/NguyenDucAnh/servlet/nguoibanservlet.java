@@ -40,6 +40,23 @@ public class nguoibanservlet extends HttpServlet {
         }
     }
 
+    // Chuỗi JSON an toàn để nhúng trong <script type="application/json">.
+    private static String jsonStr(String v) {
+        StringBuilder b = new StringBuilder("\"");
+        if (v != null) {
+            for (char c : v.toCharArray()) {
+                if (c == '"' || c == '\\') {
+                    b.append('\\').append(c);
+                } else if (c < 0x20 || c == '<' || c == '>' || c == '&' || c == '\u2028' || c == '\u2029') {
+                    b.append(String.format("\\u%04x", (int) c));
+                } else {
+                    b.append(c);
+                }
+            }
+        }
+        return b.append('"').toString();
+    }
+
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
@@ -53,6 +70,27 @@ public class nguoibanservlet extends HttpServlet {
         // không hiện riêng từng size nữa (xem chi tiết size ở trang Quản lý size).
         ArrayList<nhomsanpham> dsNhom = dao.layDanhSachNhom();
         request.setAttribute("dsnhom", dsNhom);
+        // Mã sản phẩm + size + số lượng lấy từ PHIẾU NHẬP HÀNG (chưa thêm lên Quản lý sản phẩm) để form chọn.
+        StringBuilder mj = new StringBuilder("[");
+        for (Object[] o : new PhieuNhapDAO().layMaTuPhieu()) {
+            if (mj.length() > 1) {
+                mj.append(',');
+            }
+            mj.append("{\"goc\":").append(jsonStr((String) o[0])).append(",\"ten\":").append(jsonStr((String) o[1]))
+                    .append(",\"sizes\":{");
+            boolean dau = true;
+            @SuppressWarnings("unchecked")
+            Map<String, Integer> sizes = (Map<String, Integer>) o[2];
+            for (Map.Entry<String, Integer> e : sizes.entrySet()) {
+                if (!dau) {
+                    mj.append(',');
+                }
+                dau = false;
+                mj.append(jsonStr(e.getKey())).append(':').append(e.getValue());
+            }
+            mj.append("}}");
+        }
+        request.setAttribute("maPhieuJson", mj.append(']').toString());
         request.getRequestDispatcher("/view/nguoiban.jsp").forward(request, response);
     }
 
@@ -96,6 +134,9 @@ public class nguoibanservlet extends HttpServlet {
                 String ngayban = request.getParameter("ngayban");
                 String trangthai = request.getParameter("trangthai");
                 String danhmuc = request.getParameter("danhmuc");
+
+                // Giá bán không được thấp hơn giá nhập trên phiếu nhập hàng (kiểm tra TRƯỚC khi lưu ảnh).
+                GioiHanNhapHang.kiemTraGiaTheoGoc(magoc, giasanpham);
 
                 String filename = request.getParameter("hinhanh_cu");
                 Part filePart = request.getPart("hinhanh");
@@ -148,10 +189,10 @@ public class nguoibanservlet extends HttpServlet {
                     java.util.List<String> daThem = new java.util.ArrayList<>();
                     java.util.List<String> trungMa = new java.util.ArrayList<>();
                     java.util.List<String> thatBai = new java.util.ArrayList<>();
+                    java.util.List<String> biChan = new java.util.ArrayList<>();   // vượt giới hạn phiếu nhập
                     for (String kichco : kichcoArr) {
-                        String masanphamBienThe = kichcoArr.length > 1
-                                ? masanpham + "-" + kichco
-                                : masanpham;
+                        // Mã dòng luôn là <mã>-<size> để khớp với dòng trên phiếu nhập hàng.
+                        String masanphamBienThe = masanpham + "-" + kichco;
                         if (dao.check(masanphamBienThe)) {
                             trungMa.add(masanphamBienThe);
                             continue;
@@ -167,6 +208,15 @@ public class nguoibanservlet extends HttpServlet {
                         if (soluongSize < 0) {
                             soluongSize = 0;
                         }
+                        // Số lượng không được vượt phiếu nhập; giá không được thấp hơn giá nhập.
+                        try {
+                            GioiHanNhapHang.kiemTraCoPhieu(masanphamBienThe);   // size phải có trên phiếu nhập
+                            GioiHanNhapHang.kiemTraSoLuong(masanphamBienThe, 0, soluongSize);
+                            GioiHanNhapHang.kiemTraGia(masanphamBienThe, giasanpham);
+                        } catch (IllegalArgumentException ex) {
+                            biChan.add(ex.getMessage());
+                            continue;
+                        }
                         nguoiban spMoi = new nguoiban(masanphamBienThe, masanpham, tensanpham, filename, soluongSize, kichco, giasanpham, ngayban, trangthai, danhmuc);
                         // FIX: trước đây dao.them() nuốt lỗi SQL nên vẫn báo "thêm thành công" dù chưa lưu được.
                         if (!dao.themVaTaoKho(spMoi, "Người bán")) {
@@ -178,6 +228,9 @@ public class nguoibanservlet extends HttpServlet {
                     if (!thatBai.isEmpty()) {
                         session.setAttribute("error", "Không lưu được: " + String.join(", ", thatBai)
                                 + (daThem.isEmpty() ? "" : ". Đã thêm size: " + String.join(", ", daThem)));
+                    } else if (!biChan.isEmpty()) {
+                        session.setAttribute("error", String.join(" ", biChan)
+                                + (daThem.isEmpty() ? "" : " Đã thêm size: " + String.join(", ", daThem)));
                     } else if (!daThem.isEmpty() && trungMa.isEmpty()) {
                         session.setAttribute("success", "Thêm sản phẩm thành công với " + daThem.size() + " size: " + String.join(", ", daThem) + "!");
                     } else if (!daThem.isEmpty() && !trungMa.isEmpty()) {

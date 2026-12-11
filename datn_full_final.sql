@@ -465,10 +465,8 @@ CREATE TABLE khohang (
     soluongton INT DEFAULT 0,
     vitri NVARCHAR(100), -- Ví dụ: "Kệ A1", "Kho tầng 2"
     ngaynhapkho DATETIME DEFAULT GETDATE(),
-    nhacungcap NVARCHAR(100),
-    
-    CONSTRAINT FK_khohang_nguoiban FOREIGN KEY (masanpham) 
-        REFERENCES nguoiban(masanpham) ON DELETE CASCADE
+    nhacungcap NVARCHAR(100)
+    -- Kho hàng LẤY TỪ PHIẾU NHẬP nên KHÔNG có khóa ngoại tới nguoiban: hàng có trong kho dù chưa đưa lên Quản lý sản phẩm.
 );
 GO
 

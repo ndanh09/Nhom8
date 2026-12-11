@@ -156,7 +156,9 @@ public class CapNhatTrangThaiDAO {
             boolean ok;
             conn.setAutoCommit(false);
             try {
-                String sqlUpdate = "UPDATE trangthai SET tinhtrang=? "
+                // Ghi lại thời điểm giao để job tự động "Đã nhận" biết đếm ngày (chỉ khi đã chạy migration_tudong_nhanhang.sql).
+                String ghiNgayGiao = (tinhTrangMoi == 4 && TrangThaiDAO.coCotNgayGiao(conn)) ? ", ngaygiao=GETDATE() " : " ";
+                String sqlUpdate = "UPDATE trangthai SET tinhtrang=?" + ghiNgayGiao
                         + "WHERE matrangthai=? AND tinhtrang=?" + TrangThaiDAO.DK_KHONG_KHOA;
                 try (PreparedStatement psUpdate = conn.prepareStatement(sqlUpdate)) {
                     psUpdate.setInt(1, tinhTrangMoi);

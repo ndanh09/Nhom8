@@ -36,6 +36,23 @@
   .vc-chip span{font-size:12.5px}
   .vc-chip em{font-style:normal;font-size:11.5px;color:var(--muted)}
   .vc-chip:hover,.vc-chip.on{border-style:solid;background:#f5ecc9}
+  /* SỔ ĐỊA CHỈ (mặc định + địa chỉ phụ) */
+  .dc-list{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+  .dc-card{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);padding:11px 14px;background:#fff;cursor:pointer;font-weight:normal}
+  .dc-card input{width:auto;padding:0;margin-top:4px;accent-color:var(--gold-dark);flex:0 0 auto}
+  .dc-card.on{border-color:var(--gold);background:#faf6e8}
+  .dc-body{flex:1;min-width:0;line-height:1.45}
+  .dc-body b{font-size:14.5px}
+  .dc-body span{display:block;font-size:13px;color:var(--muted)}
+  .dc-tag{display:inline-block;margin-left:8px;padding:1px 8px;font-size:11.5px;border:1px solid var(--gold);color:#71520c;background:#fff9e8;font-weight:600}
+  .dc-acts{display:flex;flex-wrap:wrap;gap:14px;margin-top:6px}
+  .dc-acts button{background:none;border:0;padding:0;font:inherit;font-size:12.5px;color:#71520c;text-decoration:underline;cursor:pointer}
+  .dc-acts button.xoa{color:#b3261e}
+  .dc-trong{font-size:13px;color:var(--muted);margin:0 0 10px}
+  .dc-modal{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:1000;display:flex;align-items:center;justify-content:center;padding:16px}
+  .dc-box{background:#faf8f1;width:100%;max-width:520px;max-height:92vh;overflow:auto;padding:22px 24px;border:1px solid var(--line)}
+  .dc-box h3{margin:0 0 14px}
+  .dc-box .acts{display:flex;gap:10px;justify-content:flex-end;margin-top:14px}
 </style>
 </head>
 <body>
@@ -67,6 +84,14 @@
 <% session.removeAttribute("error"); %>
 </c:if>
 <form id="formDatHang" action="${pageContext.request.contextPath}/donhangservlet" method="post" onsubmit="return khoaNutDatHang(this);">
+  <c:if test="${coSoDiaChi}">
+  <%-- SỔ ĐỊA CHỈ: địa chỉ mặc định đứng đầu và được chọn sẵn; bấm địa chỉ khác để đổi; thêm / sửa / xóa ngay tại đây. --%>
+  <div class="field" id="soDiaChi">
+    <label>Địa chỉ đã lưu</label>
+    <div class="dc-list" id="dsDiaChi"></div>
+    <button type="button" class="btn ghost mini" id="btnThemDiaChi">+ Thêm địa chỉ mới</button>
+  </div>
+  </c:if>
   <div class="field"><label>Họ và tên</label><input type="text" name="hoten" placeholder="Nhập họ và tên của bạn" value="${thongTinKH.hoten}" required></div>
   <div class="field"><label>Sản phẩm trong giỏ hàng</label>
     <c:forEach var="item" items="${sessionScope.listCart}">
@@ -118,7 +143,7 @@
   <div class="field" id="nhomMaVanChuyen">
     <label>Mã giảm giá vận chuyển <span style="font-weight:400;color:var(--muted)">(không bắt buộc)</span></label>
     <div class="vc-row">
-      <input type="text" id="maVanChuyenInput" name="magiamgiavc" maxlength="30" autocomplete="off" placeholder="Nhập mã giảm phí vận chuyển">
+      <input type="text" id="maVanChuyenInput" name="magiamgiavc" maxlength="30" autocomplete="off" placeholder="Nhập mã giảm phí vận chuyển" value="<c:out value='${maVanChuyenChon}'/>">
       <button type="button" class="btn ghost mini" id="btnApMaVC">Áp dụng</button>
       <button type="button" class="btn ghost mini" id="btnBoMaVC" style="display:none">Bỏ mã</button>
     </div>
@@ -172,6 +197,29 @@
   <p class="note"><c:choose><c:when test="${muaNgay}"><a href="${pageContext.request.contextPath}/thietkemauao">&larr; Quay lại thiết kế màu áo</a></c:when><c:otherwise><a href="${pageContext.request.contextPath}/giohangservlet">&larr; Quay lại giỏ hàng</a></c:otherwise></c:choose></p>
 </form></div></main>
 
+<c:if test="${coSoDiaChi}">
+<div class="dc-modal" id="dcModal" style="display:none" role="dialog" aria-modal="true" aria-labelledby="dcTieuDe">
+  <div class="dc-box">
+    <h3 id="dcTieuDe">Thêm địa chỉ mới</h3>
+    <div class="field"><label>Họ và tên</label><input type="text" id="dcHoTen" maxlength="100" placeholder="Nhập họ và tên người nhận"></div>
+    <div class="field"><label>Số điện thoại</label><input type="text" id="dcSdt" maxlength="20" placeholder="Nhập số điện thoại"></div>
+    <div class="field" id="dcNhomGhn"><label>Tỉnh/Thành phố</label>
+      <select id="dcTinh"><option value="">Đang tải danh sách tỉnh...</option></select>
+      <label style="margin-top:8px">Quận/Huyện</label>
+      <select id="dcQuan" disabled><option value="">-- Chọn Quận/Huyện --</option></select>
+      <label style="margin-top:8px">Phường/Xã</label>
+      <select id="dcPhuong" disabled><option value="">-- Chọn Phường/Xã --</option></select>
+    </div>
+    <div class="field" id="dcNhomCu" style="display:none"><label>Tỉnh/Thành phố</label>
+      <select id="dcTinhCu"><option value="">-- Chọn Tỉnh/Thành phố --</option><%@ include file="_tinhthanh_options.jspf" %></select>
+    </div>
+    <div class="field"><label>Địa chỉ cụ thể</label><input type="text" id="dcDiaChi" maxlength="255" placeholder="Số nhà, tên đường..."></div>
+    <label style="display:flex;gap:8px;align-items:center;font-weight:normal;font-size:14px"><input type="checkbox" id="dcMacDinh" style="width:auto;padding:0;accent-color:var(--gold-dark)"> Đặt làm địa chỉ mặc định</label>
+    <div id="dcLoi" class="vc-msg err" role="alert" style="display:none"></div>
+    <div class="acts"><button type="button" class="btn ghost mini" id="dcHuy">Hủy</button><button type="button" class="btn mini" id="dcLuu">Lưu địa chỉ</button></div>
+  </div>
+</div>
+</c:if>
 <jsp:include page="_lodi_footer.jsp"/>
 <div class="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})">&#8593;</div>
 
@@ -290,7 +338,7 @@
       if (!inMa) { return; }
       var ma = inMa.value.trim();
       if (!ma) { datGiam(0); hienMsg('', true); return; }
-      if (layGiaTriPhi() === null) { datGiam(0); hienMsg('Vui lòng chọn địa chỉ nhận hàng trước khi áp mã.', false); return; }
+      if (layGiaTriPhi() === null) { datGiam(0); if (tuDong) { hienMsg('Mã ' + ma + ' (chọn từ giỏ hàng) sẽ được kiểm tra và áp dụng sau khi bạn chọn địa chỉ nhận hàng.', true); } else { hienMsg('Vui lòng chọn địa chỉ nhận hàng trước khi áp mã.', false); } return; }
       var seq = ++dem;
       var url = CTX + '/magiamgiavanchuyenservlet?ma=' + encodeURIComponent(ma) + '&phuongthuc=' + encodeURIComponent(phuongThucChon())
         + (cheDoCu ? '&tinhthanh=' + encodeURIComponent(anTinh.value) : '&quan=' + encodeURIComponent(anQuan.value) + '&phuong=' + encodeURIComponent(anPhuong.value));
@@ -413,5 +461,226 @@
     if (btn) { btn.disabled = false; btn.textContent = 'Xác nhận đặt hàng ngay'; }
   });
 </script>
+<c:if test="${coSoDiaChi}">
+<script>
+  // SỔ ĐỊA CHỈ: danh sách (mặc định đứng đầu) do server nhúng sẵn; thêm / sửa / xóa / đặt mặc định gọi /diachiservlet (JSON).
+  (function () {
+    var CTX = '${pageContext.request.contextPath}';
+    var ds = ${diaChiJson};
+    var daChon = null, tokenAp = { huy: false };
+    function g(id) { return document.getElementById(id); }
+    var elDs = g('dsDiaChi'), modal = g('dcModal');
+    var selTinh = g('ghnTinh'), selQuan = g('ghnQuan'), selPhuong = g('ghnPhuong'), selCu = g('tinhCuSelect'), nhomCu = g('nhomTinhCu');
+    var form = g('formDatHang');
+    function ev() { return new Event('change', { bubbles: true }); }
+
+    // hidden ghn_tinh: để lần đầu đặt hàng server lưu được mã tỉnh GHN vào sổ địa chỉ
+    var anTinhId = document.createElement('input');
+    anTinhId.type = 'hidden'; anTinhId.name = 'ghn_tinh'; form.appendChild(anTinhId);
+    selTinh.addEventListener('change', function () { anTinhId.value = selTinh.value; });
+
+    function el(tag, cls, text) { var e = document.createElement(tag); if (cls) { e.className = cls; } if (text) { e.textContent = text; } return e; }
+    function diaChiDayDu(a) { return [a.diachi, a.phuongTen, a.quanTen, a.tinhTen].filter(function (x) { return x; }).join(', '); }
+
+    function render() {
+      elDs.innerHTML = '';
+      if (!ds.length) {
+        elDs.appendChild(el('p', 'dc-trong', 'Bạn chưa có địa chỉ đã lưu. Điền thông tin bên dưới, địa chỉ sẽ được lưu làm địa chỉ mặc định sau khi đặt hàng thành công, hoặc bấm "Thêm địa chỉ mới".'));
+        return;
+      }
+      ds.forEach(function (a) {
+        var c = el('div', 'dc-card' + (a.id === daChon ? ' on' : ''));
+        c.setAttribute('data-id', a.id);
+        var r = document.createElement('input'); r.type = 'radio'; r.name = 'dcChon'; r.checked = (a.id === daChon);
+        var body = el('div', 'dc-body');
+        var b = el('b', '', a.hoten + ' | ' + a.sodienthoai);
+        if (a.macdinh) { b.appendChild(el('span', 'dc-tag', 'Mặc định')); b.lastChild.style.display = 'inline-block'; }
+        body.appendChild(b);
+        body.appendChild(el('span', '', diaChiDayDu(a)));
+        var acts = el('div', 'dc-acts');
+        [['sua', 'Sửa'], ['xoa', 'Xóa']].concat(a.macdinh ? [] : [['macdinh', 'Đặt làm mặc định']]).forEach(function (x) {
+          var bt = el('button', x[0] === 'xoa' ? 'xoa' : '', x[1]); bt.type = 'button'; bt.setAttribute('data-act', x[0]); acts.appendChild(bt);
+        });
+        body.appendChild(acts);
+        c.appendChild(r); c.appendChild(body); elDs.appendChild(c);
+      });
+    }
+    function tim(id) { for (var i = 0; i < ds.length; i++) { if (ds[i].id === id) { return ds[i]; } } return null; }
+
+    // ---- chờ danh sách tỉnh/quận/phường tải xong rồi mới chọn (script thanh toán tự tính lại phí ship khi nhận sự kiện change) ----
+    function choDen(fn, tk) {
+      return new Promise(function (res, rej) {
+        var t0 = Date.now();
+        (function lap() {
+          if (tk.huy) { return rej('huy'); }
+          var kq = fn();
+          if (kq) { return res(kq); }
+          if (Date.now() - t0 > 8000) { return rej('timeout'); }
+          setTimeout(lap, 60);
+        })();
+      });
+    }
+    function timOption(sel, giaTri, ten) {
+      for (var i = 0; i < sel.options.length; i++) {
+        var o = sel.options[i];
+        if (!o.value) { continue; }
+        if (giaTri !== null && giaTri !== undefined && giaTri !== '' && o.value === String(giaTri)) { return o; }
+        if ((giaTri === null || giaTri === undefined || giaTri === '') && ten && o.textContent === ten) { return o; }
+      }
+      return null;
+    }
+    function cheDoCu() { return nhomCu && nhomCu.style.display !== 'none'; }
+    function dat(sel, o) { sel.value = o.value; sel.dispatchEvent(ev()); }
+
+    function apDung(a) {
+      tokenAp.huy = true; var tk = tokenAp = { huy: false };
+      daChon = a.id; render();
+      form.elements['hoten'].value = a.hoten;
+      form.elements['sodienthoai'].value = a.sodienthoai;
+      form.elements['diachi'].value = a.diachi;
+      choDen(function () { return cheDoCu() || timOption(selTinh, a.tinhId, a.tinhTen); }, tk).then(function () {
+        if (cheDoCu()) { selCu.value = a.tinhTen; if (selCu.value !== a.tinhTen) { selCu.value = ''; } selCu.dispatchEvent(ev()); return; }
+        dat(selTinh, timOption(selTinh, a.tinhId, a.tinhTen));
+        if (a.quanId === null) { return; }
+        return choDen(function () { return timOption(selQuan, a.quanId, null); }, tk).then(function (oq) {
+          dat(selQuan, oq);
+          if (!a.phuongMa) { return; }
+          return choDen(function () { return timOption(selPhuong, a.phuongMa, null); }, tk).then(function (op) { dat(selPhuong, op); });
+        });
+      }).catch(function () { /* hết thời gian / khách chọn địa chỉ khác: bỏ qua, khách tự chọn tay được */ });
+    }
+
+    function goi(p) {
+      return fetch(CTX + '/diachiservlet', { method: 'POST', credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8', 'Accept': 'application/json' },
+        body: new URLSearchParams(p).toString() }).then(function (r) { return r.json(); });
+    }
+    function capNhatDs(j) { ds = j.ds || []; if (daChon !== null && !tim(daChon)) { daChon = null; } }
+
+    elDs.addEventListener('click', function (e) {
+      var card = e.target.closest('.dc-card'); if (!card) { return; }
+      var a = tim(parseInt(card.getAttribute('data-id'), 10)); if (!a) { return; }
+      var bt = e.target.closest('[data-act]');
+      if (!bt) { apDung(a); return; }
+      e.stopPropagation();
+      var act = bt.getAttribute('data-act');
+      if (act === 'sua') { moModal(a); }
+      else if (act === 'macdinh') {
+        goi({ action: 'macdinh', id: a.id }).then(function (j) { if (!j.ok) { alert(j.loi); } capNhatDs(j); render(); }).catch(function () { alert('Không kết nối được máy chủ.'); });
+      } else if (act === 'xoa') {
+        if (!confirm('Xóa địa chỉ này khỏi sổ địa chỉ?')) { return; }
+        var dangChon = (a.id === daChon);
+        goi({ action: 'xoa', id: a.id }).then(function (j) {
+          if (!j.ok) { alert(j.loi); }
+          capNhatDs(j);
+          if (dangChon && ds.length) { apDung(ds[0]); } else { render(); }
+        }).catch(function () { alert('Không kết nối được máy chủ.'); });
+      }
+    });
+
+    // ================= Hộp thoại thêm / sửa địa chỉ =================
+    var dangSua = null, ghnLoaded = false, modalCu = false;
+    var mTinh = g('dcTinh'), mQuan = g('dcQuan'), mPhuong = g('dcPhuong'), mCu = g('dcTinhCu');
+    function loi(m) { var e = g('dcLoi'); e.textContent = m || ''; e.style.display = m ? '' : 'none'; }
+    function goiGhn(q) {
+      return fetch(CTX + '/ghn-diachi?' + q, { credentials: 'same-origin', headers: { 'Accept': 'application/json' } })
+        .then(function (r) { return r.text(); }).then(function (t) {
+          var j; try { j = JSON.parse(t); } catch (e) { throw new Error('Phản hồi không hợp lệ'); }
+          if (j.loi) { throw new Error(j.loi); }
+          if (j.code !== undefined && j.code !== 200) { throw new Error(j.message || 'GHN báo lỗi'); }
+          return j;
+        });
+    }
+    function nap(sel, list, gt, ten, macDinh) {
+      list = Array.isArray(list) ? list.slice() : [];
+      list.sort(function (x, y) { return String(ten(x)).localeCompare(String(ten(y)), 'vi'); });
+      sel.innerHTML = '<option value="">' + macDinh + '</option>';
+      list.forEach(function (x) { var o = document.createElement('option'); o.value = gt(x); o.textContent = ten(x); sel.appendChild(o); });
+      sel.disabled = false;
+    }
+    function reset(sel, text) { sel.innerHTML = '<option value="">' + text + '</option>'; sel.disabled = true; }
+    function taiTinhModal() {
+      if (ghnLoaded) { return Promise.resolve(); }
+      return goiGhn('api=tinh').then(function (j) {
+        nap(mTinh, j.data, function (x) { return x.ProvinceID; }, function (x) { return x.ProvinceName; }, '-- Chọn Tỉnh/Thành phố --');
+        ghnLoaded = true;
+      }).catch(function () { modalCu = true; g('dcNhomGhn').style.display = 'none'; g('dcNhomCu').style.display = ''; });
+    }
+    mTinh.addEventListener('change', function () {
+      reset(mQuan, '-- Chọn Quận/Huyện --'); reset(mPhuong, '-- Chọn Phường/Xã --');
+      if (!mTinh.value) { return; }
+      goiGhn('api=quan&id=' + encodeURIComponent(mTinh.value)).then(function (j) {
+        nap(mQuan, j.data, function (x) { return x.DistrictID; }, function (x) { return x.DistrictName; }, '-- Chọn Quận/Huyện --');
+      }).catch(function (e) { loi('Không tải được quận/huyện: ' + e.message); });
+    });
+    mQuan.addEventListener('change', function () {
+      reset(mPhuong, '-- Chọn Phường/Xã --');
+      if (!mQuan.value) { return; }
+      goiGhn('api=phuong&id=' + encodeURIComponent(mQuan.value)).then(function (j) {
+        nap(mPhuong, j.data, function (x) { return x.WardCode; }, function (x) { return x.WardName; }, '-- Chọn Phường/Xã --');
+      }).catch(function (e) { loi('Không tải được phường/xã: ' + e.message); });
+    });
+    function moModal(a) {
+      dangSua = a || null; loi('');
+      g('dcTieuDe').textContent = a ? 'Sửa địa chỉ' : 'Thêm địa chỉ mới';
+      g('dcHoTen').value = a ? a.hoten : '';
+      g('dcSdt').value = a ? a.sodienthoai : '';
+      g('dcDiaChi').value = a ? a.diachi : '';
+      var cb = g('dcMacDinh');
+      var laDauTien = !ds.length;
+      cb.checked = a ? a.macdinh : laDauTien;
+      cb.disabled = (a && a.macdinh) || laDauTien;   // địa chỉ mặc định hiện tại / địa chỉ đầu tiên: luôn là mặc định
+      modal.style.display = '';
+      reset(mQuan, '-- Chọn Quận/Huyện --'); reset(mPhuong, '-- Chọn Phường/Xã --'); mTinh.value = ''; mCu.value = '';
+      taiTinhModal().then(function () {
+        if (!a) { return; }
+        if (modalCu) { mCu.value = a.tinhTen; return; }
+        var tk = { huy: false };
+        var ot = timOption(mTinh, a.tinhId, a.tinhTen); if (!ot) { return; }
+        dat(mTinh, ot);
+        if (a.quanId === null) { return; }
+        return choDen(function () { return timOption(mQuan, a.quanId, null); }, tk).then(function (oq) {
+          dat(mQuan, oq);
+          if (!a.phuongMa) { return; }
+          return choDen(function () { return timOption(mPhuong, a.phuongMa, null); }, tk).then(function (op) { mPhuong.value = op.value; });
+        });
+      }).catch(function () { });
+    }
+    function dongModal() { modal.style.display = 'none'; }
+    g('btnThemDiaChi').addEventListener('click', function () { moModal(null); });
+    g('dcHuy').addEventListener('click', dongModal);
+    modal.addEventListener('click', function (e) { if (e.target === modal) { dongModal(); } });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && modal.style.display !== 'none') { dongModal(); } });
+
+    g('dcLuu').addEventListener('click', function () {
+      var p = { action: 'luu', hoten: g('dcHoTen').value.trim(), sodienthoai: g('dcSdt').value.trim(), diachi: g('dcDiaChi').value.trim(),
+                macdinh: g('dcMacDinh').checked ? '1' : '0' };
+      if (dangSua) { p.id = dangSua.id; }
+      if (modalCu) {
+        p.tinh_ten = mCu.value;
+      } else {
+        if (!mTinh.value || !mQuan.value || !mPhuong.value) { loi('Vui lòng chọn đầy đủ Tỉnh/Thành, Quận/Huyện, Phường/Xã.'); return; }
+        p.tinh_id = mTinh.value; p.tinh_ten = mTinh.options[mTinh.selectedIndex].textContent;
+        p.quan_id = mQuan.value; p.quan_ten = mQuan.options[mQuan.selectedIndex].textContent;
+        p.phuong_ma = mPhuong.value; p.phuong_ten = mPhuong.options[mPhuong.selectedIndex].textContent;
+      }
+      var btn = g('dcLuu'); btn.disabled = true;
+      goi(p).then(function (j) {
+        btn.disabled = false;
+        if (!j.ok) { loi(j.loi || 'Không lưu được địa chỉ.'); return; }
+        var cu = ds.map(function (x) { return x.id; });
+        capNhatDs(j); dongModal();
+        var moi = null;
+        if (!dangSua) { j.ds.forEach(function (x) { if (cu.indexOf(x.id) < 0) { moi = x; } }); }
+        else if (dangSua.id === daChon) { moi = tim(dangSua.id); }
+        if (moi) { apDung(moi); } else { render(); }
+      }).catch(function () { btn.disabled = false; loi('Không kết nối được máy chủ.'); });
+    });
+
+    render();
+    if (ds.length) { apDung(ds[0]); }   // địa chỉ MẶC ĐỊNH đứng đầu danh sách và được chọn sẵn
+  })();
+</script>
+</c:if>
 </body>
 </html>

@@ -55,3 +55,18 @@ Sửa nhỏ (chỉ thêm tab / chú thích):
 * `web/view/quanlyphukien.jsp` + `src/java/HoangThanhSon/view/quanlyphukien.jsp`: thanh tab hiện cho cả ADMIN, thêm tab "Nhập hàng".
 * `src/java/BuiDuyKhanh/util/AdminGuard.java`: chỉ cập nhật chú thích phân quyền.
 * `datn.sql`: thêm 2 bảng ở cuối file.
+
+## Giới hạn theo phiếu nhập (Quản lý sản phẩm không được vượt phiếu)
+
+Phiếu nhập là chứng từ gốc. Class `modeldao/GioiHanNhapHang.java` kiểm tra:
+
+* **Số lượng**: mỗi size chỉ được đặt tối đa bằng **tổng số lượng của size đó trên các phiếu "Hoàn tất"** (phiếu "Đã hủy" không tính).
+  Phiếu nhập 100 thì đặt 99 hoặc 100 được, 101 bị chặn. Áp dụng ở: thêm sản phẩm (Quản lý sản phẩm), thêm/sửa size (Quản lý size),
+  thêm/nhập thêm phụ kiện, nút *Nhập thêm* ở Quản lý kho hàng.
+  Sản phẩm chưa có phiếu nào thì chỉ tạo được với số lượng 0, rồi lập phiếu ở tab Nhập hàng để có hàng.
+  Sửa mà **không tăng** số lượng hiện tại thì vẫn cho (để hàng cũ chưa có phiếu không bị kẹt khi sửa các thông tin khác).
+* **Giá bán**: không được thấp hơn **giá nhập cao nhất** trên các phiếu hoàn tất của sản phẩm (sửa giá chung ở Quản lý sản phẩm
+  kiểm tra theo mọi size của sản phẩm). Áp dụng khi thêm/sửa sản phẩm, sửa size, thêm/sửa phụ kiện.
+* **Lập phiếu**: giá nhập của một dòng không được cao hơn giá bán hiện tại của sản phẩm đó (phải nâng giá bán trước), để giá bán
+  không bao giờ thấp hơn giá nhập.
+* Nếu DB chưa có bảng phiếu nhập (chưa chạy `migration_nhaphang.sql`) thì không giới hạn gì.

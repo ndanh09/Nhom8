@@ -346,6 +346,80 @@ public class TrangThaiDAO {
         return list;
     }
 
+    // ------------------------------------------------------------------ TỰ ĐỘNG "ĐÃ NHẬN"
+
+    private static volatile boolean daCoCotNgayGiao = false;
+
+    /** Đã chạy migration_tudong_nhanhang.sql (cột trangthai.ngaygiao) chưa? Chưa chạy thì mọi thứ làm như cũ. */
+    public static boolean coCotNgayGiao(Connection conn) {
+        if (daCoCotNgayGiao) {
+            return true;
+        }
+        try (PreparedStatement ps = conn.prepareStatement("SELECT COL_LENGTH('trangthai','ngaygiao')");
+                ResultSet rs = ps.executeQuery()) {
+            if (rs.next() && rs.getObject(1) != null) {
+                daCoCotNgayGiao = true;
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return daCoCotNgayGiao;
+    }
+
+    /**
+     * Đơn ở trạng thái Đã giao (4) từ {@code soNgay} ngày trở lên mà khách chưa bấm "Đã nhận" -> tự chuyển sang
+     * Đã nhận (2), cùng cách làm với {@link #khachXacNhanDaNhan}: chỉ đổi trạng thái (không đụng kho) và cộng điểm thưởng.
+     * Mỗi dòng 1 transaction riêng; đơn đang bị khóa thì bỏ qua. Khách vẫn đổi/trả hàng được như với đơn tự bấm "Đã nhận".
+     *
+     * @return số dòng đã tự chuyển sang Đã nhận.
+     */
+    public int tuDongXacNhanDaNhan(int soNgay) {
+        int dem = 0;
+        String sql = "SELECT matrangthai, makhachhang, madonhang, giaban, soluong FROM trangthai "
+                + "WHERE tinhtrang = 4 AND ngaygiao IS NOT NULL AND ngaygiao <= DATEADD(DAY, -?, GETDATE())" + DK_KHONG_KHOA;
+        try (Connection conn = dbconnect.getConnection()) {
+            if (!coCotNgayGiao(conn)) {
+                return 0;
+            }
+            List<Object[]> ds = new ArrayList<>();
+            try (PreparedStatement ps = conn.prepareStatement(sql)) {
+                ps.setInt(1, soNgay);
+                try (ResultSet rs = ps.executeQuery()) {
+                    while (rs.next()) {
+                        ds.add(new Object[]{rs.getInt("matrangthai"), rs.getString("makhachhang"), rs.getInt("madonhang"),
+                            (long) rs.getInt("giaban") * rs.getInt("soluong")});
+                    }
+                }
+            }
+            for (Object[] o : ds) {
+                conn.setAutoCommit(false);
+                try {
+                    boolean ok;
+                    try (PreparedStatement ps = conn.prepareStatement(
+                            "UPDATE trangthai SET tinhtrang=2 WHERE matrangthai=? AND tinhtrang=4" + DK_KHONG_KHOA)) {
+                        ps.setInt(1, (Integer) o[0]);
+                        ok = ps.executeUpdate() > 0;
+                    }
+                    if (ok) {
+                        DiemThuongDao.congDiemKhiNhanHang(conn, (String) o[1], (Integer) o[2], (Integer) o[0], (Long) o[3]);
+                    }
+                    conn.commit();
+                    if (ok) {
+                        dem++;
+                    }
+                } catch (SQLException | RuntimeException e) {
+                    conn.rollback();
+                    e.printStackTrace();   // lỗi 1 dòng không làm hỏng các dòng còn lại
+                } finally {
+                    conn.setAutoCommit(true);
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return dem;
+    }
+
     /**
      * Khách hàng tự xác nhận ĐÃ NHẬN hàng: chỉ cho phép khi đơn đang ở trạng
      * thái Đã giao (4) - tức người bán đã xác nhận giao tới nơi và đang chờ

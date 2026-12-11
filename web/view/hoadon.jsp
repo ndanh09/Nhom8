@@ -328,16 +328,24 @@
                     </div>
                     <c:if test="${donHang.sotiengiam > 0}">
                         <div>
-                            <span>Giảm giá</span>
+                            <span>Giảm giá<c:if test="${not empty donHang.magiamgia}"> (<c:out value="${donHang.magiamgia}"/>)</c:if></span>
                             <span>- <fmt:formatNumber value="${donHang.sotiengiam}" type="number" groupingUsed="true"/>đ</span>
                         </div>
                     </c:if>
-                    <%-- MÃ GIẢM GIÁ VẬN CHUYỂN (Lương Đức Anh): phí gốc, phần được giảm; "Tổng thanh toán" bên dưới đã là phí sau giảm --%>
-                    <c:if test="${donHang.tiengiamvc > 0}">
+                    <c:if test="${donHang.tiengiamdiem > 0}">
+                        <div>
+                            <span>Giảm bằng điểm thưởng</span>
+                            <span>- <fmt:formatNumber value="${donHang.tiengiamdiem}" type="number" groupingUsed="true"/>đ</span>
+                        </div>
+                    </c:if>
+                    <%-- Phí vận chuyển luôn hiện (phí gốc nếu có mã giảm); "Tổng thanh toán" = tiền hàng sau giảm + phí vận chuyển sau giảm --%>
+                    <c:if test="${phiVanChuyenHienThi != null && phiVanChuyenHienThi > 0}">
                         <div>
                             <span>Phí vận chuyển</span>
-                            <span><fmt:formatNumber value="${donHang.phiVanChuyenGoc}" type="number" groupingUsed="true"/>đ</span>
+                            <span><fmt:formatNumber value="${phiVanChuyenHienThi}" type="number" groupingUsed="true"/>đ</span>
                         </div>
+                    </c:if>
+                    <c:if test="${donHang.tiengiamvc > 0}">
                         <div>
                             <span>Giảm phí vận chuyển (<c:out value="${donHang.magiamgiavc}"/>)</span>
                             <span>- <fmt:formatNumber value="${donHang.tiengiamvc}" type="number" groupingUsed="true"/>đ</span>
@@ -346,7 +354,7 @@
                     <div class="total">
                         <span>Tổng thanh toán</span>
                         <span>
-                            <fmt:formatNumber value="${donHang.tongtiensaugiam > 0 ? donHang.tongtiensaugiam : donHang.tongtien}" type="number" groupingUsed="true"/>đ
+                            <fmt:formatNumber value="${tongThanhToan}" type="number" groupingUsed="true"/>đ
                         </span>
                     </div>
                 </div>

@@ -87,50 +87,25 @@ public class nguoibandao {
     }
 
     /** Lưu biến thể sản phẩm và số lượng kho khởi tạo atomically. */
+    /**
+     * Thêm 1 size lên Quản lý sản phẩm (đưa hàng từ KHO lên bán). Kho hàng lấy từ PHIẾU NHẬP nên hàm này
+     * chỉ ghi bảng nguoiban, KHÔNG tạo/cộng dòng khohang. (Tên giữ nguyên để không phải sửa nơi gọi.)
+     */
     public boolean themVaTaoKho(nguoiban sp, String nhacungcap) {
         String sqlSanPham = "INSERT INTO nguoiban (masanpham, magoc, tensanpham, hinhanh, soluongsanpham, kichco, giasanpham, ngayban, trangthai, danhmuc) VALUES(?,?,?,?,?,?,?,?,?,?)";
-        String sqlCapNhatKho = "UPDATE khohang SET soluongnhap=soluongnhap+?,soluongton=soluongton+?,ngaynhapkho=CAST(GETDATE() AS DATE) WHERE masanpham=?";
-        String sqlThemKho = "INSERT INTO khohang(masanpham,soluongnhap,soluongton,vitri,nhacungcap) VALUES(?,?,?,?,?)";
-        try (Connection con = dbconnect.getConnection()) {
-            con.setAutoCommit(false);
-            try (PreparedStatement ps = con.prepareStatement(sqlSanPham)) {
-                ps.setString(1, sp.getMasanpham());
-                ps.setString(2, sp.getMagoc());
-                ps.setString(3, sp.getTensanpham());
-                ps.setString(4, sp.getHinhanh());
-                ps.setInt(5, sp.getSoluongsanpham());
-                ps.setString(6, sp.getKichco());
-                ps.setInt(7, sp.getGiasanpham());
-                ps.setString(8, sp.getNgayban());
-                ps.setString(9, sp.getTrangthai());
-                ps.setString(10, sp.getDanhmuc());
-                if (ps.executeUpdate() != 1) {
-                    con.rollback();
-                    return false;
-                }
-            }
-            int soLuong = sp.getSoluongsanpham();
-            if (soLuong > 0) {
-                int capNhat;
-                try (PreparedStatement ps = con.prepareStatement(sqlCapNhatKho)) {
-                    ps.setInt(1, soLuong);
-                    ps.setInt(2, soLuong);
-                    ps.setString(3, sp.getMasanpham());
-                    capNhat = ps.executeUpdate();
-                }
-                if (capNhat == 0) {
-                    try (PreparedStatement ps = con.prepareStatement(sqlThemKho)) {
-                        ps.setString(1, sp.getMasanpham());
-                        ps.setInt(2, soLuong);
-                        ps.setInt(3, soLuong);
-                        ps.setString(4, "");
-                        ps.setString(5, nhacungcap == null ? "" : nhacungcap);
-                        ps.executeUpdate();
-                    }
-                }
-            }
-            con.commit();
-            return true;
+        try (Connection con = dbconnect.getConnection();
+             PreparedStatement ps = con.prepareStatement(sqlSanPham)) {
+            ps.setString(1, sp.getMasanpham());
+            ps.setString(2, sp.getMagoc());
+            ps.setString(3, sp.getTensanpham());
+            ps.setString(4, sp.getHinhanh());
+            ps.setInt(5, sp.getSoluongsanpham());
+            ps.setString(6, sp.getKichco());
+            ps.setInt(7, sp.getGiasanpham());
+            ps.setString(8, sp.getNgayban());
+            ps.setString(9, sp.getTrangthai());
+            ps.setString(10, sp.getDanhmuc());
+            return ps.executeUpdate() == 1;
         } catch (Exception e) {
             e.printStackTrace();
             return false;
@@ -355,22 +330,12 @@ public class nguoibandao {
 
     /** Xóa các size và dòng kho liên quan trong một transaction. */
     public boolean xoaNhomVaKho(String magoc) {
-        String sqlKho = "DELETE FROM khohang WHERE masanpham IN (SELECT masanpham FROM nguoiban WHERE magoc=?)";
+        // Gỡ sản phẩm khỏi Quản lý sản phẩm (ngừng bán). Hàng vẫn còn trong KHO HÀNG vì kho lấy từ phiếu nhập.
         String sqlSanPham = "DELETE FROM nguoiban WHERE magoc=?";
-        try (Connection con = dbconnect.getConnection()) {
-            con.setAutoCommit(false);
-            try (PreparedStatement psKho = con.prepareStatement(sqlKho);
-                 PreparedStatement psSanPham = con.prepareStatement(sqlSanPham)) {
-                psKho.setString(1, magoc);
-                psKho.executeUpdate();
-                psSanPham.setString(1, magoc);
-                if (psSanPham.executeUpdate() == 0) {
-                    con.rollback();
-                    return false;
-                }
-            }
-            con.commit();
-            return true;
+        try (Connection con = dbconnect.getConnection();
+             PreparedStatement ps = con.prepareStatement(sqlSanPham)) {
+            ps.setString(1, magoc);
+            return ps.executeUpdate() > 0;
         } catch (Exception e) {
             e.printStackTrace();
             return false;

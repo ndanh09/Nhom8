@@ -178,6 +178,17 @@ public class DonHang {
     // MÃ GIẢM GIÁ VẬN CHUYỂN (Lương Đức Anh, migration_magiamgia_vanchuyen.sql).
     // phiVanChuyen ở trên là phí khách THỰC TRẢ (đã trừ mã); phiVanChuyenGoc là phí trước khi giảm.
     // Đơn không dùng mã (hoặc DB chưa chạy migration): magiamgiavc = null, tiengiamvc = 0, phiVanChuyenGoc = null.
+    // Tiền giảm do dùng điểm thưởng (donhang.sotiengiamdiem). 0 nếu không dùng điểm / DB chưa có cột.
+    private int tiengiamdiem;
+
+    public int getTiengiamdiem() {
+        return tiengiamdiem;
+    }
+
+    public void setTiengiamdiem(int tiengiamdiem) {
+        this.tiengiamdiem = tiengiamdiem;
+    }
+
     private String magiamgiavc;
     private int tiengiamvc;
     private java.math.BigDecimal phiVanChuyenGoc;

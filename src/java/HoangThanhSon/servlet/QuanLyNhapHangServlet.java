@@ -39,6 +39,7 @@ public class QuanLyNhapHangServlet extends HttpServlet {
     private static final int SO_LUONG_TOI_DA = 1_000_000;
     private static final int GIA_TOI_DA = 1_000_000_000;
     private static final int SO_DONG_TOI_DA = 50;
+    private static final List<String> KICH_CO_HOP_LE = java.util.Arrays.asList("S", "M", "L", "XL", "XXL", "XXXL", "FREE");
 
     private final PhieuNhapDAO dao = new PhieuNhapDAO();
 
@@ -48,7 +49,7 @@ public class QuanLyNhapHangServlet extends HttpServlet {
         String nhacungcap = "";
         String ngaynhap = "";
         String ghichu = "";
-        final List<String[]> dong = new ArrayList<>();   // mỗi phần tử: {masanpham, mota, soluong, gianhap}
+        final List<String[]> dong = new ArrayList<>();   // mỗi phần tử: {magoc, tensanpham, kichco, mota, soluong, gianhap}
     }
 
     // ------------------------------------------------------------ đọc dữ liệu form
@@ -167,10 +168,12 @@ public class QuanLyNhapHangServlet extends HttpServlet {
             if (i > 0) {
                 b.append(',');
             }
-            b.append("{\"ma\":").append(json(d[0]))
-                    .append(",\"mota\":").append(json(d[1]))
-                    .append(",\"soluong\":").append(json(d[2]))
-                    .append(",\"gianhap\":").append(json(d[3]))
+            b.append("{\"goc\":").append(json(d[0]))
+                    .append(",\"ten\":").append(json(d[1]))
+                    .append(",\"size\":").append(json(d[2]))
+                    .append(",\"mota\":").append(json(d[3]))
+                    .append(",\"soluong\":").append(json(d[4]))
+                    .append(",\"gianhap\":").append(json(d[5]))
                     .append('}');
         }
         return b.append("]}").toString();
@@ -201,12 +204,26 @@ public class QuanLyNhapHangServlet extends HttpServlet {
         String tu = ngayLoc(request.getParameter("tu"));
         String den = ngayLoc(request.getParameter("den"));
 
-        // Tồn hiện hiển thị trong form phải là tồn thật ở trang Quản lý sản phẩm: đồng bộ kho trước khi nạp.
-        new modeldao.quanlykhohangdao().dongBoTatCa();
-
         request.setAttribute("dsphieunhap", dao.layDanhSach(q, tt, tu, den));
         request.setAttribute("thongke", dao.thongKe());
-        request.setAttribute("sanPhamJson", sanPhamJson(dao.laySanPhamDeNhap()));
+        List<SanPhamNhap> dsSp = dao.laySanPhamDeNhap();
+        request.setAttribute("sanPhamJson", sanPhamJson(dsSp));
+        // Gợi ý mã sản phẩm khi gõ: mã đã có ở Quản lý sản phẩm + mã đã từng ghi trên phiếu (kèm tên để tự điền).
+        java.util.Map<String, String> goiYMa = new java.util.LinkedHashMap<>();
+        for (SanPhamNhap sp : dsSp) {
+            goiYMa.putIfAbsent(sp.getMagoc(), sp.getTensanpham());
+        }
+        for (Object[] o : dao.layMaTuPhieu()) {
+            goiYMa.putIfAbsent((String) o[0], (String) o[1]);
+        }
+        StringBuilder mj = new StringBuilder("[");
+        for (java.util.Map.Entry<String, String> e : goiYMa.entrySet()) {
+            if (mj.length() > 1) {
+                mj.append(',');
+            }
+            mj.append("{\"goc\":").append(json(e.getKey())).append(",\"ten\":").append(json(e.getValue())).append('}');
+        }
+        request.setAttribute("maGoiYJson", mj.append(']').toString());
         // Gợi ý nhà cung cấp = nhà cung cấp đã dùng + các nhà phân phối đang hợp tác (Quản lý sản phẩm > Nhà phân phối).
         // Chọn đúng tên nhà phân phối thì phiếu nhập tự liên kết về hãng đó (trigger trong migration_nhaphanphoi.sql).
         List<String> dsNcc = new ArrayList<>(dao.layNhaCungCap());
@@ -274,14 +291,19 @@ public class QuanLyNhapHangServlet extends HttpServlet {
         f.nhacungcap = lam(request.getParameter("nhacungcap"));
         f.ngaynhap = lam(request.getParameter("ngaynhap"));
         f.ghichu = lam(request.getParameter("ghichu"));
-        String[] ma = request.getParameterValues("masanpham");
+        String[] goc = request.getParameterValues("magoc");
+        String[] ten = request.getParameterValues("tensanpham");
+        String[] size = request.getParameterValues("kichco");
         String[] mota = request.getParameterValues("mota");
         String[] sl = request.getParameterValues("soluong");
         String[] gia = request.getParameterValues("gianhap");
-        int n = Math.max(Math.max(ma == null ? 0 : ma.length, mota == null ? 0 : mota.length),
-                Math.max(sl == null ? 0 : sl.length, gia == null ? 0 : gia.length));
+        int n = 0;
+        for (String[] a : new String[][]{goc, ten, size, mota, sl, gia}) {
+            n = Math.max(n, a == null ? 0 : a.length);
+        }
         for (int i = 0; i < n && i < 200; i++) {
-            f.dong.add(new String[]{lam(get(ma, i)), lam(get(mota, i)), lam(get(sl, i)), lam(get(gia, i))});
+            f.dong.add(new String[]{lam(get(goc, i)), lam(get(ten, i)), lam(get(size, i)), lam(get(mota, i)),
+                lam(get(sl, i)), lam(get(gia, i))});
         }
         return f;
     }
@@ -345,32 +367,48 @@ public class QuanLyNhapHangServlet extends HttpServlet {
 
         List<PhieuNhapChiTiet> ds = new ArrayList<>();
         Set<String> daCo = new HashSet<>();
+        java.util.Map<String, String> tenTheoMa = new java.util.HashMap<>();
         int tongSoLuong = 0;
         long tongTien = 0;
         for (int i = 0; i < f.dong.size(); i++) {
             String[] d = f.dong.get(i);
-            if (d[0].isEmpty() && d[1].isEmpty() && d[2].isEmpty() && d[3].isEmpty()) {
+            if (d[0].isEmpty() && d[1].isEmpty() && d[2].isEmpty() && d[3].isEmpty() && d[4].isEmpty() && d[5].isEmpty()) {
                 continue;   // dòng trống người dùng chưa điền: bỏ qua
             }
             String stt = "Dòng " + (i + 1) + ": ";
             if (d[0].isEmpty()) {
-                throw new IllegalArgumentException(stt + "chưa chọn sản phẩm và size!");
+                throw new IllegalArgumentException(stt + "chưa nhập mã sản phẩm!");
             }
-            if (d[0].length() > 50) {
-                throw new IllegalArgumentException(stt + "mã sản phẩm không hợp lệ!");
-            }
-            if (!daCo.add(d[0])) {
-                throw new IllegalArgumentException(stt + "sản phẩm \"" + d[0]
-                        + "\" bị nhập 2 dòng trong cùng 1 phiếu, hãy gộp thành 1 dòng!");
+            if (!d[0].matches("[A-Za-z0-9._-]{1,40}")) {
+                throw new IllegalArgumentException(stt + "mã sản phẩm chỉ gồm chữ, số, dấu chấm, gạch dưới hoặc gạch ngang (tối đa 40 ký tự, không có dấu cách)!");
             }
             if (d[1].isEmpty()) {
+                throw new IllegalArgumentException(stt + "chưa nhập tên sản phẩm!");
+            }
+            if (d[1].length() > 200) {
+                throw new IllegalArgumentException(stt + "tên sản phẩm tối đa 200 ký tự!");
+            }
+            if (!KICH_CO_HOP_LE.contains(d[2])) {
+                throw new IllegalArgumentException(stt + "chưa chọn size hợp lệ!");
+            }
+            String khoa = d[0].toLowerCase(Locale.ROOT) + "|" + d[2];
+            if (!daCo.add(khoa)) {
+                throw new IllegalArgumentException(stt + "sản phẩm \"" + d[0] + "\" size " + d[2]
+                        + " bị nhập 2 dòng trong cùng 1 phiếu, hãy gộp thành 1 dòng!");
+            }
+            String tenTruoc = tenTheoMa.putIfAbsent(d[0].toLowerCase(Locale.ROOT), d[1]);
+            if (tenTruoc != null && !tenTruoc.equalsIgnoreCase(d[1])) {
+                throw new IllegalArgumentException(stt + "mã \"" + d[0] + "\" đang ghi 2 tên khác nhau trong phiếu (\""
+                        + tenTruoc + "\" và \"" + d[1] + "\")!");
+            }
+            if (d[3].isEmpty()) {
                 throw new IllegalArgumentException(stt + "vui lòng ghi mô tả của sản phẩm trên phiếu "
                         + "(chất liệu, phiên bản, màu sắc...)!");
             }
-            if (d[1].length() > 500) {
+            if (d[3].length() > 500) {
                 throw new IllegalArgumentException(stt + "mô tả tối đa 500 ký tự!");
             }
-            String so = chiLaySo(d[2]);
+            String so = chiLaySo(d[4]);
             if (so.isEmpty() || so.length() > 7 || Integer.parseInt(so) <= 0) {
                 throw new IllegalArgumentException(stt + "số lượng phải là số nguyên lớn hơn 0!");
             }
@@ -378,7 +416,7 @@ public class QuanLyNhapHangServlet extends HttpServlet {
             if (soLuong > SO_LUONG_TOI_DA) {
                 throw new IllegalArgumentException(stt + "số lượng tối đa " + SO_LUONG_TOI_DA + " mỗi dòng!");
             }
-            String g = chiLaySo(d[3]);
+            String g = chiLaySo(d[5]);
             if (g.isEmpty() || g.length() > 10 || Long.parseLong(g) <= 0) {
                 throw new IllegalArgumentException(stt + "giá nhập phải lớn hơn 0!");
             }
@@ -387,8 +425,10 @@ public class QuanLyNhapHangServlet extends HttpServlet {
                 throw new IllegalArgumentException(stt + "giá nhập quá lớn!");
             }
             PhieuNhapChiTiet ct = new PhieuNhapChiTiet();
-            ct.setMasanpham(d[0]);
-            ct.setMota(d[1]);
+            ct.setMagoc(d[0]);
+            ct.setTensanpham(d[1]);
+            ct.setKichco(d[2]);
+            ct.setMota(d[3]);
             ct.setSoluong(soLuong);
             ct.setGianhap((int) gia);
             ds.add(ct);

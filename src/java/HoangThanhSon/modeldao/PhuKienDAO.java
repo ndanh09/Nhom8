@@ -310,10 +310,6 @@ public class PhuKienDAO {
         } finally {
             dong(con);
         }
-        if (ok) {
-            // Cùng cách nguoibanservlet làm với áo: ghi sổ kho từ trang quản lý sản phẩm.
-            khoDao.themHoacCongDon(p.getMasanpham(), p.getSoluongsanpham(), "Người bán");
-        }
         return ok;
     }
 
@@ -394,9 +390,7 @@ public class PhuKienDAO {
         if (soLuong <= 0 || layTheoMa(ma) == null) {
             return false;
         }
-        nbDao.congSoLuong(ma, soLuong);
-        khoDao.themHoacCongDon(ma, soLuong, nhaCungCap == null || nhaCungCap.trim().isEmpty()
-                ? "Nhập thêm" : nhaCungCap.trim());
+        nbDao.congSoLuong(ma, soLuong);   // kho hàng lấy từ phiếu nhập nên không ghi kho ở đây
         return true;
     }
 

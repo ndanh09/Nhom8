@@ -340,6 +340,34 @@ public class MaGiamGiaVanChuyen implements java.io.Serializable {
         return null;
     }
 
+    /**
+     * Kiểm tra SƠ BỘ ở GIỎ HÀNG, khi chưa biết địa chỉ / phương thức giao hàng / phí vận chuyển: chỉ xét tình trạng mã
+     * (khóa, hết hạn, chưa bắt đầu, hết lượt) và đơn tối thiểu. Phương thức giao hàng và phí vận chuyển được kiểm tra đầy đủ
+     * ở bước thanh toán và lúc đặt hàng ({@link #kiemTraApDung(int, String, int)}).
+     *
+     * @param tienHang tiền hàng SAU mã giảm giá sản phẩm (cùng cách tính với bước thanh toán)
+     * @return null nếu có thể chọn mã này; ngược lại là lý do.
+     */
+    public String kiemTraSoBo(int tienHang) {
+        switch (getTinhTrang()) {
+            case DA_KHOA:
+                return "Mã vận chuyển " + ma + " đang bị khóa.";
+            case HET_HAN:
+                return "Mã vận chuyển " + ma + " đã hết hạn (đến hết ngày " + ngay(ngayketthuc) + ").";
+            case CHUA_BAT_DAU:
+                return "Mã vận chuyển " + ma + " chưa đến ngày áp dụng (từ " + ngay(ngaybatdau) + ").";
+            case HET_LUOT:
+                return "Mã vận chuyển " + ma + " đã hết lượt sử dụng.";
+            default:
+                break;
+        }
+        if (tienHang < dieukien) {
+            return "Mã vận chuyển " + ma + " áp dụng cho đơn từ " + vnd(dieukien)
+                    + " (tiền hàng sau mã giảm giá sản phẩm); đơn của bạn hiện là " + vnd(tienHang) + ".";
+        }
+        return null;
+    }
+
     // ------------------------------------------------------------------ kiểm tra dữ liệu quản lý nhập
     /**
      * Kiểm tra dữ liệu QLSP nhập khi thêm / sửa mã (khớp các CHECK trong database).
