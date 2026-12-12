@@ -34,6 +34,13 @@
     .field input[type=checkbox]{width:auto;flex:0 0 auto;margin:0}.field label.check{display:flex;align-items:center;gap:9px;font-size:13px;text-transform:none;letter-spacing:0;color:#1c1b18}.field small{color:#716b5e;font-size:12px}.actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-top:16px}.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 14px;border:1px solid #b28c31;border-radius:0;background:#171717;color:#eed992;text-decoration:none;font-weight:700;font-size:13px;cursor:pointer}.btn.gold{background:linear-gradient(135deg,#d4b65e,#a27c21);border:0;color:#17140b}.btn.light{background:#fffdf7;color:#6b5115}.btn.red{background:#fff3ef;color:#a33428;border-color:#dcaaa2}.alert{padding:11px 14px;border-radius:0;margin-bottom:14px}.ok{background:#e9f5e9;color:#27603a;border:1px solid #b9d8ba}.err{background:#fff0ec;color:#9a3327;border:1px solid #e6bdb5}
     .filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}.filters input,.filters select{min-height:38px;padding:8px 10px;border:1px solid #d6c28e;border-radius:0;background:#fffdf7;color:#1c1b18}.table-wrap{overflow:auto;border:1px solid #d6c28e;border-radius:0;background:#fffdf7}table{width:100%;border-collapse:collapse;min-width:920px}th{padding:12px 10px;background:#171717;color:#d9bd68;text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.5px}td{padding:12px 10px;border-bottom:1px solid #e9e0c9;vertical-align:middle;font-size:13px}tr:last-child td{border-bottom:0}.name{font-weight:700}.desc{display:block;max-width:280px;white-space:normal;color:#777064;font-size:12px;margin-top:3px}.pill{display:inline-block;padding:4px 9px;border-radius:0;font-size:11px;font-weight:700}.pill.on{background:#e7f3e8;color:#2e7141}.pill.off{background:#fbe8e5;color:#a23328}.row-actions{display:flex;align-items:center;gap:6px}.row-actions form{margin:0}.empty{text-align:center;color:#777064;padding:28px}
     @media(max-width:850px){.sidebar{display:none}.page{width:100%;margin-left:0;padding:24px 14px}.stats{grid-template-columns:1fr}.grid{grid-template-columns:1fr}.field.full{grid-column:auto}.top{padding:0 16px}.top strong{font-size:16px}}
+    /* Thanh đóng/mở form thêm quà (giống trang Quản lý sản phẩm) */
+    .form-toggle{display:flex;align-items:center;justify-content:space-between;gap:16px;cursor:pointer;user-select:none}
+    .panel .form-toggle h2{margin:0}
+    .form-toggle-btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border:1px solid #c9a227;background:#fff;color:#164a38;font-weight:700;font-size:12.5px;letter-spacing:.5px;text-transform:uppercase;white-space:nowrap}
+    .form-toggle:hover .form-toggle-btn,.form-toggle:focus-visible .form-toggle-btn{background:#164a38;color:#fff}
+    .form-toggle-btn i{transition:transform .2s}.form-toggle.open .form-toggle-btn i{transform:rotate(180deg)}
+    #formBody{margin-top:20px;padding-top:20px;border-top:1px solid rgba(201,162,39,.4)}
   </style>
 </head>
 <body>
@@ -49,7 +56,11 @@
       <div class="stat"><span>Tổng tồn kho</span><b>${tongTon}</b></div>
     </section>
     <section class="panel" id="form-qua">
-      <h2><c:choose><c:when test="${not empty quaDangSua}">Chỉnh sửa quà #${quaDangSua.id}</c:when><c:otherwise>Thêm quà tặng</c:otherwise></c:choose></h2>
+      <div class="form-toggle" id="formToggle" role="button" tabindex="0" aria-expanded="false" aria-controls="formBody" data-open="${not empty quaDangSua ? '1' : '0'}">
+        <h2><c:choose><c:when test="${not empty quaDangSua}">Chỉnh sửa quà #${quaDangSua.id}</c:when><c:otherwise>Thêm quà tặng</c:otherwise></c:choose></h2>
+        <span class="form-toggle-btn"><span id="formToggleText" data-nhan="Thêm quà mới">Thêm quà mới</span> <i class="fa-solid fa-chevron-down"></i></span>
+      </div>
+      <div id="formBody" style="display:none;">
       <form method="post" action="${pageContext.request.contextPath}/quanlyquatang">
         <input type="hidden" name="action" value="${not empty quaDangSua ? 'update' : 'add'}">
         <c:if test="${not empty quaDangSua}"><input type="hidden" name="id" value="${quaDangSua.id}"></c:if>
@@ -69,6 +80,7 @@
           <c:if test="${not empty quaDangSua}"><a class="btn light" href="${pageContext.request.contextPath}/quanlyquatang">Hủy sửa</a></c:if>
         </div>
       </form>
+      </div>
     </section>
     <section class="panel">
       <h2>Danh sách quà tặng</h2>
@@ -95,5 +107,23 @@
       </table></div>
     </section>
   </main>
+  <script>
+    (function () {
+      var toggle = document.getElementById('formToggle'), body = document.getElementById('formBody');
+      if (!toggle || !body) return;
+      var nhanEl = document.getElementById('formToggleText'), nhan = nhanEl.getAttribute('data-nhan');
+      function moForm(mo) {
+        body.style.display = mo ? '' : 'none';
+        toggle.classList.toggle('open', mo);
+        toggle.setAttribute('aria-expanded', mo ? 'true' : 'false');
+        nhanEl.textContent = mo ? 'Đóng' : nhan;
+      }
+      toggle.addEventListener('click', function () { moForm(body.style.display === 'none'); });
+      toggle.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); moForm(body.style.display === 'none'); }
+      });
+      moForm(toggle.getAttribute('data-open') === '1'); // đang sửa quà thì mở sẵn, còn lại thu gọn
+    })();
+  </script>
 </body>
 </html>

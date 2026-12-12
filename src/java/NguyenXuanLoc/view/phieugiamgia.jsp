@@ -20,68 +20,68 @@
             body::before { content:""; position:fixed; top:0; left:0; width:100%; height:100%; background-image:#ffffff; background-size:60px 60px; z-index:0; pointer-events:none; }
 
             /* HEADER */
-            .page-header { height:70px; display:flex; justify-content:space-between; align-items:center; padding:0 35px; background:linear-gradient(135deg, #f6edcf 0%, #c9a24b 50%, #8a6a1c 100%); border-bottom:2px solid #8a6a1c; box-shadow:0 4px 25px rgba(40,30,0,0.14); position:fixed; top:0; left:0; width:100%; z-index:1000; }
+            .page-header { height:70px; display:flex; justify-content:space-between; align-items:center; padding:0 35px; background:linear-gradient(135deg, #f6edcf 0%, #c9a227 50%, #164a38 100%); border-bottom:2px solid #164a38; box-shadow:0 4px 25px rgba(40,30,0,0.14); position:fixed; top:0; left:0; width:100%; z-index:1000; }
             .page-header h1 { margin:0; font-family:var(--font-head); font-size:22px; font-weight:700; color:#111; letter-spacing:2px; text-transform:uppercase; text-shadow:0 1px 1px rgba(255,255,255,0.4); }
-            .header-admin { display:flex; align-items:center; gap:8px; background:rgba(15, 15, 15, 0.85); padding:8px 18px; border-radius:20px; color:#c9a24b; font-size:13px; font-weight:600; text-transform:uppercase; border:1px solid rgba(201,162,75,0.4); box-shadow:inset 0 1px 3px rgba(0,0,0,0.5); }
-            .header-admin i { color:#c9a24b; font-size:15px; }
+            .header-admin { display:flex; align-items:center; gap:8px; background:rgba(15, 15, 15, 0.85); padding:8px 18px; border-radius:0; color:#c9a227; font-size:13px; font-weight:600; text-transform:uppercase; border:1px solid rgba(201,162,39,0.4); box-shadow:inset 0 1px 3px rgba(0,0,0,0.5); }
+            .header-admin i { color:#c9a227; font-size:15px; }
 
             /* SIDEBAR */
-            .sidebar { width:275px; flex-shrink:0; background-color:#0d0d0e; position:fixed; top:70px; left:0; bottom:0; z-index:999; border-right:2px solid #c9a24b; display:flex; flex-direction:column; align-items:center; box-shadow:5px 0 25px rgba(0,0,0,0.5); overflow-y:auto; }
+            .sidebar { width:275px; flex-shrink:0; background-color:#141414; position:fixed; top:70px; left:0; bottom:0; z-index:999; border-right:2px solid #c9a227; display:flex; flex-direction:column; align-items:center; box-shadow:5px 0 25px rgba(0,0,0,0.5); overflow-y:auto; }
             .sidebar::-webkit-scrollbar { width:5px; }
-            .sidebar::-webkit-scrollbar-thumb { background:#0d0d0e; border-radius:10px; }
-            .sidebar::-webkit-scrollbar-thumb:hover { background:#c9a24b; }
+            .sidebar::-webkit-scrollbar-thumb { background:#141414; border-radius:0; }
+            .sidebar::-webkit-scrollbar-thumb:hover { background:#c9a227; }
 
-            .sidebar-logo { width:100%; display:flex; justify-content:center; align-items:center; padding:22px 15px; border-bottom:2px solid #c9a24b; margin-bottom:15px; background:rgba(255,255,255,0.01); }
-            .sidebar-logo img { max-width:130px; transition:transform 0.3s ease; filter:drop-shadow(0px 0px 10px rgba(201,162,75,0.4)); }
+            .sidebar-logo { width:100%; display:flex; justify-content:center; align-items:center; padding:22px 15px; border-bottom:2px solid #c9a227; margin-bottom:15px; background:rgba(255,255,255,0.01); }
+            .sidebar-logo img { max-width:130px; transition:transform 0.3s ease; filter:drop-shadow(0px 0px 10px rgba(201,162,39,0.4)); }
             .sidebar-logo img:hover { transform:scale(1.05); }
 
             .sidebar ul { list-style:none; width:100%; padding:0 12px; }
             .sidebar ul li { margin-bottom:4px; }
-            .sidebar ul li a { display:flex; align-items:center; gap:14px; padding:12px 16px; border-radius:10px; color:#a3a3a3; text-decoration:none; transition:all 0.25s ease-in-out; font-size:13.5px; font-weight:500; white-space:nowrap; }
-            .sidebar ul li a:hover { background:rgba(201,162,75,0.08); color:#ead594; transform:translateX(4px); }
-            .sidebar ul li a:hover .icon { color:#c9a24b; text-shadow:0 0 10px rgba(201,162,75,0.5); }
-            .sidebar ul li.active a { background:linear-gradient(135deg, rgba(201,162,75,0.2), rgba(201,162,75,0.05)); color:#ffffff; font-weight:600; border:1px solid rgba(201,162,75,0.5); box-shadow:0 4px 15px rgba(0,0,0,0.3); }
-            .sidebar ul li.active a .icon { color:#c9a24b; text-shadow:0 0 10px rgba(201,162,75,0.6); }
-            .icon { width:20px; text-align:center; font-size:15px; color:#8a6a1c; transition:color 0.25s ease; flex-shrink:0; }
+            .sidebar ul li a { display:flex; align-items:center; gap:14px; padding:12px 16px; border-radius:0; color:#a3a3a3; text-decoration:none; transition:all 0.25s ease-in-out; font-size:13.5px; font-weight:500; white-space:nowrap; }
+            .sidebar ul li a:hover { background:rgba(201,162,39,0.08); color:#e6c65a; transform:translateX(4px); }
+            .sidebar ul li a:hover .icon { color:#c9a227; text-shadow:0 0 10px rgba(201,162,39,0.5); }
+            .sidebar ul li.active a { background:linear-gradient(135deg, rgba(201,162,39,0.2), rgba(201,162,39,0.05)); color:#ffffff; font-weight:600; border:1px solid rgba(201,162,39,0.5); box-shadow:0 4px 15px rgba(0,0,0,0.3); }
+            .sidebar ul li.active a .icon { color:#c9a227; text-shadow:0 0 10px rgba(201,162,39,0.6); }
+            .icon { width:20px; text-align:center; font-size:15px; color:#164a38; transition:color 0.25s ease; flex-shrink:0; }
 
             /* CONTAINER & CONTENT */
             .container { margin-left:275px; width:calc(100% - 275px); padding:40px 45px; position:relative; z-index:2; margin-top:70px; max-width:none !important; }
-            .container h1 { font-family:var(--font-head); font-size:32px; letter-spacing:1px; text-transform:uppercase; color:#1c1b18; font-weight:700; margin-bottom:10px; background:none; -webkit-background-clip:text; -webkit-text-fill-color:#0d0d0e; }
-            .title-line { height:2px; background:linear-gradient(90deg, #c9a24b, transparent); margin-bottom:30px; }
+            .container h1 { font-family:var(--font-head); font-size:32px; letter-spacing:1px; text-transform:uppercase; color:#1c1b18; font-weight:700; margin-bottom:10px; background:none; -webkit-background-clip:text; -webkit-text-fill-color:#141414; }
+            .title-line { height:2px; background:linear-gradient(90deg, #c9a227, transparent); margin-bottom:30px; }
 
             /* FORM STYLING */
-            .admin-form { background:#f2efe4; border:2px solid #c9a24b; border-radius:12px; padding:30px; display:grid; grid-template-columns:1fr 1fr; gap:20px 30px; margin-bottom:35px; box-shadow:0 8px 30px rgba(40,30,0,0.14); width:100%; }
+            .admin-form { background:#f2efe4; border:2px solid #c9a227; border-radius:0; padding:30px; display:grid; grid-template-columns:1fr 1fr; gap:20px 30px; margin-bottom:35px; box-shadow:0 8px 30px rgba(40,30,0,0.14); width:100%; }
             .form-group { display:flex; flex-direction:column; gap:6px; }
             .form-group label { font-size:12px; font-weight:600; color:#7d7a70; text-transform:uppercase; letter-spacing:0.5px; }
-            .form-group input, .form-group select { padding:12px 15px; background:#ebe6d6; border:1px solid rgba(201,162,75,0.4); border-radius:8px; color:#1c1b18; font-size:13.5px; outline:none; transition:all 0.3s ease; width:100%; }
-            .form-group input:focus, .form-group select:focus { border-color:#c9a24b; box-shadow:0 0 0 3px rgba(201,162,75,0.15); background:#ebe6d6; }
+            .form-group input, .form-group select { padding:12px 15px; background:#ebe6d6; border:1px solid rgba(201,162,39,0.4); border-radius:0; color:#1c1b18; font-size:13.5px; outline:none; transition:all 0.3s ease; width:100%; }
+            .form-group input:focus, .form-group select:focus { border-color:#c9a227; box-shadow:0 0 0 3px rgba(201,162,39,0.15); background:#ebe6d6; }
             .form-group input::placeholder { color:#555; }
 
             /* BUTTONS */
-            .btn-group { grid-column:span 2; display:flex; gap:15px; border-top:1px solid rgba(201,162,75,0.3); padding-top:20px; }
-            .btn-action { padding:11px 24px; border:none; border-radius:8px; cursor:pointer; font-weight:700; font-size:12.5px; text-transform:uppercase; letter-spacing:0.5px; transition:all 0.3s ease; }
-            .btn-them { background:linear-gradient(135deg, #c9a24b, #8a6a1c); color:#000; box-shadow:0 4px 15px rgba(201,162,75,0.3); }
+            .btn-group { grid-column:span 2; display:flex; gap:15px; border-top:1px solid rgba(201,162,39,0.3); padding-top:20px; }
+            .btn-action { padding:11px 24px; border:none; border-radius:0; cursor:pointer; font-weight:700; font-size:12.5px; text-transform:uppercase; letter-spacing:0.5px; transition:all 0.3s ease; }
+            .btn-them { background:linear-gradient(135deg, #c9a227, #164a38); color:#000; box-shadow:0 4px 15px rgba(201,162,39,0.3); }
             .btn-them:hover { opacity:0.9; transform:translateY(-2px); }
-            .btn-sua { background:transparent; border:1px solid #c9a24b; color:#8a6a1c; }
-            .btn-sua:hover { background:rgba(201,162,75,0.1); color:#8a6a1c; }
+            .btn-sua { background:transparent; border:1px solid #c9a227; color:#164a38; }
+            .btn-sua:hover { background:rgba(201,162,39,0.1); color:#164a38; }
             
             /* NÚT LÀM MỚI ĐÃ ĐƯỢC THAY ĐỔI MÀU SANG TRỌNG & HỢP TÔNG HƠN */
-            .btn-reset { background:linear-gradient(135deg, #2a2a2a, #f2efe4); border:1px solid rgba(201,162,75,0.35); color:#1c1b18; box-shadow:0 4px 15px rgba(40,30,0,0.14); }
-            .btn-reset:hover { background:linear-gradient(135deg, #333333, #f2efe4); border-color:#c9a24b; color:#8a6a1c; transform:translateY(-2px); }
+            .btn-reset { background:linear-gradient(135deg, #2a2a2a, #f2efe4); border:1px solid rgba(201,162,39,0.35); color:#1c1b18; box-shadow:0 4px 15px rgba(40,30,0,0.14); }
+            .btn-reset:hover { background:linear-gradient(135deg, #333333, #f2efe4); border-color:#c9a227; color:#164a38; transform:translateY(-2px); }
 
             /* TABLE STYLING */
-            .table-container { border-radius:12px; overflow-x:auto; border:2px solid #c9a24b; background:#f2efe4; box-shadow:0 8px 30px rgba(40,30,0,0.14); width:100%; }
+            .table-container { border-radius:0; overflow-x:auto; border:2px solid #c9a227; background:#f2efe4; box-shadow:0 8px 30px rgba(40,30,0,0.14); width:100%; }
             table { width:100%; border-collapse:collapse; background:#f2efe4; min-width:1000px; }
-            table th { background:#0d0d0e; color:#c9a24b; padding:16px 18px; border-bottom:2px solid #c9a24b; border-right:1px solid rgba(201,162,75,0.2); text-transform:uppercase; font-size:12px; letter-spacing:0.5px; text-align:center; }
+            table th { background:#141414; color:#c9a227; padding:16px 18px; border-bottom:2px solid #c9a227; border-right:1px solid rgba(201,162,39,0.2); text-transform:uppercase; font-size:12px; letter-spacing:0.5px; text-align:center; }
             table th:last-child { border-right:none; }
-            table td { padding:15px 18px; border-bottom:1px solid rgba(201,162,75,0.2); border-right:1px solid rgba(201,162,75,0.15); color:#1c1b18; text-align:center; font-size:13.5px; white-space:nowrap; }
+            table td { padding:15px 18px; border-bottom:1px solid rgba(201,162,39,0.2); border-right:1px solid rgba(201,162,39,0.15); color:#1c1b18; text-align:center; font-size:13.5px; white-space:nowrap; }
             table td:last-child { border-right:none; }
             table tr:last-child td { border-bottom:none; }
-            table tr:hover { background:rgba(201,162,75,0.03); }
+            table tr:hover { background:rgba(201,162,39,0.03); }
 
             /* STATUS BADGES */
-            .badge-active { background:rgba(34, 197, 94, 0.1); color:#2f7d4a; border:1px solid rgba(34, 197, 94, 0.4); padding:5px 12px; border-radius:20px; font-size:11px; font-weight:700; text-transform:uppercase; }
-            .badge-stop { background:rgba(239, 68, 68, 0.1); color:#b3261e; border:1px solid rgba(239, 68, 68, 0.4); padding:5px 12px; border-radius:20px; font-size:11px; font-weight:700; text-transform:uppercase; }
+            .badge-active { background:rgba(34, 197, 94, 0.1); color:#2f7d4a; border:1px solid rgba(34, 197, 94, 0.4); padding:5px 12px; border-radius:0; font-size:11px; font-weight:700; text-transform:uppercase; }
+            .badge-stop { background:rgba(239, 68, 68, 0.1); color:#b3261e; border:1px solid rgba(239, 68, 68, 0.4); padding:5px 12px; border-radius:0; font-size:11px; font-weight:700; text-transform:uppercase; }
 
             @media (max-width: 992px) {
                 .container { margin-left:0; width:100%; padding:20px; }
@@ -94,6 +94,16 @@
 select option,select optgroup{background:#f2efe4;color:#1c1b18}
 input,select,textarea{color:#1c1b18}
 input::placeholder,textarea::placeholder{color:#8f8b7d}
+            /* Khung thêm phiếu đóng/mở (giống trang Quản lý sản phẩm) */
+            .form-section { background:var(--admin-card,#f2efe4) !important; border:1px solid var(--admin-line,#c9a227) !important; border-top:3px solid var(--admin-green,#174534) !important; border-radius:0 !important; box-shadow:4px 5px 0 rgba(23,69,52,.07) !important; padding:26px; margin-bottom:35px; }
+            .form-toggle { display:flex; align-items:center; justify-content:space-between; gap:16px; cursor:pointer; user-select:none; }
+            .form-section h2 { margin:0; font-family:var(--font-head); font-size:26px; letter-spacing:1px; text-transform:uppercase; color:var(--admin-green,#174534) !important; -webkit-text-fill-color:currentColor; }
+            .form-toggle-btn { display:inline-flex; align-items:center; gap:8px; padding:10px 18px; border:1px solid #c9a227; background:#fff; color:#164a38; font-weight:700; font-size:12.5px; letter-spacing:0.5px; text-transform:uppercase; white-space:nowrap; }
+            .form-toggle:hover .form-toggle-btn, .form-toggle:focus-visible .form-toggle-btn { background:#164a38; color:#fff; }
+            .form-toggle-btn i { transition:transform .2s; }
+            .form-toggle.open .form-toggle-btn i { transform:rotate(180deg); }
+            #formBody { margin-top:25px; padding-top:25px; border-top:1px solid rgba(201,162,39,0.4); }
+            body #formBody form.admin-form { background:transparent !important; border:0 !important; box-shadow:none !important; padding:0 !important; margin-bottom:0 !important; }
 </style>
     </head>
 
@@ -113,6 +123,12 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
             <h1>Mã giảm giá</h1>
             <div class="title-line"></div>
 
+            <div class="form-section">
+                <div class="form-toggle" id="formToggle" role="button" tabindex="0" aria-expanded="false" aria-controls="formBody" data-open="${not empty pgg ? '1' : '0'}">
+                    <h2>Thông tin phiếu giảm giá</h2>
+                    <span class="form-toggle-btn"><span id="formToggleText" data-nhan="Thêm phiếu mới">Thêm phiếu mới</span> <i class="fa-solid fa-chevron-down"></i></span>
+                </div>
+                <div id="formBody" style="display:none;">
             <form class="admin-form" action="${pageContext.request.contextPath}/phieugiamgiaservlet" method="post">
                 <div class="form-group">
                     <label>Mã giảm giá</label>
@@ -182,17 +198,32 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
                     </button>
                 </div>
             </form>
+                </div>
+            </div>
 
             <form action="${pageContext.request.contextPath}/phieugiamgiaservlet" method="GET" style="display:flex;gap:15px;align-items:flex-end;margin-bottom:20px;">
                 <div class="form-group">
                     <label>Tìm kiếm</label>
                     <input type="text" name="keyword" value="${keyword}" placeholder="Mã hoặc tên phiếu giảm giá..." style="width:280px;">
                 </div>
+                <div class="form-group">
+                    <label>Hiệu lực từ ngày</label>
+                    <input type="date" name="tungay" id="locTuNgay" value="${param.tungay}" style="width:170px;">
+                </div>
+                <div class="form-group">
+                    <label>Đến ngày</label>
+                    <input type="date" name="denngay" id="locDenNgay" value="${param.denngay}" style="width:170px;">
+                </div>
                 <button type="submit" class="btn-action btn-them"><i class="fa-solid fa-magnifying-glass"></i> Tìm</button>
+                <button type="button" class="btn-action btn-reset" id="xoaLocNgay">Xóa lọc ngày</button>
             </form>
+            <div style="margin:-6px 0 14px; font-size:13px; color:#7d7a70;">
+                <span id="locKetQua"></span>
+                <span id="locNgayLoi" style="display:none; color:#b3261e; margin-left:10px;">&ldquo;Hiệu lực từ ngày&rdquo; phải trước hoặc bằng &ldquo;Đến ngày&rdquo;.</span>
+            </div>
 
             <div class="table-container">
-                <table>
+                <table id="bangPhieu">
                     <thead>
                         <tr>
                             <th>Mã</th>
@@ -212,8 +243,8 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
                             <tr><td colspan="10" style="color:#7d7a70; padding:35px !important;">Không có mã giảm giá nào được tìm thấy.</td></tr>
                         </c:if>
                         <c:forEach items="${listPhieu}" var="v">
-                            <tr>
-                                <td><strong style="color:#8a6a1c;">${v.magiamgia}</strong></td>
+                            <tr class="dong-phieu" data-bd="${v.ngaybatdau}" data-kt="${v.ngayketthuc}">
+                                <td><strong style="color:#164a38;">${v.magiamgia}</strong></td>
                                 <td>${v.tenphieu}</td>
                                 <td>
                                     <c:choose>
@@ -279,5 +310,48 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
             }
             capNhatDonViGiam();
         </script>
+        <script>
+            (function () {
+                var toggle = document.getElementById('formToggle'), body = document.getElementById('formBody');
+                if (!toggle || !body) return;
+                var nhanEl = document.getElementById('formToggleText'), nhan = nhanEl.getAttribute('data-nhan');
+                function moForm(mo) {
+                    body.style.display = mo ? '' : 'none';
+                    toggle.classList.toggle('open', mo);
+                    toggle.setAttribute('aria-expanded', mo ? 'true' : 'false');
+                    nhanEl.textContent = mo ? 'Đóng' : nhan;
+                }
+                toggle.addEventListener('click', function () { moForm(body.style.display === 'none'); });
+                toggle.addEventListener('keydown', function (e) {
+                    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); moForm(body.style.display === 'none'); }
+                });
+                moForm(toggle.getAttribute('data-open') === '1'); // đang sửa phiếu thì mở sẵn, còn lại thu gọn
+            })();
+        </script>
+        <script>
+            // Lọc theo ngày: giữ các phiếu có thời gian hiệu lực giao với khoảng [Từ ngày, Đến ngày]
+            (function () {
+                var tu = document.getElementById('locTuNgay'), den = document.getElementById('locDenNgay');
+                var kq = document.getElementById('locKetQua'), loi = document.getElementById('locNgayLoi');
+                var rows = document.querySelectorAll('tr.dong-phieu');
+                if (!tu || !den) return;
+                function loc() {
+                    var a = tu.value, b = den.value, hien = 0;
+                    var sai = a && b && a > b;
+                    loi.style.display = sai ? '' : 'none';
+                    rows.forEach(function (r) {
+                        var bd = (r.getAttribute('data-bd') || '').substring(0, 10), kt = (r.getAttribute('data-kt') || '').substring(0, 10);
+                        var ok = sai || ((!b || !bd || bd <= b) && (!a || !kt || kt >= a));
+                        r.style.display = ok ? '' : 'none';
+                        if (ok) hien++;
+                    });
+                    kq.textContent = (a || b) ? 'Hiển thị ' + hien + '/' + rows.length + ' phiếu' : '';
+                }
+                tu.addEventListener('change', loc);
+                den.addEventListener('change', loc);
+                document.getElementById('xoaLocNgay').addEventListener('click', function () { tu.value = ''; den.value = ''; loc(); });
+                loc();
+            })();
+        </script>
     </body>
-</html>
+</html>

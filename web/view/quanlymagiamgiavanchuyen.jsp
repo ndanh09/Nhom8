@@ -159,6 +159,18 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
             .refunded { text-decoration:line-through; color:#7d7a70; }
             .search-form select { padding:11px 15px; background-color:#ebe6d6; border:1px solid rgba(201,162,39,0.4); border-radius:0; color:#1c1b18; font-size:13.5px; }
             .act form { display:inline-flex; }
+            /* Khung thêm mã đóng/mở + lọc ngày (giống trang Quản lý sản phẩm) */
+            .form-section { background:var(--admin-card,#f2efe4) !important; border:1px solid var(--admin-line,#c9a227) !important; border-top:3px solid var(--admin-green,#174534) !important; border-radius:0 !important; box-shadow:4px 5px 0 rgba(23,69,52,.07) !important; padding:26px; margin-bottom:35px; }
+            .form-toggle { display:flex; align-items:center; justify-content:space-between; gap:16px; cursor:pointer; user-select:none; }
+            .form-section h2 { margin:0; font-family:var(--font-head); font-size:26px; letter-spacing:1px; text-transform:uppercase; color:var(--admin-green,#174534) !important; -webkit-text-fill-color:currentColor; }
+            .form-toggle-btn { display:inline-flex; align-items:center; gap:8px; padding:10px 18px; border:1px solid #c9a227; background:#fff; color:#164a38; font-weight:700; font-size:12.5px; letter-spacing:0.5px; text-transform:uppercase; white-space:nowrap; }
+            .form-toggle:hover .form-toggle-btn, .form-toggle:focus-visible .form-toggle-btn { background:#164a38; color:#fff; }
+            .form-toggle-btn i { transition:transform .2s; }
+            .form-toggle.open .form-toggle-btn i { transform:rotate(180deg); }
+            #formBody { margin-top:25px; padding-top:25px; border-top:1px solid rgba(201,162,39,0.4); }
+            body #formBody form.admin-form { background:transparent !important; border:0 !important; box-shadow:none !important; padding:0 !important; margin-bottom:0 !important; }
+            .search-form .form-group { display:flex; flex-direction:column; gap:6px; }
+            .search-form input[type=date] { width:170px; }
         </style>
     </head>
     <body>
@@ -216,9 +228,12 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
                 <div class="stat"><div class="n" style="font-size:22px;"><fmt:formatNumber value="${tongTienGiam}" type="number" groupingUsed="true"/>đ</div><div class="l">Phí vận chuyển đã giảm</div></div>
             </div>
 
-            <div class="panel-title" style="margin-top:0;" id="formMa">
-                <c:choose><c:when test="${dangSua}">Sửa mã <c:out value="${mvc.ma}"/></c:when><c:otherwise>Thêm mã mới</c:otherwise></c:choose>
-            </div>
+            <div class="form-section" id="formMa">
+                <div class="form-toggle" id="formToggle" role="button" tabindex="0" aria-expanded="false" aria-controls="formBody" data-open="${dangSua ? '1' : '0'}">
+                    <h2><c:choose><c:when test="${dangSua}">Sửa mã <c:out value="${mvc.ma}"/></c:when><c:otherwise>Thêm mã mới</c:otherwise></c:choose></h2>
+                    <span class="form-toggle-btn"><span id="formToggleText" data-nhan="Thêm mã mới">Thêm mã mới</span> <i class="fa-solid fa-chevron-down"></i></span>
+                </div>
+                <div id="formBody" style="display:none;">
             <form action="${ctx}/quanlymagiamgiavanchuyen" method="POST" class="admin-form" id="formMvc">
                 <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>">
                 <input type="hidden" name="action" value="${dangSua ? 'update' : 'add'}">
@@ -271,6 +286,8 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
                     </c:if>
                 </div>
             </form>
+                </div>
+            </div>
 
             <div class="panel-title">Danh sách mã giảm giá vận chuyển</div>
             <div class="loc-tabs">
@@ -284,8 +301,17 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
                 <input type="hidden" name="loc" value="<c:out value='${loc}'/>">
                 <div class="form-group"><label style="font-size:12px;font-weight:600;color:#7d7a70;text-transform:uppercase;">Tìm kiếm</label>
                     <input type="text" name="q" value="<c:out value='${q}'/>" placeholder="Mã hoặc tên chương trình..."></div>
+                <div class="form-group"><label style="font-size:12px;font-weight:600;color:#7d7a70;text-transform:uppercase;">Hiệu lực từ ngày</label>
+                    <input type="date" name="tungay" id="locTuNgay" value="<c:out value='${param.tungay}'/>"></div>
+                <div class="form-group"><label style="font-size:12px;font-weight:600;color:#7d7a70;text-transform:uppercase;">Đến ngày</label>
+                    <input type="date" name="denngay" id="locDenNgay" value="<c:out value='${param.denngay}'/>"></div>
                 <button type="submit" class="btn-action btn-them"><i class="fa-solid fa-magnifying-glass"></i> Tìm</button>
+                <button type="button" class="btn-action btn-sua" id="xoaLocNgay">Xóa lọc ngày</button>
             </form>
+            <div style="margin:-6px 0 14px; font-size:13px; color:#7d7a70;">
+                <span id="locKetQua"></span>
+                <span id="locNgayLoi" style="display:none; color:#b3261e; margin-left:10px;">&ldquo;Hiệu lực từ ngày&rdquo; phải trước hoặc bằng &ldquo;Đến ngày&rdquo;.</span>
+            </div>
 
             <div class="table-container tbl-scroll">
                 <table>
@@ -300,7 +326,7 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
                             <tr><td colspan="10" class="empty-row">Không có mã giảm giá vận chuyển nào.</td></tr>
                         </c:if>
                         <c:forEach var="m" items="${dsMa}">
-                            <tr class="${dangSua and mvc.ma == m.ma ? 'row-selected' : ''}">
+                            <tr class="dong-ma ${dangSua and mvc.ma == m.ma ? 'row-selected' : ''}" data-bd="${m.ngayBatDauInput}" data-kt="${m.ngayKetThucInput}">
                                 <td class="code-cell"><c:out value="${m.ma}"/></td>
                                 <td style="text-align:left;"><c:out value="${m.tenphieu}"/></td>
                                 <td><c:out value="${m.moTaUuDai}"/></td>
@@ -397,6 +423,48 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
                 function iso(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
                 var hn = new Date(), sau = new Date(); sau.setMonth(sau.getMonth() + 1);
                 bd.value = iso(hn); kt.value = iso(sau);
+            })();
+        </script>
+        <script>
+            // Thanh đóng/mở form thêm mã (đang sửa thì mở sẵn)
+            (function () {
+                var toggle = document.getElementById('formToggle'), body = document.getElementById('formBody');
+                if (!toggle || !body) return;
+                var nhanEl = document.getElementById('formToggleText'), nhan = nhanEl.getAttribute('data-nhan');
+                function moForm(mo) {
+                    body.style.display = mo ? '' : 'none';
+                    toggle.classList.toggle('open', mo);
+                    toggle.setAttribute('aria-expanded', mo ? 'true' : 'false');
+                    nhanEl.textContent = mo ? 'Đóng' : nhan;
+                }
+                toggle.addEventListener('click', function () { moForm(body.style.display === 'none'); });
+                toggle.addEventListener('keydown', function (e) {
+                    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); moForm(body.style.display === 'none'); }
+                });
+                moForm(toggle.getAttribute('data-open') === '1');
+            })();
+
+            // Lọc theo ngày: giữ các mã có thời gian hiệu lực giao với khoảng [Từ ngày, Đến ngày]
+            (function () {
+                var tu = document.getElementById('locTuNgay'), den = document.getElementById('locDenNgay');
+                if (!tu || !den) return;
+                var kq = document.getElementById('locKetQua'), loi = document.getElementById('locNgayLoi');
+                var rows = document.querySelectorAll('tr.dong-ma');
+                function loc() {
+                    var a = tu.value, b = den.value, hien = 0, sai = a && b && a > b;
+                    loi.style.display = sai ? '' : 'none';
+                    rows.forEach(function (r) {
+                        var bd = (r.getAttribute('data-bd') || '').substring(0, 10), kt = (r.getAttribute('data-kt') || '').substring(0, 10);
+                        var ok = sai || ((!b || !bd || bd <= b) && (!a || !kt || kt >= a));
+                        r.style.display = ok ? '' : 'none';
+                        if (ok) hien++;
+                    });
+                    kq.textContent = (a || b) ? 'Hiển thị ' + hien + '/' + rows.length + ' mã' : '';
+                }
+                tu.addEventListener('change', loc);
+                den.addEventListener('change', loc);
+                document.getElementById('xoaLocNgay').addEventListener('click', function () { tu.value = ''; den.value = ''; loc(); });
+                loc();
             })();
         </script>
     </body>

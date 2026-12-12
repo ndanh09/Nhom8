@@ -94,6 +94,16 @@
 select option,select optgroup{background:#f2efe4;color:#1c1b18}
 input,select,textarea{color:#1c1b18}
 input::placeholder,textarea::placeholder{color:#8f8b7d}
+            /* Khung thêm phiếu đóng/mở (giống trang Quản lý sản phẩm) */
+            .form-section { background:var(--admin-card,#f2efe4) !important; border:1px solid var(--admin-line,#c9a227) !important; border-top:3px solid var(--admin-green,#174534) !important; border-radius:0 !important; box-shadow:4px 5px 0 rgba(23,69,52,.07) !important; padding:26px; margin-bottom:35px; }
+            .form-toggle { display:flex; align-items:center; justify-content:space-between; gap:16px; cursor:pointer; user-select:none; }
+            .form-section h2 { margin:0; font-family:var(--font-head); font-size:26px; letter-spacing:1px; text-transform:uppercase; color:var(--admin-green,#174534) !important; -webkit-text-fill-color:currentColor; }
+            .form-toggle-btn { display:inline-flex; align-items:center; gap:8px; padding:10px 18px; border:1px solid #c9a227; background:#fff; color:#164a38; font-weight:700; font-size:12.5px; letter-spacing:0.5px; text-transform:uppercase; white-space:nowrap; }
+            .form-toggle:hover .form-toggle-btn, .form-toggle:focus-visible .form-toggle-btn { background:#164a38; color:#fff; }
+            .form-toggle-btn i { transition:transform .2s; }
+            .form-toggle.open .form-toggle-btn i { transform:rotate(180deg); }
+            #formBody { margin-top:25px; padding-top:25px; border-top:1px solid rgba(201,162,39,0.4); }
+            body #formBody form.admin-form { background:transparent !important; border:0 !important; box-shadow:none !important; padding:0 !important; margin-bottom:0 !important; }
 </style>
     </head>
 
@@ -113,6 +123,12 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
             <h1>Mã giảm giá</h1>
             <div class="title-line"></div>
 
+            <div class="form-section">
+                <div class="form-toggle" id="formToggle" role="button" tabindex="0" aria-expanded="false" aria-controls="formBody" data-open="${not empty pgg ? '1' : '0'}">
+                    <h2>Thông tin phiếu giảm giá</h2>
+                    <span class="form-toggle-btn"><span id="formToggleText" data-nhan="Thêm phiếu mới">Thêm phiếu mới</span> <i class="fa-solid fa-chevron-down"></i></span>
+                </div>
+                <div id="formBody" style="display:none;">
             <form class="admin-form" action="${pageContext.request.contextPath}/phieugiamgiaservlet" method="post">
                 <div class="form-group">
                     <label>Mã giảm giá</label>
@@ -182,17 +198,32 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
                     </button>
                 </div>
             </form>
+                </div>
+            </div>
 
             <form action="${pageContext.request.contextPath}/phieugiamgiaservlet" method="GET" style="display:flex;gap:15px;align-items:flex-end;margin-bottom:20px;">
                 <div class="form-group">
                     <label>Tìm kiếm</label>
                     <input type="text" name="keyword" value="${keyword}" placeholder="Mã hoặc tên phiếu giảm giá..." style="width:280px;">
                 </div>
+                <div class="form-group">
+                    <label>Hiệu lực từ ngày</label>
+                    <input type="date" name="tungay" id="locTuNgay" value="${param.tungay}" style="width:170px;">
+                </div>
+                <div class="form-group">
+                    <label>Đến ngày</label>
+                    <input type="date" name="denngay" id="locDenNgay" value="${param.denngay}" style="width:170px;">
+                </div>
                 <button type="submit" class="btn-action btn-them"><i class="fa-solid fa-magnifying-glass"></i> Tìm</button>
+                <button type="button" class="btn-action btn-reset" id="xoaLocNgay">Xóa lọc ngày</button>
             </form>
+            <div style="margin:-6px 0 14px; font-size:13px; color:#7d7a70;">
+                <span id="locKetQua"></span>
+                <span id="locNgayLoi" style="display:none; color:#b3261e; margin-left:10px;">&ldquo;Hiệu lực từ ngày&rdquo; phải trước hoặc bằng &ldquo;Đến ngày&rdquo;.</span>
+            </div>
 
             <div class="table-container">
-                <table>
+                <table id="bangPhieu">
                     <thead>
                         <tr>
                             <th>Mã</th>
@@ -212,7 +243,7 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
                             <tr><td colspan="10" style="color:#7d7a70; padding:35px !important;">Không có mã giảm giá nào được tìm thấy.</td></tr>
                         </c:if>
                         <c:forEach items="${listPhieu}" var="v">
-                            <tr>
+                            <tr class="dong-phieu" data-bd="${v.ngaybatdau}" data-kt="${v.ngayketthuc}">
                                 <td><strong style="color:#164a38;">${v.magiamgia}</strong></td>
                                 <td>${v.tenphieu}</td>
                                 <td>
@@ -279,5 +310,48 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
             }
             capNhatDonViGiam();
         </script>
+        <script>
+            (function () {
+                var toggle = document.getElementById('formToggle'), body = document.getElementById('formBody');
+                if (!toggle || !body) return;
+                var nhanEl = document.getElementById('formToggleText'), nhan = nhanEl.getAttribute('data-nhan');
+                function moForm(mo) {
+                    body.style.display = mo ? '' : 'none';
+                    toggle.classList.toggle('open', mo);
+                    toggle.setAttribute('aria-expanded', mo ? 'true' : 'false');
+                    nhanEl.textContent = mo ? 'Đóng' : nhan;
+                }
+                toggle.addEventListener('click', function () { moForm(body.style.display === 'none'); });
+                toggle.addEventListener('keydown', function (e) {
+                    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); moForm(body.style.display === 'none'); }
+                });
+                moForm(toggle.getAttribute('data-open') === '1'); // đang sửa phiếu thì mở sẵn, còn lại thu gọn
+            })();
+        </script>
+        <script>
+            // Lọc theo ngày: giữ các phiếu có thời gian hiệu lực giao với khoảng [Từ ngày, Đến ngày]
+            (function () {
+                var tu = document.getElementById('locTuNgay'), den = document.getElementById('locDenNgay');
+                var kq = document.getElementById('locKetQua'), loi = document.getElementById('locNgayLoi');
+                var rows = document.querySelectorAll('tr.dong-phieu');
+                if (!tu || !den) return;
+                function loc() {
+                    var a = tu.value, b = den.value, hien = 0;
+                    var sai = a && b && a > b;
+                    loi.style.display = sai ? '' : 'none';
+                    rows.forEach(function (r) {
+                        var bd = (r.getAttribute('data-bd') || '').substring(0, 10), kt = (r.getAttribute('data-kt') || '').substring(0, 10);
+                        var ok = sai || ((!b || !bd || bd <= b) && (!a || !kt || kt >= a));
+                        r.style.display = ok ? '' : 'none';
+                        if (ok) hien++;
+                    });
+                    kq.textContent = (a || b) ? 'Hiển thị ' + hien + '/' + rows.length + ' phiếu' : '';
+                }
+                tu.addEventListener('change', loc);
+                den.addEventListener('change', loc);
+                document.getElementById('xoaLocNgay').addEventListener('click', function () { tu.value = ''; den.value = ''; loc(); });
+                loc();
+            })();
+        </script>
     </body>
-</html>
+</html>
