@@ -78,13 +78,13 @@
 <title>Trang chủ - LODI AUTHENTIC STORE</title>
 <link rel="icon" type="image/png" href="${pageContext.request.contextPath}/image/favicon.png">
 <link rel="stylesheet" href="${pageContext.request.contextPath}/css/fonts.css">
-<link rel="stylesheet" href="${pageContext.request.contextPath}/css/lodi.css">
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/lodi.css?v=20261213-home-flash-subtitle-5px">
 <link rel="stylesheet" href="${pageContext.request.contextPath}/css/lodi-extra.css">
 <link rel="stylesheet" href="${pageContext.request.contextPath}/css/product-card-hover.css">
 <link rel="stylesheet" href="${pageContext.request.contextPath}/css/lodi-flashsale.css">
 <link rel="stylesheet" href="${pageContext.request.contextPath}/css/lodi-baidang.css">
 <link rel="stylesheet" href="${pageContext.request.contextPath}/css/lodi-video.css">
-<link rel="stylesheet" href="${pageContext.request.contextPath}/css/lodi-home.css">
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/lodi-home.css?v=20261213-home-flash-muted-warm-green">
 </head>
 <body>
 <jsp:include page="_lodi_header.jsp"><jsp:param name="active" value="home"/></jsp:include>
@@ -203,10 +203,22 @@
   <c:if test="${not empty flashCT and not empty listFlash}">
     <section class="flash-section" id="flashsale">
       <div class="flash-head">
-        <div class="flash-title"><a href="${pageContext.request.contextPath}/flashsale?ma=${flashCT.maflash}">&#9889; FLASH SALE</a>
-          <small><c:out value="${flashCT.tenchuongtrinh}"/> &middot; giảm đến ${flashMax}%<c:if test="${not empty flashCT.mota}"> &middot; <c:out value="${flashCT.mota}"/></c:if></small>
+        <div class="flash-home-heading">
+          <div class="flash-home-program"><span class="flash-home-bolt">ϟ</span><c:out value="${flashCT.tenchuongtrinh}"/></div>
+          <div class="flash-title"><a href="${pageContext.request.contextPath}/flashsale?ma=${flashCT.maflash}">FLASH SALE</a>
+            <small>Giảm đến <b class="flash-home-percent">${flashMax}%</b><c:if test="${not empty flashCT.mota}"> &middot; <c:out value="${flashCT.mota}"/></c:if></small>
+          </div>
         </div>
-        <div class="flash-count" data-giay="${flashCT.conLaiGiay}">Kết thúc sau <b id="fcH">00</b>:<b id="fcM">00</b>:<b id="fcS">00</b></div>
+        <div class="lodi-flash-timer-wrap" data-giay="${flashCT.conLaiGiay}">
+          <div class="lodi-timer-side"><span class="lodi-timer-label">KẾT THÚC SAU</span></div>
+          <div class="lodi-flip-clock">
+            <div class="lodi-flip-group"><div class="lodi-flip-card" id="fcH" data-val="00"><div class="flap-top"><span>00</span></div><div class="flap-bottom"><span>00</span></div><div class="flap-hinge"></div></div><span class="lodi-flip-caption">GIỜ</span></div>
+            <span class="lodi-flip-sep">:</span>
+            <div class="lodi-flip-group"><div class="lodi-flip-card" id="fcM" data-val="00"><div class="flap-top"><span>00</span></div><div class="flap-bottom"><span>00</span></div><div class="flap-hinge"></div></div><span class="lodi-flip-caption">PHÚT</span></div>
+            <span class="lodi-flip-sep">:</span>
+            <div class="lodi-flip-group"><div class="lodi-flip-card is-seconds" id="fcS" data-val="00"><div class="flap-top"><span>00</span></div><div class="flap-bottom"><span>00</span></div><div class="flap-hinge"></div></div><span class="lodi-flip-caption">GIÂY</span></div>
+          </div>
+        </div>
       </div>
       <div class="grid">
         <c:forEach var="sp" items="${listFlash}">
@@ -371,16 +383,28 @@
         })();
         // FLASH SALE: đồng hồ đếm ngược (từ số giây còn lại do máy chủ tính). Hết giờ thì tải lại trang để giá về như cũ.
         (function(){
-            var box = document.querySelector(".flash-count[data-giay]");
+            var box = document.querySelector(".lodi-flash-timer-wrap[data-giay]");
             if(!box){ return; }
             var t0 = Date.now(), tong = parseInt(box.getAttribute("data-giay"), 10) || 0;
             function pad(n){ return (n < 10 ? "0" : "") + n; }
+            function flipTo(card, value){
+                var old = card.getAttribute("data-val"); if(old === value) return;
+                card.setAttribute("data-val", value);
+                var top = card.querySelector(".flap-top span"), bottom = card.querySelector(".flap-bottom span");
+                card.querySelectorAll(".flap-leaf-front,.flap-leaf-back").forEach(function(el){el.remove();});
+                top.textContent = value; bottom.textContent = old;
+                var front = document.createElement("div"), back = document.createElement("div");
+                front.className = "flap-leaf-front"; front.innerHTML = "<span>" + old + "</span>";
+                back.className = "flap-leaf-back"; back.innerHTML = "<span>" + value + "</span>";
+                card.appendChild(front); card.appendChild(back);
+                setTimeout(function(){bottom.textContent=value;front.remove();back.remove();},560);
+            }
             function tick(){
                 var s = tong - Math.floor((Date.now() - t0) / 1000);
                 if(s <= 0){ location.reload(); return; }
-                document.getElementById("fcH").textContent = pad(Math.floor(s / 3600));
-                document.getElementById("fcM").textContent = pad(Math.floor(s % 3600 / 60));
-                document.getElementById("fcS").textContent = pad(s % 60);
+                flipTo(document.getElementById("fcH"), pad(Math.floor(s / 3600)));
+                flipTo(document.getElementById("fcM"), pad(Math.floor(s % 3600 / 60)));
+                flipTo(document.getElementById("fcS"), pad(s % 60));
                 setTimeout(tick, 1000);
             }
             tick();

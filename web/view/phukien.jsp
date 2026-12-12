@@ -10,7 +10,7 @@
 <title>Phụ kiện - LODI AUTHENTIC STORE</title>
 <link rel="icon" type="image/png" href="${pageContext.request.contextPath}/image/favicon.png">
 <link rel="stylesheet" href="${pageContext.request.contextPath}/css/fonts.css">
-<link rel="stylesheet" href="${pageContext.request.contextPath}/css/lodi.css">
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/lodi.css?v=20261212-catalog-reference">
 <link rel="stylesheet" href="${pageContext.request.contextPath}/css/lodi-extra.css">
 <link rel="stylesheet" href="${pageContext.request.contextPath}/css/lodi-chatbot.css">
 </head>
@@ -25,7 +25,7 @@
     <a href="${pageContext.request.contextPath}/chatbot" class="chat-cta" title="Hỏi trợ lý LODI về giá, đơn hàng..."><span class="dot"></span>Chat với trợ lý LODI</a>
   </div>
 
-  <div class="chips" id="categoryFilter">
+  <div class="chips accessory-category-filter" id="categoryFilter">
     <a href="javascript:void(0)" class="category-btn active" data-danhmuc="all">Tất cả</a>
     <c:forEach var="l" items="${dsLoai}">
       <a href="javascript:void(0)" class="category-btn" data-danhmuc="${fn:escapeXml(l)}"><c:out value="${l}"/></a>
@@ -46,17 +46,17 @@
           <img src="${pageContext.request.contextPath}/image/${not empty sp.hinhanh ? sp.hinhanh : 'default-prod.png'}" alt="${fn:escapeXml(sp.tensanpham)}">
         </a>
         <div class="info">
-          <h3><a href="${pageContext.request.contextPath}/chitietphukien?ma=${fn:escapeXml(sp.masanpham)}"><c:out value="${sp.tensanpham}"/></a></h3>
-          <div class="sub">
-            <c:if test="${not empty sp.loai}"><c:out value="${sp.loai}"/> · </c:if><c:if test="${not empty sp.thuonghieu}"><c:out value="${sp.thuonghieu}"/> · </c:if>Mã: <c:out value="${sp.masanpham}"/>
+          <div class="card-meta-row">
+            <div class="sub"><c:if test="${not empty sp.loai}"><c:out value="${sp.loai}"/></c:if></div>
+            <c:choose>
+              <c:when test="${sp.soluongsanpham > 0 && sp.soluongsanpham <= 5 && sp.trangthai=='1'}"><span class="stock in">Chỉ còn ${sp.soluongsanpham}</span></c:when>
+              <c:when test="${sp.soluongsanpham > 0 && sp.trangthai=='1'}"><span class="stock in">Còn hàng</span></c:when>
+              <c:when test="${sp.soluongsanpham <= 0}"><span class="stock out">Hết hàng</span></c:when>
+              <c:otherwise><span class="stock off">Ngừng bán</span></c:otherwise>
+            </c:choose>
           </div>
+          <h3><a href="${pageContext.request.contextPath}/chitietphukien?ma=${fn:escapeXml(sp.masanpham)}"><c:out value="${sp.tensanpham}"/></a></h3>
           <div class="price"><fmt:formatNumber value="${sp.giasanpham}" pattern="#,###"/>đ</div>
-          <c:choose>
-            <c:when test="${sp.soluongsanpham > 0 && sp.soluongsanpham <= 5 && sp.trangthai=='1'}"><span class="stock in">Chỉ còn ${sp.soluongsanpham}</span></c:when>
-            <c:when test="${sp.soluongsanpham > 0 && sp.trangthai=='1'}"><span class="stock in">Còn hàng</span></c:when>
-            <c:when test="${sp.soluongsanpham <= 0}"><span class="stock out">Hết hàng</span></c:when>
-            <c:otherwise><span class="stock off">Ngừng bán</span></c:otherwise>
-          </c:choose>
           <%-- Phụ kiện không có size: "Thêm vào giỏ" thêm thẳng 1 sản phẩm (size FREE). --%>
           <div class="actions">
             <button type="button" class="btn add-to-cart-btn"

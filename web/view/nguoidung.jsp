@@ -15,14 +15,14 @@
 <title>Sản phẩm - LODI AUTHENTIC STORE</title>
 <link rel="icon" type="image/png" href="${pageContext.request.contextPath}/image/favicon.png">
 <link rel="stylesheet" href="${pageContext.request.contextPath}/css/fonts.css">
-<link rel="stylesheet" href="${pageContext.request.contextPath}/css/lodi.css">
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/lodi.css?v=20261213-favorite-heart-white">
 <link rel="stylesheet" href="${pageContext.request.contextPath}/css/lodi-extra.css">
 <link rel="stylesheet" href="${pageContext.request.contextPath}/css/product-card-hover.css">
 <link rel="stylesheet" href="${pageContext.request.contextPath}/css/sosanh.css">
 <link rel="stylesheet" href="${pageContext.request.contextPath}/css/lodi-flashsale.css">
 <link rel="stylesheet" href="${pageContext.request.contextPath}/css/lodi-chatbot.css">
 <link rel="stylesheet" href="${pageContext.request.contextPath}/css/lodi-baidang.css">
-<link rel="stylesheet" href="${pageContext.request.contextPath}/css/lodi-video.css">
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/lodi-video.css?v=20261212-catalog-video">
 <style>
   .card-extra-actions{display:flex;gap:7px;margin-top:8px}
   .card .card-extra-actions .ss-add-link,.card .card-extra-actions .size-guide-card{display:inline-flex;align-items:center;justify-content:center;flex:1;width:auto;min-width:0;margin:0;padding:7px 5px;border:1px solid #e2dccd;border-radius:0;background:transparent;color:#514b3e;text-decoration:none;font:inherit;font-size:11px;line-height:1.25;cursor:pointer}
@@ -103,18 +103,16 @@
         </a>
         <button type="button" class="fav-btn" data-masanpham="${fn:escapeXml(sp.masanpham)}" aria-label="Yêu thích" title="Thêm vào danh sách yêu thích">&#9829;</button>
         <div class="info">
-          <h3><a href="${pageContext.request.contextPath}/chitietsanpham?ma=${fn:escapeXml(sp.masanpham)}"><c:out value="${sp.tensanpham}"/></a></h3>
-          <div class="sub">
-            <c:if test="${not empty sp.danhmuc}"><c:out value="${sp.danhmuc}"/> · </c:if>Mã:
-            <c:set var="sizeSuffix" value="-${sp.kichco}"/>
-            <c:out value="${fn:endsWith(sp.masanpham, sizeSuffix) ? fn:substring(sp.masanpham, 0, fn:length(sp.masanpham) - fn:length(sizeSuffix)) : sp.masanpham}"/>
+          <div class="card-meta-row">
+            <div class="sub"><c:if test="${not empty sp.danhmuc}"><c:out value="${sp.danhmuc}"/></c:if></div>
+            <c:choose>
+              <c:when test="${sp.soluongsanpham > 0 && sp.trangthai=='1'}"><span class="stock in">Còn hàng</span></c:when>
+              <c:when test="${sp.soluongsanpham == 0}"><span class="stock out">Hết hàng</span></c:when>
+              <c:otherwise><span class="stock off">Ngừng bán</span></c:otherwise>
+            </c:choose>
           </div>
+          <h3><a href="${pageContext.request.contextPath}/chitietsanpham?ma=${fn:escapeXml(sp.masanpham)}"><c:out value="${sp.tensanpham}"/></a></h3>
           <div class="price ${sp.flash ? 'is-flash' : ''}"><fmt:formatNumber value="${sp.giasanpham}" pattern="#,###"/>đ<c:if test="${sp.flash}"><span class="old-price"><fmt:formatNumber value="${sp.giagoc}" pattern="#,###"/>đ</span><span class="flash-pill">-${sp.phantramflash}%</span></c:if></div>
-          <c:choose>
-            <c:when test="${sp.soluongsanpham > 0 && sp.trangthai=='1'}"><span class="stock in">Còn hàng</span></c:when>
-            <c:when test="${sp.soluongsanpham == 0}"><span class="stock out">Hết hàng</span></c:when>
-            <c:otherwise><span class="stock off">Ngừng bán</span></c:otherwise>
-          </c:choose>
           <%-- Mỗi card là 1 sản phẩm đại diện theo tên/size. "Thêm vào giỏ" thêm thẳng size đang hiển thị;
                muốn đổi size thì bấm "Chi tiết". --%>
           <div class="actions">
@@ -127,7 +125,7 @@
             <a href="${pageContext.request.contextPath}/chitietsanpham?ma=${fn:escapeXml(sp.masanpham)}" class="btn dark">Chi tiết</a>
           </div>
           <div class="card-extra-actions">
-            <button type="button" class="ss-add-link ss-add-btn" data-ma="${fn:escapeXml(sp.masanpham)}" ${sp.trangthai=='0' ? 'disabled title="Sản phẩm đã ngừng bán"' : ''}>&#8644; So sánh</button>
+            <button type="button" class="ss-add-link ss-add-btn" data-ma="${fn:escapeXml(sp.masanpham)}" ${sp.trangthai=='0' ? 'disabled title="Sản phẩm đã ngừng bán"' : ''}>⇄ So sánh</button>
             <a class="size-guide-card" href="${pageContext.request.contextPath}/view/bangsize.jsp">📏 Hướng dẫn size</a>
           </div>
         </div>

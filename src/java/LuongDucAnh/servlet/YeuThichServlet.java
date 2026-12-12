@@ -112,7 +112,7 @@ public class YeuThichServlet extends HttpServlet {
         if ("status".equals(action)) {
             // Khách chưa đăng nhập: không có gì được tô đỏ, nhưng không phải lỗi.
             if (email == null) {
-                ghiJson(response, "{\"success\":true,\"login\":false,\"fav\":[]}");
+                ghiJson(response, "{\"success\":true,\"login\":false,\"fav\":[],\"favoriteCount\":0}");
                 return;
             }
             ArrayList<String> fav = dao.locMaSanPhamDaThich(email, request.getParameterValues("ma"));
@@ -123,7 +123,7 @@ public class YeuThichServlet extends HttpServlet {
                 }
                 sb.append('"').append(jsonEscape(fav.get(i))).append('"');
             }
-            sb.append("]}");
+            sb.append("],\"favoriteCount\":").append(dao.layMagocDaThich(email).size()).append('}');
             ghiJson(response, sb.toString());
             return;
         }
@@ -143,7 +143,7 @@ public class YeuThichServlet extends HttpServlet {
                 String magocCu = request.getParameter("magoc");
                 if (magocCu != null && dao.layMagocDaThich(email).contains(magocCu.trim())) {
                     dao.doiTrangThai(email, magocCu.trim());
-                    ghiJson(response, "{\"success\":true,\"liked\":false,\"count\":0}");
+                    ghiJson(response, "{\"success\":true,\"liked\":false,\"count\":0,\"favoriteCount\":" + dao.layMagocDaThich(email).size() + "}");
                 } else {
                     ghiJson(response, jsonLoi("Sản phẩm không tồn tại!", false));
                 }
@@ -156,7 +156,8 @@ public class YeuThichServlet extends HttpServlet {
                 return;
             }
             ghiJson(response, "{\"success\":true,\"liked\":" + (kq == 1)
-                    + ",\"count\":" + dao.demLuotYeuThich(magoc) + "}");
+                    + ",\"count\":" + dao.demLuotYeuThich(magoc)
+                    + ",\"favoriteCount\":" + dao.layMagocDaThich(email).size() + "}");
             return;
         }
 

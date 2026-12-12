@@ -128,18 +128,8 @@ public class TrangThaiServlet extends HttpServlet {
                 boolean ok = trangThaiDAO.khachXacNhanDaNhan(matrangthai, maKH);
 
                 if (ok) {
-                    // Nhận hàng xong -> mời khách chấm sao ngay cho sản phẩm vừa nhận
-                    // (chấm 5 sao thì sản phẩm được đẩy lên Top yêu thích) - xem DanhGiaServlet.
-                    TrangThai daNhan = trangThaiDAO.getDonHang(matrangthai);
-                    session.setAttribute("msgDanhGia",
-                            "Đã xác nhận nhận hàng thành công! Bạn thấy sản phẩm thế nào? Hãy chấm sao nhé - chấm 5 sao sản phẩm sẽ được đẩy lên Top yêu thích.");
-                    // Mỗi lần mua (đơn + sản phẩm) được đánh giá riêng nên gửi kèm mã đơn để kéo đúng thẻ đánh giá.
-                    // Khóa đơn = madonhang, dữ liệu cũ chưa có madonhang thì = -matrangthai (xem DanhGiaDAO.KHOA_DON_SQL).
-                    response.sendRedirect(request.getContextPath() + "/danhgia"
-                            + (daNhan != null && daNhan.getMasanpham() != null
-                            ? "?ma=" + java.net.URLEncoder.encode(daNhan.getMasanpham(), "UTF-8")
-                            + "&madonhang=" + (daNhan.getMadonhang() > 0 ? daNhan.getMadonhang() : -daNhan.getMatrangthai())
-                            : ""));
+                    session.setAttribute("message", "Đã xác nhận nhận hàng thành công.");
+                    response.sendRedirect(request.getContextPath() + "/trangthaiservlet");
                     return;
                 }
                 session.setAttribute("error", "Không thể xác nhận, vui lòng thử lại.");

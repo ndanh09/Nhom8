@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="${cp}/css/lodi-retro.css">
 <link rel="stylesheet" href="${cp}/css/lodi-retro-pages.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;0,800;0,900;1,700;1,800;1,900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="${cp}/css/lodi-template-base.css">
+<link rel="stylesheet" href="${cp}/css/lodi-template-base.css?v=20261213-customer-button-tone">
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
   tailwind.config = {
@@ -54,6 +54,7 @@
         </form>
         <a class="lodi-template-favorites ${param.active == 'yeuthich' ? 'is-active' : ''}" href="${cp}/yeuthichservlet" aria-label="Sản phẩm yêu thích" title="Yêu thích">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 8.7c0 5.2-8.8 10.3-8.8 10.3S3.2 13.9 3.2 8.7A4.7 4.7 0 0 1 12 6.2a4.7 4.7 0 0 1 8.8 2.5Z"/></svg>
+          <span class="lodi-favorites-n" id="lodiFavoritesN" hidden>0</span>
         </a>
         <c:if test="${not empty sessionScope.user}">
           <div class="lodi-bell" id="lodiBell" data-url="${cp}/thongbao">
@@ -115,7 +116,10 @@
             </c:otherwise>
           </c:choose>
         </div>
-        <a class="lodi-template-cart" href="${cp}/giohangservlet">Giỏ hàng (<span id="cartCountBadge">${empty cartCount ? 0 : cartCount}</span>)</a>
+        <a class="lodi-template-cart" href="${cp}/giohangservlet" aria-label="Giỏ hàng">
+          <svg class="lodi-cart-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l1 12H4L5 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></svg>
+          <span>Giỏ hàng (<span id="cartCountBadge">${empty cartCount ? 0 : cartCount}</span>)</span>
+        </a>
         <button type="button" class="lodi-3d-toggle lodi-menu-trigger items-center gap-2" id="lodi3dMenuToggle" aria-expanded="false" aria-controls="lodi3dMenu" aria-label="Mở menu">
           <span class="lodi-3d-hamburger lodi-hamburger" aria-hidden="true"><span></span><span></span></span><span class="lodi-3d-toggle-label lodi-trigger-text">MENU</span>
         </button>
@@ -189,8 +193,8 @@
 </aside>
 <c:if test="${not empty sessionScope.user}"><script src="${cp}/js/lodi-hoso.js" defer></script><script src="${cp}/js/lodi-thongbao.js" defer></script></c:if>
 <script src="${cp}/js/lodi-3d-menu.js" defer></script>
-<script src="${cp}/js/lodi-page-transition.js" defer></script>
 <script src="${cp}/js/lodi-search-suggestions.js" defer></script>
+<script src="${cp}/js/lodi-yeuthich.js?v=20261213-global-favorite-count" data-ctx="${cp}"></script>
 <script>
   (function () {
     var input = document.getElementById('searchInput');

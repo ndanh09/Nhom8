@@ -62,3 +62,118 @@ body.vc-lock{overflow:hidden}
   .vc-card-l{flex-basis:88px}
   .vc-card-l b{font-size:16px}
 }
+
+/* Align cart voucher choices with the voucher archive card colors and hierarchy. */
+.vc-card {
+  align-items: stretch;
+  margin-bottom: 10px;
+  border: 1px solid #DDD7C9;
+  border-radius: 10px;
+  background: #FAF8F3;
+  overflow: hidden;
+  transition: border-color .18s ease, box-shadow .18s ease;
+}
+.vc-card:hover { border-color: #C4BCAA; }
+.vc-card.product { --vc-accent: #8F2D24; --vc-accent-dark: #682019; --vc-accent-soft: #F8EDE9; }
+.vc-card.ship { --vc-accent: #183D2A; --vc-accent-dark: #10291C; --vc-accent-soft: #EAF2EC; }
+.vc-card.on {
+  border-color: var(--vc-accent);
+  box-shadow: 0 0 0 1px var(--vc-accent), 0 4px 12px rgba(24, 61, 42, .08);
+}
+.vc-card-l {
+  position: relative;
+  isolation: isolate;
+  flex: 0 0 136px;
+  width: 136px;
+  gap: 5px;
+  padding: 12px 8px;
+  border-right: 2px dashed rgba(255,255,255,.5);
+  background: linear-gradient(155deg, var(--vc-accent), var(--vc-accent-dark));
+  color: #FFF8EF;
+}
+.vc-card-l::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(-45deg, rgba(255,255,255,.045) 0 2px, transparent 2px 10px);
+}
+.vc-card-l::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  right: -8px;
+  width: 14px;
+  height: 14px;
+  border: 1px solid #DDD7C9;
+  border-radius: 50%;
+  background: #FAF8F3;
+  transform: translateY(-50%);
+}
+.vc-card-l b,
+.vc-card-l small,
+.vc-card-icon { position: relative; z-index: 1; }
+.vc-card-l b { color: #FFF8EF; font-size: 22px; }
+.vc-card-l small { color: #FDE68A; font-size: 9px; font-weight: 700; letter-spacing: 1px; }
+.vc-card.ship .vc-card-l small { color: #C9F0D4; }
+.vc-card-icon {
+  display: grid;
+  width: 46px;
+  height: 46px;
+  place-items: center;
+  margin-bottom: 2px;
+  border: 1px solid rgba(229,185,92,.55);
+  border-radius: 50%;
+  background: rgba(229,185,92,.14);
+  color: #F2CB74;
+}
+.vc-card-icon svg { display: block; width: 23px; height: 23px; }
+.vc-card.ship .vc-card-icon { border-color: rgba(201,240,212,.48); background: rgba(201,240,212,.12); color: #C9F0D4; }
+.vc-card-m { gap: 4px; min-width: 0; padding: 12px 14px; }
+.vc-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+.vc-code {
+  min-width: 0;
+  padding: 3px 8px;
+  overflow-wrap: anywhere;
+  border: 1px dashed color-mix(in srgb, var(--vc-accent) 55%, transparent);
+  border-radius: 4px;
+  background: var(--vc-accent-soft);
+  color: var(--vc-accent-dark);
+  font-size: 11px;
+  letter-spacing: .8px;
+}
+.vc-type-pill {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 5px;
+  min-height: 24px;
+  padding: 2px 8px;
+  border: 1px solid color-mix(in srgb, var(--vc-accent) 24%, transparent);
+  border-radius: 999px;
+  background: var(--vc-accent-soft);
+  color: var(--vc-accent-dark);
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.vc-type-pill.shipping svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.vc-t { color: var(--vc-accent-dark); font-size: 15px; line-height: 1.3; }
+.vc-d { color: #303A32; font-size: 13px; }
+.vc-c { color: #73746D; font-size: 11.5px; line-height: 1.45; }
+.vc-save { color: var(--vc-accent); font-size: 12px; }
+.vc-card-r input { accent-color: var(--vc-accent); }
+.vc-card.off .vc-card-l { filter: grayscale(.75) opacity(.72); }
+@media(max-width:560px) {
+  .vc-card-l { flex-basis: 88px; width: 88px; padding: 9px 5px; }
+  .vc-card-l b { font-size: 15px; }
+  .vc-card-l small { font-size: 7px; letter-spacing: .5px; }
+  .vc-card-icon { width: 34px; height: 34px; }
+  .vc-card-icon svg { width: 18px; height: 18px; }
+  .vc-card-m { padding: 10px 9px; }
+  .vc-card-head { align-items: flex-start; flex-direction: column; }
+  .vc-type-pill { min-height: 21px; font-size: 9px; }
+  .vc-card-r { flex-basis: 34px; }
+}

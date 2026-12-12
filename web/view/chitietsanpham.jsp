@@ -50,7 +50,7 @@
         </div>
         <c:if test="${not empty dgThongKe and dgThongKe.tongLuotChamSao > 0}">
           <div class="lodi-product-rating-summary">
-              <span class="lodi-rating-stars" aria-label="Đánh giá trung bình"><c:out value="&#9733;&#9733;&#9733;&#9733;&#9733;"/></span>
+              <span class="lodi-rating-stars" aria-label="Đánh giá trung bình">★★★★★</span>
               <strong><fmt:formatNumber value="${dgThongKe.diemTrungBinh}" minFractionDigits="1" maxFractionDigits="1"/></strong>
               <span>/ ${dgThongKe.tongLuotDanhGia} đánh giá</span>
           </div>

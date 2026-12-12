@@ -99,11 +99,58 @@ body:has(.ss-grid) main.container { max-width: 1180px; padding-bottom: 112px; }
 .ss-bar { position:fixed; z-index:900; right:max(4.5vw,18px); bottom:18px; left:max(4.5vw,18px); display:flex; min-height:48px; align-items:center; justify-content:space-between; gap:14px; padding:8px 12px 8px 18px; border:1px solid #dfe8df; border-radius:0; background:rgba(232,240,233,.96); color:#536257; font-size:12px; box-shadow:0 6px 22px rgba(35,40,32,.08); backdrop-filter:blur(10px); }
 .ss-bar b { color:#354d3a; }
 .ss-bar .btn { padding:9px 16px; border-radius:0; font-size:11px; white-space:nowrap; }
+.ss-bar-actions{display:flex;align-items:center;gap:8px}
+.ss-bar-close{display:inline-flex;width:34px;height:34px;align-items:center;justify-content:center;border:1px solid #c7d4c9;border-radius:6px;background:transparent;color:#354d3a;font:24px/1 Arial,sans-serif;cursor:pointer}
+.ss-bar-close:hover{background:#dfe9df}
+.lodi-compare-bar{right:0;bottom:10px;left:0;min-height:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;backdrop-filter:none;color:#1e2622;transition:transform .3s cubic-bezier(.2,.75,.25,1)}
+.lodi-compare-bar.is-collapsed{transform:translateY(110%)}
+.lodi-compare-container{display:flex;width:calc(100% - 44px);max-width:920px;min-height:90px;align-items:center;justify-content:flex-start;gap:12px;margin:0 auto;padding:8px 18px;border:1px solid #e0ddd5;border-radius:18px;background:#faf9f6;box-shadow:0 10px 24px rgba(33,40,34,.12)}
+.lodi-compare-info{display:flex;min-width:155px;flex-direction:column;gap:3px}
+.lodi-compare-badge{color:#6e6a61;font:700 10px/1.3 'JetBrains Mono',monospace;letter-spacing:.12em}
+.lodi-compare-count{color:#1e1e1e;font-size:13px}
+.lodi-compare-count strong{color:#234234}
+.lodi-compare-clear{width:max-content;padding:0;border:0;background:none;color:#6e6a61;font-family:inherit;font-size:12px;text-decoration:underline;cursor:pointer}
+.lodi-compare-clear:hover{color:#c0392b}
+.lodi-compare-slots{display:grid;flex:1;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;min-width:0}
+.lodi-slot{position:relative;display:flex;height:68px;align-items:center;gap:10px;padding:7px 30px 7px 9px;border-radius:6px;transition:background .2s ease}
+.lodi-slot.filled{border:1px solid #d5cfc2;background:#fff}
+.lodi-slot.empty{justify-content:center;border:1.5px dashed #d5cfc2;background:rgba(239,236,228,.55);color:#6e6a61}
+.lodi-slot-empty-icon{display:flex;width:24px;height:24px;flex:none;align-items:center;justify-content:center;border:1px dashed #6e6a61;border-radius:50%;font-size:15px}
+.lodi-slot-empty-text{font-size:11px;line-height:1.3}
+.lodi-slot-img{width:44px;height:52px;flex:none;border-radius:4px;background:#efecE4;object-fit:cover}
+.lodi-slot-meta{display:flex;min-width:0;flex-direction:column;gap:2px}
+.lodi-slot-cat,.lodi-slot-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lodi-slot-cat{color:#6e6a61;font-size:10px}
+.lodi-slot-title{margin:0;color:#1e1e1e;font-size:13px;font-weight:700}
+.lodi-slot-price{color:#c0392b;font-size:12px;font-weight:700}
+.lodi-slot-remove{position:absolute;top:5px;right:5px;display:flex;width:21px;height:21px;align-items:center;justify-content:center;border:0;border-radius:50%;background:transparent;color:#6e6a61;font:16px/1 Arial,sans-serif;cursor:pointer}
+.lodi-slot-remove:hover{background:#f3e6e4;color:#c0392b}
+.lodi-compare-actions{display:flex;flex:none;align-items:center;gap:8px}
+.lodi-btn-primary{display:inline-flex;align-items:center;gap:7px;padding:11px 18px;border-radius:6px;background:#213325;color:white;font-size:13px;font-weight:600;text-decoration:none;white-space:nowrap}
+.lodi-btn-primary:hover{background:#17241a}
+.lodi-btn-toggle{display:flex;width:36px;height:36px;align-items:center;justify-content:center;border:1px solid #d5cfc2;border-radius:6px;background:#fff;color:#1e1e1e;font-size:16px;cursor:pointer}
+.lodi-btn-toggle:hover{border-color:#213325}
+.lodi-compare-restore{position:fixed;z-index:899;left:18px;bottom:18px;display:none;min-width:48px;height:44px;align-items:center;justify-content:center;gap:8px;padding:0 13px;border:1px solid #cbd4ca;border-radius:8px;background:#213325;color:#fff;box-shadow:0 5px 18px rgba(26,43,31,.2);font:600 15px/1 'Inter',sans-serif;cursor:pointer}
+.lodi-compare-restore:hover{background:#17241a}
+.lodi-compare-restore b{display:inline-flex;min-width:20px;height:20px;align-items:center;justify-content:center;border-radius:50%;background:#e6ddd0;color:#213325;font-size:11px}
+.lodi-compare-bar.minimized{transform:translateY(calc(100% - 44px))}
 .ss-toast { position:fixed; z-index:950; bottom:80px; left:50%; max-width:min(92vw,460px); padding:11px 16px; transform:translate(-50%,10px); border-radius:0; background:#354d3a; color:#fff; font-size:13px; line-height:1.45; opacity:0; pointer-events:none; text-align:center; transition:opacity .2s ease,transform .2s ease; }
 .ss-toast.show { transform:translate(-50%,0); opacity:1; }
 .ss-toast.err { background:#9e3932; }
 
 @media (max-width:760px) {
+  .lodi-compare-bar{bottom:8px}
+  .lodi-compare-container{width:calc(100% - 16px);min-height:0;flex-wrap:wrap;gap:9px;padding:10px 14px;border-radius:14px}
+  .lodi-compare-info{width:100%;min-width:0;flex-direction:row;align-items:center;justify-content:space-between}
+  .lodi-compare-badge{display:none}
+  .lodi-compare-slots{width:100%;flex:1 1 100%;gap:6px}
+  .lodi-slot{height:60px;gap:6px;padding-left:6px}
+  .lodi-slot-img{width:34px;height:44px}
+  .lodi-slot-cat{font-size:9px}
+  .lodi-slot-title{font-size:11px}
+  .lodi-slot-price{font-size:11px}
+  .lodi-compare-actions{width:100%}
+  .lodi-btn-primary{flex:1;justify-content:center}
   body:has(.ss-grid) main.container { padding-bottom:100px; }
   .ss-head { align-items:flex-start; flex-direction:column; }
   .ss-grid { grid-template-columns:1fr; }

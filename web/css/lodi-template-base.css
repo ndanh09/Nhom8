@@ -1,3 +1,13 @@
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 160ms;
+  animation-timing-function: ease-out;
+}
+
 body:has(#lodi-template-root) {
   min-height: 100vh;
   overflow-x: hidden;
@@ -30,6 +40,9 @@ body:has(#lodi-template-root) {
   from { opacity: .65; transform: translateY(5px); }
   to { opacity: 1; transform: translateY(0); }
 }
+
+/* Do not keep a transform stacking context after the entry animation ends. */
+#lodi-template-root.lodi-page-enter { animation-fill-mode: none; }
 
 #lodi-template-root .lodi-content-frame-view {
   display: block;
@@ -177,11 +190,15 @@ body.lodi-content-frame #lodi-page-viewport {
 #lodi-template-root .lodi-template-header {
   position: sticky;
   top: 0;
-  z-index: 40;
+  z-index: 1000;
   border-bottom: 1px solid rgba(35, 66, 52, .16);
   background: rgba(245, 242, 235, .95);
   backdrop-filter: blur(4px);
 }
+
+/* Keep the account and notification popovers above page content while scrolling. */
+#lodi-template-root .lodi-avt.open,
+#lodi-template-root .lodi-bell.open { position: relative; z-index: 1001; }
 
 #lodi-template-root .lodi-template-header nav[aria-label="Điều hướng khách hàng"] {
   display: none !important;
@@ -323,6 +340,7 @@ body.lodi-content-frame #lodi-page-viewport {
 
 #lodi-template-root .lodi-template-cart {
   display: inline-flex;
+  gap: 7px;
   min-height: 38px;
   align-items: center;
   justify-content: center;
@@ -334,6 +352,13 @@ body.lodi-content-frame #lodi-page-viewport {
   font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
+}
+
+#lodi-template-root .lodi-template-cart .lodi-cart-icon {
+  display: block;
+  width: 15px;
+  height: 15px;
+  flex: none;
 }
 
 #lodi-template-root .lodi-template-cart:hover {
@@ -600,6 +625,11 @@ body.lodi-content-frame #lodi-page-viewport {
 }
 
 #lodi-template-root .lodi-template-favorites svg { width: 19px; height: 19px; }
+#lodi-template-root .lodi-template-favorites{position:relative}
+#lodi-template-root .lodi-favorites-n{position:absolute;top:-6px;right:-6px;display:grid;min-width:20px;height:20px;place-items:center;padding:0 5px;border:2px solid #F5F2EB;border-radius:999px;background:#C83B2B;color:#fff;font:700 10px/1 'Inter',sans-serif;box-shadow:0 2px 5px rgba(40,30,20,.18);transform:scale(.75);opacity:0;transition:transform .18s ease,opacity .18s ease}
+#lodi-template-root .lodi-favorites-n:not([hidden]){transform:scale(1);opacity:1}
+#lodi-template-root .lodi-favorites-n.is-pop{animation:lodiFavoriteCountPop .32s cubic-bezier(.2,.8,.2,1.35)}
+@keyframes lodiFavoriteCountPop{50%{transform:scale(1.28)}}
 #lodi-template-root .lodi-template-favorites:hover,
 #lodi-template-root .lodi-template-favorites.is-active { border-color: #C5A059; background: #F4ECD8; color: #7A2E33; }
 #lodi-template-root .lodi-template-favorites:focus-visible { outline: 2px solid #C5A059; outline-offset: 2px; }

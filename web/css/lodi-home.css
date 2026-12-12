@@ -39,7 +39,7 @@
 }
 
 .home-page .rt-hero-media {
-  background: #EDE8DD;
+  background: linear-gradient(135deg, #213325 0%, #17251A 55%, #111D14 100%);
   justify-content: space-between;
 }
 
@@ -220,11 +220,128 @@
 }
 
 .home-page .flash-section .flash-title small {
-  color: #1E2622;
+  color: #fff !important;
+}
+
+/* Flash Sale heading on the home page: program name above, editorial title below. */
+.home-page .flash-home-heading { min-width: 0; }
+.home-page .flash-home-program {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 5px;
+  color: #FFBD4A;
+  font: 700 11px/1.3 'JetBrains Mono', monospace;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+.home-page .flash-home-bolt {
+  display: inline-grid;
+  width: 20px;
+  height: 20px;
+  place-items: center;
+  border-radius: 6px;
+  background: #E5B95C;
+  color: #17251A;
+  font: 700 13px/1 'Inter', sans-serif;
+  letter-spacing: 0;
+}
+.home-page .flash-section .flash-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 16px;
+  color: #fff;
+  font: italic 900 95px/.98 'Inter', sans-serif;
+  letter-spacing: -2.5px;
+  text-transform: uppercase;
+}
+.home-page .flash-section .flash-title a {
+  color: #fff;
+  font: inherit;
+  letter-spacing: inherit;
+}
+.home-page .flash-section .flash-title small {
+  display: inline;
+  margin: 0;
+  color: #CFC9BC !important;
+  font: 400 12px/1.4 'JetBrains Mono', monospace !important;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.home-page .flash-section .flash-title small::first-letter { color: #CFC9BC !important; }
+.home-page .flash-section .flash-home-percent {
+  color: #FF5144 !important;
+  font-weight: 700;
+}
+body .home-page #flashsale .flash-title > small,
+body .home-page #flashsale .flash-title > small::first-letter {
+  color: #CFC9BC !important;
+  -webkit-text-fill-color: #CFC9BC !important;
+}
+/* Override the higher-specificity shared Flash Sale heading rules on home. */
+body .home-page #flashsale .flash-title { font-size: 40px !important; }
+body .home-page #flashsale .flash-title > small { font-size: 12px !important; }
+body .home-page #flashsale .flash-title > small .flash-home-percent {
+  color: #FF5144 !important;
+  -webkit-text-fill-color: #FF5144 !important;
+}
+@media (max-width: 640px) {
+  .home-page .flash-home-program { font-size: 9px; letter-spacing: 1px; }
+  .home-page .flash-home-bolt { width: 17px; height: 17px; font-size: 11px; }
+  .home-page .flash-section .flash-title { font-size: 38px; letter-spacing: -1.2px; }
+  body .home-page #flashsale .flash-title { font-size: 38px !important; }
+  .home-page .flash-section .flash-title small { display: block; flex-basis: 100%; margin-top: 5px; font-size: 12px !important; }
 }
 
 .home-page .flash-section .flash-count {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 7px;
+  border: 1px solid rgba(201, 162, 39, .45);
+  border-radius: 10px;
+  background: rgba(8, 20, 14, .5);
+  color: #E5B95C;
+  font: 500 10px/1.2 'JetBrains Mono', monospace;
+  white-space: nowrap;
+}
+.home-page .flash-section .flash-home-clock-label {
+  margin-right: 0;
+  color: #E9DFC8;
+  font: 400 8px/1.2 'JetBrains Mono', monospace;
+  letter-spacing: .6px;
+  text-transform: uppercase;
+}
+.home-page .flash-section .flash-count b {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: #F5F2EB;
   color: #1E2622;
+  font: 700 16px/1 'JetBrains Mono', monospace;
+  font-variant-numeric: tabular-nums;
+}
+.home-page .flash-section .flash-count b:last-of-type {
+  background: #CF3B2D;
+  color: #fff;
+}
+.home-page .flash-section .flash-count i {
+  color: #E5B95C;
+  font: 700 13px/1 'JetBrains Mono', monospace;
+  font-style: normal;
+  margin: 0 -3px;
+}
+@media (max-width: 640px) {
+  .home-page .flash-section .flash-count { gap: 6px; padding: 7px 8px; font-size: 14px; }
+  .home-page .flash-section .flash-home-clock-label { font-size: 10px; }
+  .home-page .flash-section .flash-count b { width: 42px; height: 42px; min-width: 42px; font-size: 20px; }
+  .home-page .flash-section .flash-count i { font-size: 15px; }
 }
 
 .home-page .home-collections {
@@ -263,16 +380,106 @@
 }
 
 .home-page .flash-section {
-  margin: 24px 0 0;
-  padding: 22px;
+  width: 100%;
+  max-width: none;
+  margin: 14px 0 0;
+  padding: 42px 44px 40px;
   border: 1px solid rgba(35, 66, 52, .18);
-  border-radius: 10px;
-  background: #EDE8DD;
-  box-shadow: none;
+  border-radius: 8px;
+  background: repeating-linear-gradient(135deg, rgba(245,220,159,.045) 0 2px, transparent 2px 10px), linear-gradient(135deg, #354631 0%, #263323 55%, #192219 100%);
+  box-shadow: 0 8px 20px rgba(12, 28, 17, .18);
+}
+
+/* Higher specificity is needed because lodi.css also themes #flashsale. */
+body .home-page #flashsale.flash-section {
+  background: repeating-linear-gradient(135deg, rgba(229,201,139,.035) 0 2px, transparent 2px 10px), linear-gradient(135deg, #2D3B2A 0%, #222D21 55%, #171F18 100%) !important;
 }
 
 .home-page .flash-section .grid {
-  gap: 16px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.home-page #flashsale .grid > .card { min-width: 0; }
+.home-page #flashsale .grid > .card .thumb { aspect-ratio: .75 / 1; }
+.home-page #flashsale .flash-more .btn { background: #E5B95C; border-color: #E5B95C; color: #17251A; }
+.home-page #flashsale .flash-more .btn:hover { background: #F0C76B; border-color: #F0C76B; color: #17251A; }
+
+/* Home Flash Sale ambient motion */
+.home-page #flashsale { position: relative; isolation: isolate; overflow: hidden; }
+body .home-page #flashsale::before {
+  content: "";
+  position: absolute;
+  display: block;
+  z-index: 0;
+  inset: -45% auto -45% -55%;
+  width: 34%;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 0%, rgba(229,185,92,.02) 35%, rgba(229,185,92,.08) 50%, rgba(229,185,92,.02) 65%, transparent 100%);
+  transform: translateX(-150%) skewX(-18deg);
+  animation: homeFlashSheen 4s ease-in-out infinite;
+}
+@keyframes homeFlashSheen {
+  0%, 12% { transform: translateX(-150%) skewX(-18deg); }
+  82%, 100% { transform: translateX(520%) skewX(-18deg); }
+}
+body .home-page #flashsale > * { position: relative; z-index: 1; }
+.home-page #flashsale .lodi-flash-timer-wrap { position: relative; isolation: isolate; }
+.home-page #flashsale .lodi-flash-timer-wrap::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -24px -30px;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(ellipse, rgba(229,185,92,.2), rgba(229,185,92,.07) 42%, transparent 72%);
+  filter: blur(12px);
+  animation: homeFlashSpotlight 8s ease-in-out infinite;
+}
+@keyframes homeFlashSpotlight {
+  0%, 100% { opacity: .45; transform: scale(.94); }
+  50% { opacity: .9; transform: scale(1.06); }
+}
+.home-page #flashsale .flash-home-bolt { position: relative; isolation: isolate; }
+.home-page #flashsale .flash-home-bolt::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -4px;
+  border: 1px solid rgba(229,185,92,.72);
+  border-radius: inherit;
+  animation: homeFlashBoltRing 2.4s ease-out infinite;
+}
+@keyframes homeFlashBoltRing {
+  0% { opacity: .75; transform: scale(.82); }
+  100% { opacity: 0; transform: scale(1.8); }
+}
+.home-page #flashsale .flash-more .btn { position: relative; overflow: hidden; transition: background-color .2s ease, transform .2s ease; }
+.home-page #flashsale .flash-more .btn::before {
+  content: "";
+  position: absolute;
+  inset: -35% auto -35% -45%;
+  width: 28%;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent, rgba(255,255,255,.58), transparent);
+  transform: translateX(-180%) skewX(-20deg);
+}
+.home-page #flashsale .flash-more .btn::after { content: "→"; display: inline-block; margin-left: 9px; transition: transform .2s ease; }
+.home-page #flashsale .flash-more .btn:hover::before { animation: homeFlashButtonShine .7s ease-out; }
+.home-page #flashsale .flash-more .btn:hover::after { transform: translateX(4px); }
+@keyframes homeFlashButtonShine { to { transform: translateX(620%) skewX(-20deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .home-page #flashsale::before,
+  .home-page #flashsale .lodi-flash-timer-wrap::before,
+  .home-page #flashsale .flash-home-bolt::after { animation: none; }
+  .home-page #flashsale .flash-more .btn:hover::before { animation: none; }
+}
+
+@media (max-width: 1000px) {
+  .home-page #flashsale .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .home-page #flashsale .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 }
 
 .home-page .home-flash-divider {

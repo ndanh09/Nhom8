@@ -11,7 +11,7 @@
 <title>Yêu thích - LODI AUTHENTIC STORE</title>
 <link rel="icon" type="image/png" href="${pageContext.request.contextPath}/image/favicon.png">
 <link rel="stylesheet" href="${pageContext.request.contextPath}/css/fonts.css">
-<link rel="stylesheet" href="${pageContext.request.contextPath}/css/lodi.css">
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/lodi.css?v=20261213-favorite-button-absolute-fix">
 <link rel="stylesheet" href="${pageContext.request.contextPath}/css/lodi-extra.css">
 <link rel="stylesheet" href="${pageContext.request.contextPath}/css/lodi-chatbot.css">
 <link rel="stylesheet" href="${pageContext.request.contextPath}/css/lodi-flashsale.css">
@@ -88,6 +88,9 @@
         body: 'action=toggle&magoc=' + encodeURIComponent(btn.getAttribute('data-magoc'))
       }).then(function (r) { return r.json(); }).then(function (d) {
         if (!d || !d.success) { btn.disabled = false; alert((d && d.message) || 'Có lỗi xảy ra, vui lòng thử lại.'); return; }
+        if (typeof d.favoriteCount === 'number') {
+          window.dispatchEvent(new CustomEvent('lodi:favorites-updated', {detail: {count: d.favoriteCount}}));
+        }
         if (d.liked) { btn.disabled = false; return; }          // (hiếm) bấm lại khi đã bỏ -> vừa thêm lại: giữ nguyên thẻ
         var card = btn.closest('.card');
         card.parentNode.removeChild(card);

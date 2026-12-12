@@ -4,6 +4,8 @@
    - Khi trang tải xong: hỏi server mã nào đã được yêu thích để tô đỏ tim.
    - Khi bấm: gọi /yeuthichservlet (action=toggle); chưa đăng nhập thì chuyển tới trang đăng nhập. */
 (function () {
+    if (window.lodiFavoritesInitialized) { return; }
+    window.lodiFavoritesInitialized = true;
     var self = document.currentScript;
     var ctx = (self && self.getAttribute('data-ctx')) || '';
     var url = ctx + '/yeuthichservlet';
@@ -15,6 +17,18 @@
     document.head.appendChild(lk);
 
     function nutTim() { return Array.prototype.slice.call(document.querySelectorAll('.fav-btn[data-masanpham]')); }
+
+    function capNhatDemYeuThich(count, animate) {
+        var badge = document.getElementById('lodiFavoritesN');
+        if (!badge || typeof count !== 'number') return;
+        badge.textContent = count > 99 ? '99+' : String(count);
+        badge.hidden = count < 1;
+        if (animate && count > 0) {
+            badge.classList.remove('is-pop');
+            void badge.offsetWidth;
+            badge.classList.add('is-pop');
+        }
+    }
 
     function dat(btn, liked) {
         btn.classList.toggle('on', !!liked);
@@ -34,14 +48,20 @@
 
     function taiTrangThai() {
         var nut = nutTim();
-        if (!nut.length) { return; }
         var parts = ['action=status'];
         nut.forEach(function (b) { parts.push('ma=' + encodeURIComponent(b.getAttribute('data-masanpham'))); });
         post(parts.join('&')).then(function (d) {
-            if (!d || !d.success || !d.fav) { return; }
+            if (!d || !d.success) { return; }
+            if (typeof d.favoriteCount === 'number') { capNhatDemYeuThich(d.favoriteCount, false); }
             nut.forEach(function (b) { dat(b, d.fav.indexOf(b.getAttribute('data-masanpham')) >= 0); });
         }).catch(function () { /* lỗi mạng: giữ nguyên tim trống */ });
     }
+
+    window.addEventListener('lodi:favorites-updated', function (event) {
+        if (event.detail && typeof event.detail.count === 'number') {
+            capNhatDemYeuThich(event.detail.count, true);
+        }
+    });
 
     document.addEventListener('click', function (e) {
         var btn = e.target.closest ? e.target.closest('.fav-btn[data-masanpham]') : null;
@@ -63,6 +83,7 @@
                     return;
                 }
                 dat(btn, d.liked);
+                capNhatDemYeuThich(d.favoriteCount, true);
                 var the = btn.closest('.card');
                 var dem = the && the.querySelector('.fav-count');
                 if (dem && typeof d.count === 'number') { dem.textContent = d.count; }

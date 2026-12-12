@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="${pageContext.request.contextPath}/css/lodi-extra.css">
 <link rel="stylesheet" href="${pageContext.request.contextPath}/css/lodi-inan.css">
 <link rel="stylesheet" href="${pageContext.request.contextPath}/css/lodi-xem3d.css">
-<link rel="stylesheet" href="${pageContext.request.contextPath}/css/lodi-voucher.css">
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/lodi-voucher.css?v=20261213-voucher-cart-ticket-details">
 <link rel="stylesheet" href="${pageContext.request.contextPath}/css/lodi-customer-checkout.css">
 </head>
 <body class="customer-cart-page">
@@ -328,14 +328,15 @@
             <c:forEach var="p" items="${dsMaSanPham}">
               <c:set var="daChon" value="${not empty voucher and voucher.magiamgia == p.magiamgia}"/>
               <c:set var="thieu" value="${thieuSanPham[p.magiamgia]}"/>
-              <label class="vc-card ${thieu > 0 ? 'off' : ''} ${daChon ? 'on' : ''}">
-                <div class="vc-card-l">
+              <label class="vc-card product ${thieu > 0 ? 'off' : ''} ${daChon ? 'on' : ''}">
+                <div class="vc-card-l vc-card-product-l">
+                  <span class="vc-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 9h.01M18 15h.01"/></svg></span>
                   <b><c:choose><c:when test="${p.loaigiam == 0}"><fmt:formatNumber value="${p.giatrigiam}" type="number" groupingUsed="true"/>đ</c:when><c:otherwise>${p.giatrigiam}%</c:otherwise></c:choose></b>
-                  <small>Giảm giá</small>
+                  <small>Giảm sản phẩm</small>
                 </div>
                 <div class="vc-card-m">
+                  <div class="vc-card-head"><div class="vc-code"><c:out value="${p.magiamgia}"/></div><span class="vc-type-pill product">ⓘ Giảm tiền hàng</span></div>
                   <div class="vc-t"><c:out value="${p.tenphieu}"/></div>
-                  <div class="vc-code"><c:out value="${p.magiamgia}"/></div>
                   <div class="vc-d">
                     <c:choose>
                       <c:when test="${p.loaigiam == 0}">Giảm <fmt:formatNumber value="${p.giatrigiam}" type="number" groupingUsed="true"/>đ</c:when>
@@ -369,10 +370,10 @@
                 <c:set var="daChonVC" value="${not empty vcChon and vcChon.ma == mv.ma}"/>
                 <c:set var="thieuVc" value="${thieuVC[mv.ma]}"/>
                 <label class="vc-card ship ${thieuVc > 0 ? 'off' : ''} ${daChonVC ? 'on' : ''}">
-                  <div class="vc-card-l"><b><c:out value="${mv.nhanLon}"/></b><small>Vận chuyển</small></div>
+                  <div class="vc-card-l vc-card-shipping-l"><span class="vc-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h11v11H3zM14 10h4l3 3v4h-7z"/><circle cx="7.5" cy="18" r="1.7"/><circle cx="18" cy="18" r="1.7"/></svg></span><b><c:out value="${mv.nhanLon}"/></b><small>Giảm ship</small></div>
                   <div class="vc-card-m">
+                    <div class="vc-card-head"><div class="vc-code"><c:out value="${mv.ma}"/></div><span class="vc-type-pill shipping"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h11v11H3zM14 10h4l3 3v4h-7z"/><circle cx="7.5" cy="18" r="1.7"/><circle cx="18" cy="18" r="1.7"/></svg> Phí vận chuyển</span></div>
                     <div class="vc-t"><c:out value="${mv.tenphieu}"/></div>
-                    <div class="vc-code"><c:out value="${mv.ma}"/></div>
                     <div class="vc-d"><c:out value="${mv.moTaUuDai}"/></div>
                     <div class="vc-c"><c:out value="${mv.dieuKienText}"/> &middot; <c:out value="${mv.tenApDung}"/> &middot; HSD <c:out value="${mv.ngayKetThucText}"/> &middot; Còn ${mv.soluong} lượt</div>
                     <c:if test="${thieuVc > 0}"><div class="vc-warn">Mua thêm <fmt:formatNumber value="${thieuVc}" type="number" groupingUsed="true"/>đ để dùng mã này</div></c:if>

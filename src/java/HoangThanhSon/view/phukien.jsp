@@ -25,7 +25,7 @@
     <a href="${pageContext.request.contextPath}/chatbot" class="chat-cta" title="Hỏi trợ lý LODI về giá, đơn hàng..."><span class="dot"></span>Chat với trợ lý LODI</a>
   </div>
 
-  <div class="chips" id="categoryFilter">
+  <div class="chips accessory-category-filter" id="categoryFilter">
     <a href="javascript:void(0)" class="category-btn active" data-danhmuc="all">Tất cả</a>
     <c:forEach var="l" items="${dsLoai}">
       <a href="javascript:void(0)" class="category-btn" data-danhmuc="${fn:escapeXml(l)}"><c:out value="${l}"/></a>
