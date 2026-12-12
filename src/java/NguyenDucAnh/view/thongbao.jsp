@@ -17,7 +17,7 @@
 </head>
 <body>
 <c:set var="cp" value="${pageContext.request.contextPath}"/>
-<jsp:include page="_lodi_header.jsp"><jsp:param name="active" value=""/></jsp:include>
+<jsp:include page="_lodi_header.jsp"><jsp:param name="active" value="thongbao"/></jsp:include>
 <main class="container">
   <div class="breadcrumb">
     <a href="${cp}/view/trangchu.jsp">Trang chủ</a> &rsaquo; <span>Thông báo</span>

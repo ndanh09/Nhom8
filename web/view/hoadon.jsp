@@ -220,28 +220,32 @@
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/fonts-retro.css">
 <link rel="stylesheet" href="${pageContext.request.contextPath}/css/lodi-admin-retro.css">
     </head>
-    <body>
-        <div class="header">
-            <div class="role-title">Hóa Đơn</div>
-            <div class="actions">
-                <c:choose>
-                    <c:when test="${isAdmin}">
+    <body class="${isAdmin ? '' : 'customer-invoice'}">
+        <c:choose>
+            <c:when test="${isAdmin}">
+                <div class="header">
+                    <div class="role-title">Hóa Đơn</div>
+                    <div class="actions">
                         <a href="${pageContext.request.contextPath}/quanlyhoadonservlet"><i class="fa-solid fa-arrow-left"></i> Quay lại</a>
-                    </c:when>
-                    <c:otherwise>
-                        <a href="${pageContext.request.contextPath}/trangthaiservlet"><i class="fa-solid fa-arrow-left"></i> Quay lại</a>
-                    </c:otherwise>
-                </c:choose>
-                <button onclick="window.print()"><i class="fa-solid fa-print"></i> In hóa đơn</button>
-            </div>
-        </div>
+                        <button onclick="window.print()"><i class="fa-solid fa-print"></i> In hóa đơn</button>
+                    </div>
+                </div>
+            </c:when>
+            <c:otherwise>
+                <jsp:include page="_lodi_header.jsp"><jsp:param name="active" value="donhang"/></jsp:include>
+                <div class="customer-invoice-actions no-print">
+                    <a href="${pageContext.request.contextPath}/trangthaiservlet"><i class="fa-solid fa-arrow-left"></i> Quay lại đơn hàng</a>
+                    <button type="button" onclick="window.print()"><i class="fa-solid fa-print"></i> In hóa đơn</button>
+                </div>
+            </c:otherwise>
+        </c:choose>
 
         <div class="content">
             <div class="invoice-box">
 
                 <div class="invoice-top">
                     <div>
-                        <img src="${pageContext.request.contextPath}/image/logo.png" alt="Logo" onerror="this.style.display='none'">
+                        <img src="${pageContext.request.contextPath}/image/logo-lodi-authentic.png" alt="LODI Authentic Store" onerror="this.style.display='none'">
                         <div class="store-name">Lodi Authentic Store</div>
                     </div>
                     <div class="invoice-title">
@@ -364,5 +368,6 @@
                 </div>
             </div>
         </div>
+        <c:if test="${not isAdmin}"><jsp:include page="_lodi_footer.jsp"/></c:if>
     </body>
 </html>

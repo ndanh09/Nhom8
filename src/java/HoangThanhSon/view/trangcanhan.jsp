@@ -22,7 +22,7 @@
 <link rel="stylesheet" href="${cp}/css/lodi-hoso.css">
 </head>
 <body>
-<jsp:include page="_lodi_header.jsp"><jsp:param name="active" value=""/></jsp:include>
+<jsp:include page="_lodi_header.jsp"><jsp:param name="active" value="hoso"/></jsp:include>
 <main class="hoso-wrap">
   <div class="hoso-card">
     <div class="hoso-cover"><h1>Trang cá nhân</h1></div>

@@ -14,6 +14,11 @@
   var timer = null;
   var dung = false;   // dừng gọi lại khi phiên đã hết (401)
 
+  // Keep the notification control highlighted on the full notification page.
+  if (btn && /\/(?:thongbao|view\/thongbao\.jsp)\/?$/.test(window.location.pathname)) {
+    btn.classList.add('is-active');
+  }
+
   function icon(loai) {
     if (loai === 'CANH_CAO') { return '\u26A0\uFE0F'; }
     if (loai === 'KHOA_TAI_KHOAN') { return '\uD83D\uDD12'; }
@@ -68,7 +73,17 @@
   function moDong(mo) {
     root.classList.toggle('open', mo);
     btn.setAttribute('aria-expanded', mo ? 'true' : 'false');
-    if (mo) { tai(true); }
+    if (mo) {
+      var account = document.getElementById('lodiAvt');
+      var accountBtn = document.getElementById('lodiAvtBtn');
+      if (account) { account.classList.remove('open'); }
+      if (accountBtn) { accountBtn.setAttribute('aria-expanded', 'false'); }
+      var search = document.getElementById('searchInput');
+      var results = document.getElementById('searchResult');
+      if (results) { results.style.display = 'none'; }
+      if (search && document.activeElement === search) { search.blur(); }
+      tai(true);
+    }
   }
 
   btn.addEventListener('click', function (e) {

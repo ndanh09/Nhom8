@@ -3,7 +3,7 @@
     <Resource name="jdbc/datn" auth="Container" type="javax.sql.DataSource"
               driverClassName="com.microsoft.sqlserver.jdbc.SQLServerDriver"
               url="jdbc:sqlserver://${DB_HOST:-localhost}:${DB_PORT:-1433};databaseName=${DB_NAME:-datn};encrypt=false"
-              username="${DB_USERNAME}" password="${DB_PASSWORD}"
+              username="${datn}" password="${1}"
               maxTotal="25" maxIdle="10" minIdle="2" maxWaitMillis="10000"
               testOnBorrow="true" validationQuery="SELECT 1"
               removeAbandonedOnBorrow="true" removeAbandonedTimeout="120"/>

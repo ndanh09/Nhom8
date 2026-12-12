@@ -29,7 +29,7 @@
 <link rel="stylesheet" href="${ctx}/css/fonts-retro.css">
 <link rel="stylesheet" href="${ctx}/css/lodi-admin-retro.css">
 <div class="sidebar" id="lodiAdminSidebar">
-    <div class="sidebar-logo"><img src="${ctx}/image/logo.png" alt="Lodi Authentic Store" width="130" height="202"></div>
+    <div class="sidebar-logo"><img src="${ctx}/image/logo-lodi-authentic.png?v=admin-logo-5" alt="LODI Authentic Store" width="190" height="108"></div>
     <ul class="lodi-nav-list" id="lodiAdminNav">
         <c:if test="${vt == 'ADMIN'}">
         <li class="lodi-nav-label">Chức năng riêng của Admin</li>

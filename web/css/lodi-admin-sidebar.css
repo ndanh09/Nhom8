@@ -28,8 +28,8 @@ body .sidebar .sidebar-logo {
 }
 /* giữ chỗ sẵn cho logo (270x420) để menu bên dưới không bị đẩy khi ảnh tải xong */
 body .sidebar .sidebar-logo img {
-    display: block; width: 64px; max-width: 100%; height: auto; aspect-ratio: 270 / 420;
-    filter: none; transform: none;
+    display: block; width: 190px; max-width: 100%; height: auto; aspect-ratio: auto;
+    filter: brightness(1.45) drop-shadow(0 0 5px rgba(183,228,209,.2)); transform: none;
 }
 
 /* ---- Danh sách mục (cuộn được) ---- */

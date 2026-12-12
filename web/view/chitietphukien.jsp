@@ -28,35 +28,43 @@
   </c:if>
 
   <c:if test="${not empty sp}">
-    <div class="detail">
-      <div>
+    <div class="detail lodi-product-detail lodi-accessory-detail">
+      <div class="lodi-product-gallery">
         <div class="main-img"><img id="mainImg" src="${pageContext.request.contextPath}/image/${not empty sp.hinhanh ? sp.hinhanh : 'default-prod.png'}" alt="${fn:escapeXml(sp.tensanpham)}"></div>
         <div class="thumbs" id="thumbStrip"></div>
         <div id="slideDots" style="display:none"></div>
+        <aside class="lodi-product-editorial-note">
+          <h2>MÔ TẢ SẢN PHẨM</h2>
+          <p><c:choose><c:when test="${not empty sp.mota}"><c:out value="${sp.mota}"/></c:when><c:otherwise>Phụ kiện bóng đá chính hãng của LODI AUTHENTIC STORE, bền, đẹp và phù hợp cho cả luyện tập lẫn thi đấu.</c:otherwise></c:choose></p>
+        </aside>
       </div>
-      <div>
-        <h1 id="infoTitle">${sp.tensanpham}</h1>
+      <div class="lodi-product-information">
+        <div class="lodi-product-title-row"><h1 id="infoTitle">${sp.tensanpham}</h1></div>
         <p class="meta">Mã SP: <span id="infoMa">${sp.masanpham}</span> | Tình trạng: <span class="info-stock-badge" id="infoStockBadge"></span></p>
         <p class="meta" id="infoStockQty"></p>
         <div class="price" id="infoGia"><fmt:formatNumber value="${sp.giasanpham}" pattern="#,###"/>đ</div>
-        <ul>
+        <ul class="lodi-accessory-meta-list">
           <c:if test="${not empty sp.loai}"><li>Loại phụ kiện: <c:out value="${sp.loai}"/></li></c:if>
           <c:if test="${not empty sp.thuonghieu}"><li>Thương hiệu: <c:out value="${sp.thuonghieu}"/></li></c:if>
           <li>Sản phẩm chính hãng, đầy đủ tem nhãn.</li>
           <li>Đổi trả trong 7 ngày nếu sản phẩm lỗi do nhà sản xuất.</li>
           <li>Giao hàng toàn quốc, freeship cho đơn từ 2.000.000đ.</li>
         </ul>
-        <div class="options"><b>Số lượng: </b>
-          <span class="qtybox"><button type="button" id="qtyMinus">&minus;</button><input type="text" id="qtyInput" class="qty" value="1" readonly><button type="button" id="qtyPlus">+</button></span>
+        <div class="lodi-product-quantity-total">
+          <div class="options"><b>Số lượng: </b>
+            <span class="qtybox"><button type="button" id="qtyMinus" aria-label="Giảm số lượng">&minus;</button><input type="text" id="qtyInput" class="qty" value="1" readonly aria-label="Số lượng"><button type="button" id="qtyPlus" aria-label="Tăng số lượng">+</button></span>
+          </div>
+          <div class="lodi-detail-total"><span>TỔNG TẠM TÍNH</span><strong id="lodiEstimateTotal"><fmt:formatNumber value="${sp.giasanpham}" pattern="#,###"/>đ</strong></div>
         </div>
-        <p style="margin-top:18px">
-          <button type="button" class="btn" id="btnAddCart">Thêm vào giỏ hàng</button>
+        <div class="lodi-product-actions">
+          <button type="button" class="btn" id="btnAddCart">THÊM VÀO GIỎ +</button>
+          <button type="button" class="btn dark" id="btnBuyNow">MUA NGAY ↗</button>
+        </div>
+        <div class="lodi-product-secondary-actions">
           <a href="${pageContext.request.contextPath}/phukienservlet" class="btn dark">Quay lại danh sách</a>
-        </p>
+        </div>
       </div>
     </div>
-    <div class="desc"><h2>Mô tả sản phẩm</h2><p style="margin-top:10px"><c:choose><c:when test="${not empty sp.mota}"><c:out value="${sp.mota}"/></c:when><c:otherwise>Phụ kiện bóng đá chính hãng của LODI AUTHENTIC STORE, bền, đẹp và phù hợp cho cả luyện tập lẫn thi đấu.</c:otherwise></c:choose></p></div>
-
     <%-- ========== ĐÁNH GIÁ & NHẬN XÉT (giống trang chi tiết áo; chỉ khách đã nhận hàng mới đánh giá được) ========== --%>
     <jsp:include page="danhGia.jsp"/>
 
@@ -126,7 +134,9 @@
             const infoStockBadge = document.getElementById("infoStockBadge");
             const infoStockQty = document.getElementById("infoStockQty");
             const qtyInput = document.getElementById("qtyInput");
+            const lodiEstimateTotal = document.getElementById("lodiEstimateTotal");
             const btnAddCart = document.getElementById("btnAddCart");
+            const btnBuyNow = document.getElementById("btnBuyNow");
             const cartCountBadge = document.getElementById("cartCountBadge");
             let cartItemCount = parseInt((document.getElementById("cartCountBadge")||{}).textContent) || 0;
             function formatVND(n) {
@@ -167,6 +177,10 @@
                     infoStockQty.textContent = "Còn lại: " + soLuongConLai + " sản phẩm";
                 }
             }
+            function updateLodiEstimateTotal() {
+                const quantity = parseInt(qtyInput.value) || 1;
+                lodiEstimateTotal.textContent = formatVND(selected.gia * quantity);
+            }
             function renderAll() {
                 renderGallery();
                 infoGia.textContent = formatVND(selected.gia);
@@ -174,13 +188,19 @@
                 renderStockBadge(selected);
                 const disabled = selected.soluong <= 0 || selected.trangthai !== "1";
                 btnAddCart.disabled = disabled;
+                btnBuyNow.disabled = disabled;
                 btnAddCart.innerHTML = disabled
                     ? 'HẾT HÀNG / KHÔNG KHẢ DỤNG'
-                    : 'THÊM VÀO GIỎ HÀNG';
+                    : 'THÊM VÀO GIỎ +';
+                btnBuyNow.innerHTML = disabled ? 'HẾT HÀNG / KHÔNG KHẢ DỤNG' : 'MUA NGAY ↗';
+                updateLodiEstimateTotal();
             }
             document.getElementById("qtyMinus").onclick = () => {
                 let n = parseInt(qtyInput.value) || 1;
-                if (n > 1) qtyInput.value = n - 1;
+                if (n > 1) {
+                    qtyInput.value = n - 1;
+                    updateLodiEstimateTotal();
+                }
             };
             document.getElementById("qtyPlus").onclick = () => {
                 let n = parseInt(qtyInput.value) || 1;
@@ -188,11 +208,12 @@
                 // của phụ kiện (không giới hạn cứng ở 10 nữa).
                 if (n < selected.soluong) {
                     qtyInput.value = n + 1;
+                    updateLodiEstimateTotal();
                 } else {
                     alert("Số lượng đã đạt tối đa tồn kho (" + selected.soluong + ")");
                 }
             };
-            btnAddCart.onclick = () => {
+            function addAccessoryToCart(goToCart) {
                 const addQty = parseInt(qtyInput.value) || 1;
                 const fd = new URLSearchParams();
                 fd.append("action", "addToCart");
@@ -211,17 +232,27 @@
                     if (data.success) {
                         cartItemCount += addQty;
                         cartCountBadge.textContent = cartItemCount;
-                        alert("Đã thêm " + addQty + " sản phẩm vào giỏ hàng thành công!");
+                        if (goToCart) {
+                            window.location.href = ctx + "/giohangservlet";
+                        } else {
+                            alert("Đã thêm " + addQty + " sản phẩm vào giỏ hàng thành công!");
+                        }
                     } else {
                         alert(data.message || "Có lỗi xảy ra khi thêm vào giỏ hàng.");
                     }
                 })
                 .catch(() => {
+                    if (goToCart) {
+                        alert("Không thể kết nối để cập nhật giỏ hàng. Vui lòng thử lại.");
+                        return;
+                    }
                     cartItemCount += addQty;
                     cartCountBadge.textContent = cartItemCount;
                     alert("Đã thêm vào giỏ hàng thành công!");
                 });
-            };
+            }
+            btnAddCart.onclick = () => addAccessoryToCart(false);
+            btnBuyNow.onclick = () => addAccessoryToCart(true);
             renderAll();
             const userMenu = document.getElementById("userMenu");
             if (userMenu) {

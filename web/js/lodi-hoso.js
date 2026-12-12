@@ -7,6 +7,11 @@
   var pop = document.getElementById('lodiAvtPop');
   if (!btn || !pop) { return; }
 
+  // Keep the account control highlighted while its destination page is active.
+  if (/\/(?:trangcanhan|view\/trangcanhan\.jsp)\/?$/.test(window.location.pathname)) {
+    btn.classList.add('is-active');
+  }
+
   function mo() {
     box.classList.add('open');
     btn.setAttribute('aria-expanded', 'true');
@@ -15,11 +20,21 @@
     box.classList.remove('open');
     btn.setAttribute('aria-expanded', 'false');
   }
+  function dongCacPanelKhac() {
+    var bell = document.getElementById('lodiBell');
+    var bellBtn = document.getElementById('lodiBellBtn');
+    if (bell) { bell.classList.remove('open'); }
+    if (bellBtn) { bellBtn.setAttribute('aria-expanded', 'false'); }
+    var search = document.getElementById('searchInput');
+    var results = document.getElementById('searchResult');
+    if (results) { results.style.display = 'none'; }
+    if (search && document.activeElement === search) { search.blur(); }
+  }
 
   // Nhấn avatar: lần 1 mở, lần 2 đóng
   btn.addEventListener('click', function (e) {
     e.stopPropagation();
-    if (box.classList.contains('open')) { dong(); } else { mo(); }
+    if (box.classList.contains('open')) { dong(); } else { dongCacPanelKhac(); mo(); }
   });
   // Nhấn trong popup thì không đóng (trừ khi bấm vào liên kết, trang sẽ chuyển đi)
   pop.addEventListener('click', function (e) { e.stopPropagation(); });

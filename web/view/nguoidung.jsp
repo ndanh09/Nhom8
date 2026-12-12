@@ -32,22 +32,26 @@
 </head>
 <body>
 <jsp:include page="_lodi_header.jsp"><jsp:param name="active" value="sanpham"/></jsp:include>
-<main class="container">
+<main class="container lodi-catalog-page">
   <span id="highlightParam" data-value="${fn:escapeXml(param.highlight)}" style="display:none;"></span>
+
+  <div class="lodi-catalog-heading">
+    <div>
+      <span class="lodi-catalog-kicker">ARCHIVE &amp; ACCESSORIES</span>
+      <h1>BỘ SƯU TẬP ÁO ĐẤU &amp; PHỤ KIỆN</h1>
+    </div>
+    <div class="lodi-catalog-heading-actions">
+      <a href="${pageContext.request.contextPath}/phukienservlet">Phụ kiện bóng đá <span aria-hidden="true">↗</span></a>
+      <%-- ChatbotServlet vẫn là luồng hỗ trợ hiện có. --%>
+      <a href="${pageContext.request.contextPath}/chatbot" class="chat-cta"><span class="dot"></span>Chat với trợ lý LODI</a>
+    </div>
+  </div>
 
   <c:if test="${not empty listBanner}">
   <section class="banner banner-sp" role="region" aria-roledescription="carousel" aria-label="Banner trang sản phẩm">
     <c:forEach var="b" items="${listBanner}" varStatus="st">
     <div class="slide ${st.first ? 'active' : ''}">
       <img src="${pageContext.request.contextPath}/image/${fn:escapeXml(b.hinhanh)}" alt="${fn:escapeXml(b.tieude)}" ${st.first ? '' : 'loading="lazy"'}>
-      <c:if test="${not empty b.nhan or not empty b.tieude or not empty b.mota or (not empty b.nuttext and not empty b.lienket)}">
-      <div class="caption">
-        <c:if test="${not empty b.nhan}"><span class="eyebrow"><c:out value="${b.nhan}"/></span></c:if>
-        <c:if test="${not empty b.tieude}"><h2><c:out value="${b.tieude}"/></h2></c:if>
-        <c:if test="${not empty b.mota}"><p><c:out value="${b.mota}"/></p></c:if>
-        <c:if test="${not empty b.nuttext and not empty b.lienket}"><a href="${b.lienketNgoai ? '' : pageContext.request.contextPath}${b.lienketNgoai ? '' : '/'}${fn:escapeXml(b.lienket)}"<c:if test="${b.lienketNgoai}"> target="_blank" rel="noopener"</c:if>><c:out value="${b.nuttext}"/></a></c:if>
-      </div>
-      </c:if>
     </div>
     </c:forEach>
     <c:if test="${fn:length(listBanner) > 1}">
@@ -58,12 +62,6 @@
     </c:if>
   </section>
   </c:if>
-
-  <div class="page-head page-head-chat">
-    <h2 class="section-title">Sản phẩm nổi bật<small>BỘ SƯU TẬP 2026/27</small></h2>
-    <%-- Nút mở màn hình chatbot riêng (ChatbotServlet -> view/chatbot.jsp) --%>
-    <a href="${pageContext.request.contextPath}/chatbot" class="chat-cta" title="Hỏi trợ lý LODI về giá, size, đơn hàng..."><span class="dot"></span>Chat với trợ lý LODI</a>
-  </div>
 
   <c:if test="${not empty success}">
     <div class="alert success" style="display:flex"><span class="ico">&#10003;</span><div>${success}</div></div>
@@ -77,9 +75,24 @@
     <a href="${pageContext.request.contextPath}/magiamgiaservlet">Mã giảm giá</a>
   </div>
 
+  <div class="product-sort-bar">
+    <label for="productSort">Sắp xếp sản phẩm</label>
+    <select id="productSort" aria-label="Sắp xếp danh sách sản phẩm">
+      <option value="default">Thứ tự mặc định</option>
+      <option value="price-asc">Giá: thấp đến cao</option>
+      <option value="price-desc">Giá: cao đến thấp</option>
+    </select>
+  </div>
+
   <div class="grid" id="productGrid">
     <c:forEach var="sp" items="${listsp}">
-      <div class="card product-card ${sp.trangthai=='0'?'disabled-card':''}" data-name="${fn:escapeXml(sp.tensanpham)}" data-danhmuc="${fn:escapeXml(sp.danhmuc)}">
+      <c:set var="searchSizeSuffix" value="-${sp.kichco}"/>
+      <c:set var="searchBaseCode" value="${fn:endsWith(sp.masanpham, searchSizeSuffix) ? fn:substring(sp.masanpham, 0, fn:length(sp.masanpham) - fn:length(searchSizeSuffix)) : sp.masanpham}"/>
+      <c:set var="isTopFavoriteSuggestion" value="false"/>
+      <c:forEach var="topSuggestion" items="${topYeuThich}">
+        <c:if test="${topSuggestion.magoc == searchBaseCode}"><c:set var="isTopFavoriteSuggestion" value="true"/></c:if>
+      </c:forEach>
+      <div class="card product-card ${sp.trangthai=='0'?'disabled-card':''}" data-name="${fn:escapeXml(sp.tensanpham)}" data-danhmuc="${fn:escapeXml(sp.danhmuc)}" data-price="${sp.giasanpham}" data-flash="${sp.flash}" data-top-favorite="${isTopFavoriteSuggestion}">
         <a href="${pageContext.request.contextPath}/chitietsanpham?ma=${fn:escapeXml(sp.masanpham)}" class="thumb">
           <c:choose>
             <c:when test="${sp.trangthai == '0'}"><span class="tag out">NGỪNG BÁN</span></c:when>
@@ -199,8 +212,28 @@
             // FIX: bỏ lọc theo kích cỡ vì mỗi card giờ là 1 sản phẩm gộp
             // nhiều size, chọn size chuyển sang làm ở trang chi tiết.
             const categoryButtons = document.querySelectorAll("#categoryFilter .category-btn");
+            const productGrid = document.getElementById("productGrid");
+            const productSort = document.getElementById("productSort");
+            const productCards = Array.from(productGrid.querySelectorAll(".product-card"));
+            const originalProductOrder = new Map(productCards.map((product, index) => [product, index]));
 
             let currentDanhmuc = "all";
+
+            function applyProductSort() {
+                const sort = productSort.value;
+                const sorted = productCards.slice().sort((a, b) => {
+                    if (sort === "price-asc") {
+                        return Number(a.dataset.price) - Number(b.dataset.price);
+                    }
+                    if (sort === "price-desc") {
+                        return Number(b.dataset.price) - Number(a.dataset.price);
+                    }
+                    return originalProductOrder.get(a) - originalProductOrder.get(b);
+                });
+                sorted.forEach(product => productGrid.appendChild(product));
+            }
+
+            productSort.addEventListener("change", applyProductSort);
 
             function applyFilter() {
                 products.forEach(product => {
@@ -228,19 +261,57 @@
             searchInput.addEventListener("keyup",function(){
                 let keyword = removeVietnamese(this.value.trim());
                 searchResult.innerHTML="";
-                if(keyword===""){
-                    searchResult.style.display="none";
-                    return;
-                }
+                const matchingProducts = Array.from(products).filter(product => {
+                    const name = product.getAttribute("data-name");
+                    return name && removeVietnamese(name).includes(keyword);
+                });
+                const flashProducts = matchingProducts.filter(product => product.dataset.flash === "true");
+                const topFavoriteProducts = matchingProducts.filter(product => product.dataset.topFavorite === "true");
+                const nonFlashTopFavorites = topFavoriteProducts.filter(product => product.dataset.flash !== "true");
+                const suggestionGroups = [];
+                if (flashProducts.length) suggestionGroups.push({title: "FLASH SALE", products: flashProducts});
+                if (nonFlashTopFavorites.length) suggestionGroups.push({title: "TOP YÊU THÍCH", products: nonFlashTopFavorites});
+                if (!suggestionGroups.length && matchingProducts.length) suggestionGroups.push({title: "", products: matchingProducts});
                 let count=0;
-                products.forEach(product=>{
+                suggestionGroups.forEach((group, groupIndex)=>{
+                    if (groupIndex > 0) {
+                        const divider = document.createElement("div");
+                        divider.className = "search-suggestion-divider";
+                        divider.innerHTML = '<span></span><b>' + group.title + '</b><span></span>';
+                        searchResult.appendChild(divider);
+                    } else if (group.title) {
+                        const heading = document.createElement("div");
+                        heading.className = "search-suggestion-heading";
+                        heading.textContent = group.title;
+                        searchResult.appendChild(heading);
+                    }
+                    group.products.forEach(product=>{
                     let name = product.getAttribute("data-name");
                     if(name){
-                        let nameSearch = removeVietnamese(name);
-                        if(nameSearch.includes(keyword)){
                             let item=document.createElement("div");
-                            item.className="search-item";
-                            item.textContent = name;
+                            item.className="search-item search-product";
+                            const imageSource = product.querySelector(".thumb img");
+                            const productPrice = product.querySelector(".price");
+                            if (imageSource) {
+                                const image = document.createElement("img");
+                                image.className = "search-product-image";
+                                image.src = imageSource.currentSrc || imageSource.src;
+                                image.alt = "";
+                                item.appendChild(image);
+                            }
+                            const details = document.createElement("span");
+                            details.className = "search-product-details";
+                            const title = document.createElement("span");
+                            title.className = "search-product-name";
+                            title.textContent = name;
+                            details.appendChild(title);
+                            if (productPrice) {
+                                const price = document.createElement("span");
+                                price.className = "search-product-price";
+                                price.innerHTML = productPrice.innerHTML;
+                                details.appendChild(price);
+                            }
+                            item.appendChild(details);
                             item.onclick = function () {
                             searchInput.value = name;
                             searchResult.style.display = "none";
@@ -263,8 +334,8 @@
                         };
                             searchResult.appendChild(item);
                             count++;
-                        }
                     }
+                    });
                 });
                 if(count>0){
                     searchResult.style.display="block";
@@ -275,6 +346,9 @@
                     </div>`;
                     searchResult.style.display="block";
                 }
+            });
+            searchInput.addEventListener("focus", function () {
+                this.dispatchEvent(new Event("keyup"));
             });
 
             // Nếu người dùng tìm kiếm từ trang chủ (có truyền ?keyword=...),

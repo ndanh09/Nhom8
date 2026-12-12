@@ -2,6 +2,7 @@
 <%@taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core"%>
 <%@taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt"%>
 <%@taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions"%>
+<c:set var="muaNgay" value="${not empty sessionScope.muaNgayGio and fn:length(sessionScope.listCart) == 1 and sessionScope.listCart[0].magiohang == sessionScope.muaNgayGio}"/>
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -12,60 +13,64 @@
 <link rel="stylesheet" href="${pageContext.request.contextPath}/css/fonts.css">
 <link rel="stylesheet" href="${pageContext.request.contextPath}/css/lodi.css">
 <link rel="stylesheet" href="${pageContext.request.contextPath}/css/lodi-extra.css">
+<c:if test="${muaNgay}">
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/fonts-retro.css">
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/lodi-retro.css">
+</c:if>
 <style>
-  .field .pm{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:0;padding:11px 14px;margin-bottom:8px;cursor:pointer;font-weight:normal;background:#fff}
+  .field .pm{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:7px;padding:11px 14px;margin-bottom:8px;cursor:pointer;font-weight:normal;background:var(--card,#FAF8F4)}
   .field .pm input{width:auto;padding:0;margin-top:3px;accent-color:var(--gold-dark);flex:0 0 auto}
   .field .pm b{display:block;font-size:14.5px}
   .field .pm em{display:block;font-style:normal;font-size:12.5px;color:var(--muted);margin-top:2px}
-  .field .pm:has(input:checked){border-color:var(--gold);background:#faf6e8}
+  .field .pm:has(input:checked){border-color:var(--gold);background:#F4ECD8}
   /* ẢNH SẢN PHẨM TRONG DANH SÁCH THANH TOÁN */
-  .sp-row{display:flex;align-items:center;gap:14px;border:1px solid var(--line);border-radius:0;padding:10px 12px;margin-bottom:8px;background:#fff}
-  .sp-anh{width:72px;height:72px;object-fit:cover;border-radius:0;border:1px solid var(--line);background:#f5f1e6;flex:0 0 auto}
+  .sp-row{display:flex;align-items:center;gap:14px;border:1px solid var(--line);border-radius:7px;padding:10px 12px;margin-bottom:8px;background:var(--card,#FAF8F4)}
+  .sp-anh{width:72px;height:72px;object-fit:cover;border-radius:7px;border:1px solid var(--line);background:#EDE8DD;flex:0 0 auto}
   .sp-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
   .sp-info b{font-size:14.5px}
   .sp-info small{font-size:12.5px;color:var(--muted)}
-  .sp-gia{font-weight:700;color:#71520c;white-space:nowrap}
+  .sp-gia{font-weight:700;color:var(--gold-dark);white-space:nowrap}
   /* MÃ GIẢM GIÁ VẬN CHUYỂN (Lương Đức Anh) */
   .vc-row{display:flex;gap:8px;align-items:center}
   .vc-row input{flex:1;width:auto;text-transform:uppercase;letter-spacing:1px}
   .vc-msg{font-size:13px;margin-top:6px;line-height:1.45}
   .vc-msg.ok{color:#2f7d4a}.vc-msg.err{color:#b3261e}
   .vc-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-  .vc-chip{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border:1px dashed #c9a227;background:#faf6e8;border-radius:0;padding:8px 12px;cursor:pointer;font-family:inherit;color:inherit}
-  .vc-chip b{font-size:13.5px;letter-spacing:1px;color:#71520c}
+  .vc-chip{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border:1px dashed var(--gold);background:#F4ECD8;border-radius:7px;padding:8px 12px;cursor:pointer;font-family:inherit;color:inherit}
+  .vc-chip b{font-size:13.5px;letter-spacing:1px;color:var(--gold-dark)}
   .vc-chip span{font-size:12.5px}
   .vc-chip em{font-style:normal;font-size:11.5px;color:var(--muted)}
-  .vc-chip:hover,.vc-chip.on{border-style:solid;background:#f5ecc9}
+  .vc-chip:hover,.vc-chip.on{border-style:solid;background:#DFC78C}
   /* SỔ ĐỊA CHỈ (mặc định + địa chỉ phụ) */
   .dc-list{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
-  .dc-card{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);padding:11px 14px;background:#fff;cursor:pointer;font-weight:normal}
+  .dc-card{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:7px;padding:11px 14px;background:var(--card,#FAF8F4);cursor:pointer;font-weight:normal}
   .dc-card input{width:auto;padding:0;margin-top:4px;accent-color:var(--gold-dark);flex:0 0 auto}
-  .dc-card.on{border-color:var(--gold);background:#faf6e8}
+  .dc-card.on{border-color:var(--gold);background:#F4ECD8}
   .dc-body{flex:1;min-width:0;line-height:1.45}
   .dc-body b{font-size:14.5px}
   .dc-body span{display:block;font-size:13px;color:var(--muted)}
-  .dc-tag{display:inline-block;margin-left:8px;padding:1px 8px;font-size:11.5px;border:1px solid var(--gold);color:#71520c;background:#fff9e8;font-weight:600}
+  .dc-tag{display:inline-block;margin-left:8px;padding:1px 8px;font-size:11.5px;border:1px solid var(--gold);border-radius:999px;color:var(--gold-dark);background:#F4ECD8;font-weight:600}
   .dc-acts{display:flex;flex-wrap:wrap;gap:14px;margin-top:6px}
-  .dc-acts button{background:none;border:0;padding:0;font:inherit;font-size:12.5px;color:#71520c;text-decoration:underline;cursor:pointer}
+  .dc-acts button{background:none;border:0;padding:0;font:inherit;font-size:12.5px;color:var(--gold-dark);text-decoration:underline;cursor:pointer}
   .dc-acts button.xoa{color:#b3261e}
   .dc-trong{font-size:13px;color:var(--muted);margin:0 0 10px}
   .dc-modal{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:1000;display:flex;align-items:center;justify-content:center;padding:16px}
-  .dc-box{background:#faf8f1;width:100%;max-width:520px;max-height:92vh;overflow:auto;padding:22px 24px;border:1px solid var(--line)}
+  .dc-box{background:var(--card,#FAF8F4);width:100%;max-width:520px;max-height:92vh;overflow:auto;padding:22px 24px;border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 32px rgba(30,38,34,.16)}
   .dc-box h3{margin:0 0 14px}
   .dc-box .acts{display:flex;gap:10px;justify-content:flex-end;margin-top:14px}
 </style>
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/lodi-customer-checkout.css">
 </head>
-<body>
+<body class="customer-checkout-page">
 <%-- MUA NGAY ÁO THIẾT KẾ: khách không đi qua giỏ hàng nên không hiện menu (tránh sáng mục "Giỏ hàng"), chỉ có thanh logo + "Thanh toán". --%>
-<c:set var="muaNgay" value="${not empty sessionScope.muaNgayGio and fn:length(sessionScope.listCart) == 1 and sessionScope.listCart[0].magiohang == sessionScope.muaNgayGio}"/>
 <c:choose>
 <c:when test="${muaNgay}">
-<div style="background:#141414;border-bottom:2px solid #c9a227;padding:12px 0;">
+<div style="background:#234234;border-bottom:1px solid rgba(35,66,52,.2);padding:12px 0;">
   <div style="max-width:1100px;margin:0 auto;padding:0 20px;display:flex;align-items:center;justify-content:space-between;">
-    <a href="${pageContext.request.contextPath}/view/trangchu.jsp" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:#e6c65a;font-weight:700;letter-spacing:2px;">
-      <img src="${pageContext.request.contextPath}/image/logo.png" alt="LODI" style="height:40px" onerror="this.style.display='none'">LODI
+    <a href="${pageContext.request.contextPath}/view/trangchu.jsp" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:#F5F2EB;font-weight:700;letter-spacing:2px;">
+      <img src="${pageContext.request.contextPath}/image/logo-lodi-authentic.png" alt="LODI Authentic Store" style="width:120px;height:auto;max-height:54px" onerror="this.style.display='none'">
     </a>
-    <span style="color:#e6c65a;letter-spacing:2px;text-transform:uppercase;font-size:13px;">Thanh toán</span>
+    <span style="color:#F5F2EB;letter-spacing:2px;text-transform:uppercase;font-size:13px;">Thanh toán</span>
   </div>
 </div>
 </c:when>
@@ -75,6 +80,11 @@
 </c:choose>
 <main class="container"><div class="form-box wide"><h2>Thông tin khách hàng</h2>
 <p class="form-intro">Điền thông tin nhận hàng để hoàn tất đơn hàng của bạn.</p>
+<div class="checkout-progress" aria-label="Các bước đặt hàng">
+  <span class="done"><b>01</b> Giỏ hàng</span>
+  <span class="current"><b>02</b> Thông tin &amp; thanh toán</span>
+  <span><b>03</b> Hoàn tất</span>
+</div>
 <c:if test="${not empty quaTangDuocNhan}"><div style="margin:0 0 16px;padding:12px 15px;border:1px solid #d6c28e;border-radius:0;background:#fff9e8;color:#71520c"><i class="fa-solid fa-gift"></i> Bạn sẽ nhận quà tặng kèm: <b><c:out value="${quaTangDuocNhan.tenQua}"/></b><c:if test="${not empty quaTangDuocNhan.moTa}"><br><c:out value="${quaTangDuocNhan.moTa}"/></c:if></div></c:if>
 <% if(request.getParameter("error")!=null){ %>
 <div class="alert error" style="display:flex"><span class="ico">!</span><div>Mã sản phẩm không tồn tại trong hệ thống.</div></div>

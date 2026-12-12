@@ -84,20 +84,31 @@
 <link rel="stylesheet" href="${pageContext.request.contextPath}/css/lodi-flashsale.css">
 <link rel="stylesheet" href="${pageContext.request.contextPath}/css/lodi-baidang.css">
 <link rel="stylesheet" href="${pageContext.request.contextPath}/css/lodi-video.css">
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/lodi-home.css">
 </head>
 <body>
 <jsp:include page="_lodi_header.jsp"><jsp:param name="active" value="home"/></jsp:include>
-<main class="container rt-home">
+<main class="container rt-home home-page">
   <%-- ===== HERO kiểu LODI SPORT: cột chữ xanh rêu bên trái, slideshow banner (admin quản lý) bên phải ===== --%>
-  <section class="rt-hero">
+  <section class="rt-hero home-hero">
     <div class="rt-hero-copy">
-      <span class="mono">No. 06 / The Terrace Issue</span>
-      <h1>Không chỉ<br>là một<br>chiếc áo.</h1>
-      <h2>Một thời bóng đá. Một chất riêng.</h2>
-      <p>Những thiết kế kinh điển của thập niên 90–2000. Được tuyển chọn cho thế hệ đường phố hôm nay.</p>
-      <div class="rt-hero-cta"><a class="btn" href="${pageContext.request.contextPath}/nguoidungservlet">Khám phá Archive &#8599;</a><span class="mono">1990 — 2009<br>Selected. Not random.</span></div>
+      <div>
+        <div class="inline-flex items-center gap-2 bg-cream/10 px-3 py-1 rounded-full font-mono text-[10.5px] tracking-widest uppercase text-brassSoft mb-6">NO. 06 &nbsp;·&nbsp; THE TERRACE ISSUE</div>
+        <h1 class="font-display-italic text-6xl sm:text-7xl xl:text-[80px] leading-[0.88] tracking-tight mb-6">KHÔNG CHỈ<br>LÀ MỘT<br>CHIẾC ÁO.</h1>
+        <p class="text-lg font-medium text-cream mb-3">Một thời bóng đá. Một chất riêng.</p>
+        <p class="text-sm text-cream/80 max-w-sm leading-relaxed mb-8">Những thiết kế kinh điển của thập niên 90–2000. Được tuyển chọn và tái hiện tỉ mỉ cho thế hệ đường phố hôm nay.</p>
+      </div>
+      <div class="rt-hero-cta flex flex-wrap items-center gap-5 pt-4">
+        <a class="btn v-btn bg-brassTint hover:bg-brassSoft text-ink font-semibold text-xs uppercase tracking-wider px-5 py-3.5 inline-flex items-center gap-2 shadow-sm" href="${pageContext.request.contextPath}/nguoidungservlet">
+          <span>KHÁM PHÁ ARCHIVE</span><span class="font-mono" aria-hidden="true">&#8599;</span>
+        </a>
+        <div>
+          <div class="font-display-bold text-lg leading-none text-cream">1990 — 2009</div>
+          <div class="font-mono text-[10px] tracking-wider uppercase text-cream/65 mt-1">SELECTED · KIT ARCHIVE</div>
+        </div>
+      </div>
     </div>
-    <div class="rt-hero-media">
+    <div class="rt-hero-media home-hero-media">
   <!-- ===== BANNER SLIDESHOW: dữ liệu từ bảng banner (admin: Quản lý banner), hiệu ứng ở js/lodi-slideshow.js ===== -->
   <c:choose>
   <c:when test="${not bannerLoi}">
@@ -122,6 +133,7 @@
     <div class="dots"><c:forEach var="b" items="${listBanner}" varStatus="st"><button type="button" class="${st.first ? 'on' : ''}" aria-label="Slide ${st.count}"></button></c:forEach></div>
     <div class="progress"><i></i></div>
     </c:if>
+    <div class="rt-hero-lookbook-stamp bg-cream/90 backdrop-blur-sm v-border rounded-full px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-wider text-ink">HANOI TERRACE · 35MM FILM</div>
   </section>
   </c:if>
   </c:when>
@@ -152,25 +164,40 @@
     <button type="button" class="arrow next" aria-label="Slide sau">&#10095;</button>
     <div class="dots"><button type="button" class="on" aria-label="Slide 1"></button><button type="button" aria-label="Slide 2"></button><button type="button" aria-label="Slide 3"></button><button type="button" aria-label="Slide 4"></button><button type="button" aria-label="Slide 5"></button></div>
     <div class="progress"><i></i></div>
+    <div class="rt-hero-lookbook-stamp bg-cream/90 backdrop-blur-sm v-border rounded-full px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-wider text-ink">HANOI TERRACE · 35MM FILM</div>
   </section>
   </c:otherwise>
   </c:choose>
-    <div class="rt-hero-caption"><span>Lookbook 006 / Matchday to everyday</span><span>LODI Sport &#8599;</span></div>
+    <div class="rt-hero-caption"><span>LOOKBOOK 006 / MATCHDAY TO EVERYDAY</span><span>01 — 04 &#8599;</span></div>
     </div>
   </section>
 
-  <%-- THÔNG BÁO FLASH SALE: hiện ngay đầu trang chủ khi có chương trình đang chạy; bấm vào để xem sản phẩm đang được trợ giá --%>
+  <%-- FLASH DROP dùng chương trình và thời gian thật từ hệ thống --%>
   <c:if test="${not empty flashCT}">
     <a class="flash-banner" href="${pageContext.request.contextPath}/flashsale?ma=${flashCT.maflash}">
-      <span class="fb-ico">&#9889;</span>
-      <span class="fb-text"><b>FLASH SALE ĐANG DIỄN RA</b> &mdash; <c:out value="${flashCT.tenchuongtrinh}"/> &middot; giảm đến ${flashMax > flashCT.phantram ? flashMax : flashCT.phantram}%</span>
-      <span class="fb-count" data-giay="${flashCT.conLaiGiay}">Kết thúc sau <b class="fb-h">00</b>:<b class="fb-m">00</b>:<b class="fb-s">00</b></span>
-      <span class="fb-go">Xem sản phẩm &rarr;</span>
+      <span class="fb-title">FLASH<br>DROP</span>
+      <span class="fb-text">
+        <b><c:out value="${flashCT.tenchuongtrinh}"/></b>
+        <small><c:if test="${not empty flashCT.mota}"><c:out value="${flashCT.mota}"/> · </c:if>Ưu đãi đang diễn ra · giảm đến ${flashMax > flashCT.phantram ? flashMax : flashCT.phantram}%</small>
+      </span>
+      <span class="fb-count" data-giay="${flashCT.conLaiGiay}">
+        <span class="fb-count-label">KẾT THÚC SAU</span>
+        <span class="fb-clock"><b class="fb-h">00</b><span aria-hidden="true">:</span><b class="fb-m">00</b><span aria-hidden="true">:</span><b class="fb-s">00</b></span>
+      </span>
+      <span class="fb-go">SĂN DROP NGAY &#8599;</span>
     </a>
   </c:if>
+  <c:if test="${not empty flashCT}">
+    <div class="home-flash-divider" aria-hidden="true"></div>
+  </c:if>
 
-
-  <div class="chips"><a href="${pageContext.request.contextPath}/nguoidungservlet">Premier League</a><a href="${pageContext.request.contextPath}/nguoidungservlet">La Liga</a><a href="${pageContext.request.contextPath}/nguoidungservlet">Serie A</a><a href="${pageContext.request.contextPath}/nguoidungservlet">Bundesliga</a><a href="${pageContext.request.contextPath}/nguoidungservlet">Ligue 1</a></div>
+  <nav class="chips home-collections" aria-label="Danh mục sản phẩm">
+    <a class="active" aria-current="page" href="${pageContext.request.contextPath}/nguoidungservlet">Tất cả</a>
+    <a href="${pageContext.request.contextPath}/nguoidungservlet">Áo CLB</a>
+    <a href="${pageContext.request.contextPath}/nguoidungservlet">Áo ĐTQG</a>
+    <a href="${pageContext.request.contextPath}/nguoidungservlet">Thập niên 90s</a>
+    <a href="${pageContext.request.contextPath}/nguoidungservlet">Thập niên 2000s</a>
+  </nav>
 
   <%-- ===== FLASH SALE: chương trình đang chạy (admin: Quản lý Flash Sale). Giá hiển thị là giá thật, giỏ hàng + thanh toán tính đúng giá này ===== --%>
   <c:if test="${not empty flashCT and not empty listFlash}">
@@ -212,8 +239,11 @@
 
   <%-- ===== TOP ÁO YÊU THÍCH: xếp hạng theo lượt yêu thích, quản lý ghim/ẩn ở menu "Top sản phẩm yêu thích" (luồng sản phẩm) ===== --%>
   <c:if test="${not empty listTopYT}">
-    <span id="topyeuthich"></span>
-    <h2 class="section-title">Top áo yêu thích<small>ĐƯỢC KHÁCH HÀNG CHẤM 5 SAO NHIỀU NHẤT</small></h2>
+    <section class="home-products-section home-favorites" id="topyeuthich">
+    <div class="home-section-head">
+      <h2 class="section-title"><span class="home-section-index">01 /</span> TOP ÁO YÊU THÍCH</h2>
+      <span class="home-section-note">ĐƯỢC CHỌN BỞI CỘNG ĐỒNG</span>
+    </div>
     <div class="grid">
       <c:forEach var="t" items="${listTopYT}" varStatus="st">
         <div class="card product-card ${t.trangthai=='0'?'disabled-card':''}">
@@ -244,10 +274,14 @@
         </div>
       </c:forEach>
     </div>
+    </section>
   </c:if>
 
-  <span id="sp"></span>
-  <h2 class="section-title">Sản phẩm bán chạy<small>BỘ SƯU TẬP 2026/27</small></h2>
+  <section class="home-products-section home-featured" id="sp">
+  <div class="home-section-head">
+    <h2 class="section-title"><span class="home-section-index">02 /</span> SẢN PHẨM NỔI BẬT</h2>
+    <a class="home-section-link" href="${pageContext.request.contextPath}/nguoidungservlet">XEM TẤT CẢ SẢN PHẨM &#8599;</a>
+  </div>
   <div class="grid">
     <c:forEach var="sp" items="${listNoiBat}">
       <c:set var="conHang" value="${sp.soluongsanpham > 0 and sp.trangthai == '1'}"/>
@@ -287,22 +321,32 @@
   <c:if test="${not empty listsp and fn:length(listsp) > 14}">
     <div class="more"><a href="${pageContext.request.contextPath}/nguoidungservlet" class="btn">Xem tất cả sản phẩm (${fn:length(listsp)})</a></div>
   </c:if>
+  </section>
+
   <%-- ===== BÀI VIẾT GIỚI THIỆU: bài admin chọn hiện ở trang chủ (admin: Quản lý bài đăng). Không có bài nào thì khối tự ẩn ===== --%>
   <%
       request.setAttribute("dsBaiDang", new modeldao.BaiDangDAO().getTrangChu(6));
-      request.setAttribute("bdTieuDe", "Bài viết giới thiệu");
-      request.setAttribute("bdPhu", "TIN TỨC & GIỚI THIỆU SẢN PHẨM");
+      request.setAttribute("bdTieuDe", "Chuyện khán đài");
+      request.setAttribute("bdPhu", "THE LODI JOURNAL");
       request.setAttribute("bdXemTatCa", Boolean.TRUE);
   %>
-  <jsp:include page="_baidang_khoi.jsp"/>
+  <c:if test="${not empty dsBaiDang}">
+    <div class="home-journal">
+      <jsp:include page="_baidang_khoi.jsp"/>
+    </div>
+  </c:if>
   <%-- ===== VIDEO GIỚI THIỆU: video admin chọn hiện ở đây (admin: Video giới thiệu). Không có video nào thì khối tự ẩn ===== --%>
   <%
       request.setAttribute("dsVideo", new modeldao.VideoGioiThieuDAO().getTrangChu(6));
-      request.setAttribute("vdTieuDe", "Video giới thiệu sản phẩm");
-      request.setAttribute("vdPhu", "XEM NHANH SẢN PHẨM");
+      request.setAttribute("vdTieuDe", "Bóng đá qua ống kính LODI");
+      request.setAttribute("vdPhu", "FILM ROOM");
       request.setAttribute("vdXemTatCa", Boolean.TRUE);
   %>
-  <jsp:include page="_video_khoi.jsp"/>
+  <c:if test="${not empty dsVideo}">
+    <div class="home-journal home-film-room">
+      <jsp:include page="_video_khoi.jsp"/>
+    </div>
+  </c:if>
 </main>
 
 <jsp:include page="_lodi_footer.jsp"/>

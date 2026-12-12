@@ -83,12 +83,10 @@
   </div>
   <nav><div class="container"><ul>
     <li><a href="${cp}/view/trangchu.jsp" class="${param.active == 'home' ? 'active' : ''}">Trang chủ</a></li>
-    <li><a href="${cp}/view/gioithieu.jsp" class="${param.active == 'gioithieu' ? 'active' : ''}">Giới thiệu</a></li>
     <li><a href="${cp}/nguoidungservlet" class="${param.active == 'sanpham' ? 'active' : ''}">Sản phẩm</a></li>
     <li><a href="${cp}/thietkeaoservlet" class="${param.active == 'thietke' ? 'active' : ''}">Mẫu in áo</a></li>
     <li><a href="${cp}/phukienservlet" class="${param.active == 'phukien' ? 'active' : ''}">Phụ kiện</a></li>
     <li><a href="${cp}/magiamgiaservlet" class="${param.active == 'khuyenmai' ? 'active' : ''}">Khuyến mãi</a></li>
-    <li><a href="${cp}/yeuthichservlet" class="${param.active == 'yeuthich' ? 'active' : ''}">Yêu thích</a></li>
     <li><a href="${cp}/thietkemauao" class="${param.active == 'thietkemau' ? 'active' : ''}">Thiết kế màu áo</a></li>
     <li><a href="${cp}/trangthaiservlet" class="${param.active == 'donhang' ? 'active' : ''}">Đơn hàng</a></li>
     <c:if test="${not empty sessionScope.user}">
@@ -96,7 +94,6 @@
     <li><a href="${cp}/doitraservlet" class="${param.active == 'doitra' ? 'active' : ''}">Đổi trả hàng</a></li>
     </c:if>
     <li><a href="${cp}/giohangservlet" class="${param.active == 'giohang' ? 'active' : ''}">Giỏ hàng</a></li>
-    <li><a href="${cp}/view/thongtinlienhe.jsp" class="${param.active == 'lienhe' ? 'active' : ''}">Liên hệ</a></li>
   </ul></div></nav>
 </header>
 <c:if test="${not empty sessionScope.user}"><script src="${cp}/js/lodi-hoso.js" defer></script><script src="${cp}/js/lodi-thongbao.js" defer></script></c:if>

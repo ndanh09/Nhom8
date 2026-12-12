@@ -1,0 +1,136 @@
+.lodi-login-body {
+  --auth-green: #162e21;
+  --auth-green-hover: #1f402e;
+  --auth-dark: #0e1f16;
+  --auth-cream: #f5f2eb;
+  --auth-paper: #faf8f3;
+  --auth-gold: #c89d3c;
+  --auth-gold-soft: rgba(200,157,60,.25);
+  --auth-text: #18221d;
+  --auth-muted: #5f6b64;
+  --auth-border: #e2ddd0;
+  background: var(--auth-cream);
+}
+
+.lodi-login-page { width: 100%; padding: 42px 20px 56px; }
+.lodi-login-shell {
+  width: min(1040px, 100%);
+  margin: 0 auto;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 4fr 6fr;
+  background: var(--auth-paper);
+  border: 1px solid var(--auth-border);
+  border-radius: 22px;
+  box-shadow: 0 24px 60px rgba(22,46,33,.08);
+}
+
+.lodi-login-story {
+  position: relative;
+  min-height: 636px;
+  padding: 38px 36px 36px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: #1b3829;
+  color: var(--auth-cream);
+}
+.lodi-login-pitch {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: linear-gradient(to right,rgba(232,226,198,.085) 1px,transparent 1px),linear-gradient(to bottom,rgba(232,226,198,.085) 1px,transparent 1px),linear-gradient(135deg,rgba(200,157,60,.055),transparent 48%,rgba(10,27,18,.13));
+  background-size: 36px 36px,36px 36px,100% 100%;
+}
+.lodi-login-pitch::before { content: ""; position: absolute; inset: 20px 18px; border: 1px solid rgba(232,226,198,.2); box-shadow: inset 0 0 0 8px rgba(232,226,198,.025); }
+.lodi-login-pitch::after { content: ""; position: absolute; inset: 31px 29px; background: linear-gradient(rgba(232,226,198,.19),rgba(232,226,198,.19)) center/1px 100% no-repeat,linear-gradient(rgba(232,226,198,.17),rgba(232,226,198,.17)) center/100% 1px no-repeat,radial-gradient(circle,transparent 0 48px,rgba(232,226,198,.19) 49px 50px,transparent 51px) center/100% 100% no-repeat,linear-gradient(rgba(232,226,198,.17),rgba(232,226,198,.17)) left center/14% 27% no-repeat,linear-gradient(rgba(232,226,198,.17),rgba(232,226,198,.17)) right center/14% 27% no-repeat; }
+.lodi-login-story-top,.lodi-login-pass { position: relative; z-index: 1; }
+.lodi-login-kicker { width: fit-content; margin-bottom: 24px; padding: 6px 12px; display: flex; align-items: center; gap: 8px; border: 1px solid var(--auth-gold-soft); border-radius: 999px; background: rgba(200,157,60,.14); color: var(--auth-gold); font-size: 10px; font-weight: 800; letter-spacing: .14em; }
+.lodi-login-kicker i { width: 6px; height: 6px; border-radius: 50%; background: var(--auth-gold); }
+.lodi-login-story h1 { margin: 0 0 16px; color: white; font: italic 900 46px/.98 'Barlow Condensed',Impact,sans-serif; letter-spacing: .01em; text-transform: uppercase; }
+.lodi-login-story h1 em { color: var(--auth-gold); font-style: inherit; }
+.lodi-login-story-top > p { max-width: 360px; margin: 0 0 26px; color: rgba(245,242,235,.86); font-size: 12px; line-height: 1.58; }
+.lodi-login-story ul { margin: 0; padding: 0; display: grid; gap: 14px; list-style: none; }
+.lodi-login-story li { display: flex; align-items: center; gap: 12px; color: rgba(245,242,235,.9); font-size: 12px; line-height: 1.4; }
+.lodi-login-story li > span { flex: 0 0 30px; width: 30px; height: 30px; display: grid; place-items: center; border: 1px solid rgba(200,157,60,.4); border-radius: 10px; background: rgba(200,157,60,.12); color: var(--auth-gold); font-size: 15px; font-weight: 800; }
+.lodi-login-story li > div { display: grid; gap: 3px; }
+.lodi-login-story li b { color: #fff; font-size: 11px; font-weight: 800; }
+.lodi-login-story li small { color: rgba(245,242,235,.7); font-size: 10px; line-height: 1.4; }
+.lodi-login-pass { position: relative; min-height: 109px; margin-top: 28px; padding: 13px 15px 11px; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; border: 1px solid rgba(200,157,60,.52); border-radius: 15px; background: rgba(13,34,23,.88); box-shadow: 0 12px 30px rgba(22,46,33,.25); transition: transform .3s ease,border-color .3s ease,box-shadow .3s ease; }
+.lodi-login-pass:hover { transform: translateY(-4px); border-color: rgba(200,157,60,.8); box-shadow: 0 18px 40px rgba(22,46,33,.35); }
+.lodi-login-pass-shimmer { position: absolute; z-index: 2; top: 0; left: -150%; width: 80%; height: 100%; pointer-events: none; background: linear-gradient(115deg,transparent 0%,rgba(200,157,60,.12) 35%,rgba(255,255,255,.32) 50%,rgba(200,157,60,.12) 65%,transparent 100%); transform: skewX(-20deg); }
+.lodi-login-pass:hover .lodi-login-pass-shimmer { animation: lodiLoginShimmer .85s cubic-bezier(.22,1,.36,1) forwards; }
+@keyframes lodiLoginShimmer { from { left: -150%; } to { left: 180%; } }
+.lodi-login-pass-content { position: relative; z-index: 1; min-height: 81px; display: flex; flex-direction: column; justify-content: space-between; }
+.lodi-pass-top,.lodi-pass-bottom { display: flex; align-items: center; justify-content: space-between; }
+.lodi-login-pass small { color: var(--auth-gold); font-size: 9px; font-weight: 800; letter-spacing: .16em; }
+.lodi-pass-top > span { padding: 3px 8px; border: 1px solid rgba(200,157,60,.48); border-radius: 4px; color: #e4c268; font-size: 8px; font-weight: 800; letter-spacing: .08em; }
+.lodi-login-pass > strong { color: white; font: italic 800 15px/1.1 'Barlow Condensed',Impact,sans-serif; }
+.lodi-pass-bottom { padding-top: 8px; border-top: 1px dashed rgba(245,242,235,.2); }
+.lodi-pass-bottom > span { color: #e4c268; font-size: 22px; line-height: 1; }
+
+.lodi-login-form-panel { min-width: 0; padding: 42px 48px; display: flex; flex-direction: column; justify-content: center; }
+.lodi-login-eyebrow { margin-bottom: 5px; color: var(--auth-gold); font-size: 10px; font-weight: 800; letter-spacing: .16em; }
+.lodi-login-form-panel h2 { margin: 0 0 7px; color: var(--auth-green); font: italic 900 36px/1.05 'Barlow Condensed',Impact,sans-serif; }
+.lodi-login-intro { margin: 0 0 16px; color: var(--auth-muted); font-size: 12px; line-height: 1.55; }
+.lodi-login-roles { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 9px; }
+.lodi-login-role { min-width: 0; min-height: 76px; padding: 10px; display: grid; grid-template-columns: 31px minmax(0,1fr) 15px; align-items: center; gap: 8px; text-align: left; border: 1px solid var(--auth-border); border-radius: 11px; background: #fffdfa; color: var(--auth-text); cursor: pointer; transition: border-color .2s,background .2s,box-shadow .2s; }
+.lodi-login-role:hover { border-color: rgba(200,157,60,.65); }
+.lodi-login-role.is-selected { border-color: var(--auth-gold); background: #f6f0df; box-shadow: 0 0 0 2px rgba(200,157,60,.12); }
+.lodi-role-icon { width: 30px; height: 30px; display: grid; place-items: center; border: 1px solid rgba(22,46,33,.14); border-radius: 8px; background: white; color: var(--auth-green); font-size: 17px; }
+.lodi-login-role > span:nth-child(2) { min-width: 0; display: grid; gap: 3px; }
+.lodi-login-role b { color: var(--auth-green); font-size: 11px; line-height: 1.25; }
+.lodi-login-role small { color: var(--auth-muted); font-size: 9px; line-height: 1.35; }
+.lodi-login-role > i { color: var(--auth-gold); font-size: 13px; font-style: normal; opacity: 0; }
+.lodi-login-role.is-selected > i { opacity: 1; }
+.lodi-login-mode-note { min-height: 30px; margin: 0 0 13px; color: var(--auth-muted); font-size: 10px; line-height: 1.5; }
+.lodi-login-alert { display: flex; align-items: flex-start; gap: 10px; margin: 0 0 13px; padding: 10px 12px; border-radius: 9px; font-size: 12px; }
+
+.lodi-login-form .field { margin: 0 0 14px; }
+.lodi-login-form .field > label,.lodi-login-label-row > label { display: block; margin: 0 0 6px; color: var(--auth-text); font-size: 11px; font-weight: 700; }
+.lodi-login-form .req { color: #b64035; }
+.lodi-login-label-row { margin-bottom: 6px; display: flex; align-items: center; justify-content: space-between; }
+.lodi-login-label-row > label { margin: 0; }
+.lodi-login-label-row > a { color: var(--auth-green); font-size: 10px; font-weight: 700; text-decoration: none; }
+.lodi-login-label-row > a:hover { color: #9d7627; text-decoration: underline; }
+.lodi-login-form .field > input,.lodi-login-form .pw-wrap input { width: 100%; height: 43px; padding: 0 13px; border: 1px solid #d9d5c9; border-radius: 9px; outline: none; background: var(--auth-cream); color: var(--auth-text); font: 12px 'Inter',Arial,sans-serif; box-shadow: none; }
+.lodi-login-form .field > input:focus,.lodi-login-form .pw-wrap input:focus { border-color: var(--auth-green); background: #fff; box-shadow: 0 0 0 3px rgba(200,157,60,.16); }
+.lodi-login-form .field > input::placeholder,.lodi-login-form .pw-wrap input::placeholder { color: #969c95; }
+.lodi-login-form .pw-wrap { position: relative; display: block; }
+.lodi-login-form .pw-wrap input { padding-right: 62px; }
+.lodi-login-form .pw-toggle { position: absolute; top: 50%; right: 9px; padding: 5px 7px; transform: translateY(-50%); border: 0; border-radius: 6px; background: transparent; color: var(--auth-green); font-size: 10px; font-weight: 700; cursor: pointer; }
+.lodi-login-form .pw-toggle:hover { background: rgba(22,46,33,.07); }
+.lodi-login-remember { margin: 0 0 15px; display: flex; align-items: center; gap: 8px; color: var(--auth-text); font-size: 11px; cursor: pointer; }
+.lodi-login-remember input { width: 15px; height: 15px; margin: 0; accent-color: var(--auth-green); }
+.lodi-login-submit { width: 100%; min-height: 46px; padding: 0 16px; display: flex; align-items: center; justify-content: center; gap: 9px; border: 0; border-radius: 9px; background: var(--auth-green); color: white; font-size: 11px; font-weight: 800; letter-spacing: .1em; cursor: pointer; transition: background .2s,transform .2s,box-shadow .2s; }
+.lodi-login-submit:hover { transform: translateY(-1px); background: var(--auth-green-hover); box-shadow: 0 8px 18px rgba(22,46,33,.18); }
+.lodi-login-routing { margin: 12px 0 0; color: #7a817b; font-size: 9px; line-height: 1.5; text-align: center; }
+.lodi-login-register { margin-top: 17px; padding-top: 14px; border-top: 1px solid var(--auth-border); color: var(--auth-muted); font-size: 11px; text-align: center; }
+.lodi-login-register a { margin-left: 3px; border-bottom: 1px solid var(--auth-gold); color: var(--auth-green); font-weight: 800; text-decoration: none; }
+.lodi-login-register a:hover { color: #9d7627; }
+
+@media (max-width: 900px) {
+  .lodi-login-page { padding: 28px 16px 42px; }
+  .lodi-login-shell { max-width: 560px; grid-template-columns: 1fr; }
+  .lodi-login-story { min-height: 0; padding: 30px 28px 24px; }
+  .lodi-login-story h1 { font-size: 38px; }
+  .lodi-login-story-top > p { margin-bottom: 18px; }
+  .lodi-login-story ul { gap: 9px; }
+  .lodi-login-pass { margin-top: 20px; }
+  .lodi-login-form-panel { padding: 32px 28px; }
+}
+@media (max-width: 440px) {
+  .lodi-login-page { padding: 18px 10px 30px; }
+  .lodi-login-shell { border-radius: 15px; }
+  .lodi-login-story { padding: 25px 20px 19px; }
+  .lodi-login-story h1 { font-size: 34px; }
+  .lodi-login-form-panel { padding: 26px 19px; }
+  .lodi-login-form-panel h2 { font-size: 31px; }
+  .lodi-login-roles { grid-template-columns: 1fr; }
+  .lodi-login-role { min-height: 62px; }
+}
+@media (hover: none), (prefers-reduced-motion: reduce) {
+  .lodi-login-pass:hover { transform: none; }
+  .lodi-login-pass:hover .lodi-login-pass-shimmer { animation: none; }
+}

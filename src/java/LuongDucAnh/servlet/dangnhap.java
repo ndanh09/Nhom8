@@ -89,6 +89,14 @@ NhanVienBanHangDAO nhanVienDAO = new NhanVienBanHangDAO();
         request.getRequestDispatcher("/view/dangnhap.jsp").forward(request, response);
     }
 
+    private void baoLoiSaiLoaiTaiKhoan(HttpServletRequest request, HttpServletResponse response,
+            boolean taiKhoanNoiBo) throws ServletException, IOException {
+        String loi = taiKhoanNoiBo
+                ? "Tài khoản này thuộc Admin/Quản lý. Hãy chọn đúng loại tài khoản rồi đăng nhập lại."
+                : "Tài khoản này thuộc Khách hàng. Hãy chọn đúng loại tài khoản rồi đăng nhập lại.";
+        baoLoi(request, response, loi);
+    }
+
     // So sánh mật khẩu an toàn với null (mật khẩu trong DB có thể NULL -> trước đây NPE/lỗi 500).
     private static boolean khopMatKhau(String trongDb, String nhap) {
         return trongDb != null && nhap != null && trongDb.equals(nhap);
@@ -100,6 +108,12 @@ NhanVienBanHangDAO nhanVienDAO = new NhanVienBanHangDAO();
         request.setCharacterEncoding("UTF-8");
         String email = request.getParameter("email");
         String matkhau = request.getParameter("matkhau");
+        String loginMode = request.getParameter("loginMode");
+
+        if (!"customer".equals(loginMode) && !"staff".equals(loginMode)) {
+            baoLoi(request, response, "Vui lòng chọn Khách hàng hoặc Admin / Quản lý trước khi đăng nhập.");
+            return;
+        }
 
         if (email == null || email.trim().isEmpty() || matkhau == null) {
             baoLoi(request, response, "Vui lòng nhập email và mật khẩu");
@@ -110,6 +124,10 @@ NhanVienBanHangDAO nhanVienDAO = new NhanVienBanHangDAO();
         // ----- Tài khoản quản trị cố định (hardcode): ADMIN hoặc QUANLY -----
         String vaiTroCoDinh = AdminGuard.vaiTroTaiKhoanCoDinh(email, matkhau);
         if (vaiTroCoDinh != null) {
+            if (!"staff".equals(loginMode)) {
+                baoLoiSaiLoaiTaiKhoan(request, response, true);
+                return;
+            }
             AdminGuard.moPhien(request, email, vaiTroCoDinh);
             response.sendRedirect(request.getContextPath() + AdminGuard.trangChu(vaiTroCoDinh));
             return;
@@ -118,7 +136,9 @@ NhanVienBanHangDAO nhanVienDAO = new NhanVienBanHangDAO();
         // ----- Kiểm tra admin trong DB (vai trò ADMIN) -----
         quantrivien qtv = qtvdao.findByEmail(email);
         if (qtv != null) {
-            if (DA_KHOA.equals(qtv.getTrangthai())) {
+            if (!"staff".equals(loginMode)) {
+                baoLoiSaiLoaiTaiKhoan(request, response, true);
+            } else if (DA_KHOA.equals(qtv.getTrangthai())) {
                 baoLoi(request, response, "Tài khoản đã bị khóa");
             } else if (khopMatKhau(qtv.getMatkhau(), matkhau)) {
                 AdminGuard.moPhien(request, email, AdminGuard.ADMIN);
@@ -131,13 +151,21 @@ NhanVienBanHangDAO nhanVienDAO = new NhanVienBanHangDAO();
 
         // Email của tài khoản quản trị cố định nhưng nhập sai mật khẩu
         if (AdminGuard.laEmailQuanTriCoDinh(email)) {
-            baoLoi(request, response, "Sai mật khẩu");
+            if (!"staff".equals(loginMode)) {
+                baoLoiSaiLoaiTaiKhoan(request, response, true);
+            } else {
+                baoLoi(request, response, "Sai mật khẩu");
+            }
             return;
         }
 
         // ----- 2 tài khoản người dùng cố định (hardcode) -----
         boolean fixedEmailExists = "khanh123@gmail.com".equals(email) || "danh123@gmail.com".equals(email);
         if (fixedEmailExists) {
+            if (!"customer".equals(loginMode)) {
+                baoLoiSaiLoaiTaiKhoan(request, response, false);
+                return;
+            }
             boolean isFixedUser = ("khanh123@gmail.com".equals(email) && "123".equals(matkhau))
                     || ("danh123@gmail.com".equals(email) && "123".equals(matkhau));
             if (isFixedUser) {
@@ -148,7 +176,7 @@ NhanVienBanHangDAO nhanVienDAO = new NhanVienBanHangDAO();
                     fixedUser.setEmail(email);
                 }
                 batDauPhienKhach(request, fixedUser);
-                response.sendRedirect(request.getContextPath() + "/nguoidungservlet");
+                response.sendRedirect(request.getContextPath() + "/view/trangchu.jsp");
             } else {
                 baoLoi(request, response, "Sai mật khẩu");
             }
@@ -160,6 +188,11 @@ NhanVienBanHangDAO nhanVienDAO = new NhanVienBanHangDAO();
 NhanVienBanHang nhanVien = nhanVienDAO.timTheoEmail(email);
 
 if (nhanVien != null) {
+
+    if (!"staff".equals(loginMode)) {
+        baoLoiSaiLoaiTaiKhoan(request, response, true);
+        return;
+    }
 
     if ("Khóa".equals(nhanVien.getTrangthai())) {
         baoLoi(request, response, "Tài khoản đã bị khóa");
@@ -199,6 +232,11 @@ if (userByEmail == null) {
     return;
 }
 
+if (!"customer".equals(loginMode)) {
+    baoLoiSaiLoaiTaiKhoan(request, response, false);
+    return;
+}
+
 if (DA_KHOA.equals(userByEmail.getTrangthai())) {
     // Khóa do đủ 3 lần cảnh cáo (báo cáo đánh giá vi phạm) thì nói rõ lý do; khóa thủ công vẫn giữ câu cũ.
     String lyDoKhoa = new TaiKhoanViPhamDAO().layThongBaoDangNhapBiKhoa(userByEmail.getEmail());
@@ -208,7 +246,7 @@ if (DA_KHOA.equals(userByEmail.getTrangthai())) {
 
 if (PasswordHash.matches(matkhau, userByEmail.getMatkhau())) {
     batDauPhienKhach(request, userByEmail);
-    response.sendRedirect(request.getContextPath() + "/nguoidungservlet");
+    response.sendRedirect(request.getContextPath() + "/view/trangchu.jsp");
 } else {
     baoLoi(request, response, "Sai mật khẩu");
 }

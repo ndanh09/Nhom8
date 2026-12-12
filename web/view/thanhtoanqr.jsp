@@ -38,8 +38,9 @@
   .pay-back { text-align:center; margin-top:18px; }
   @media (max-width:720px) { .pay-grid { grid-template-columns:1fr; } }
 </style>
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/lodi-customer-checkout.css">
 </head>
-<body>
+<body class="customer-qr-page">
 <jsp:include page="_lodi_header.jsp"><jsp:param name="active" value="donhang"/></jsp:include>
 <main class="container"><div class="form-box pay-box">
   <h2>Thanh toán chuyển khoản</h2>

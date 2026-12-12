@@ -1,23 +1,8 @@
 :root {
-  --lodi-menu-ease: cubic-bezier(.16, 1, .3, 1);
+  --lodi-menu-ease: cubic-bezier(.2, .75, .25, 1);
 }
 
-header nav {
-  display: none !important;
-}
-
-#lodi-page-stage {
-  perspective: 1600px;
-  overflow-x: clip;
-}
-
-#lodi-page-viewport {
-  transform-origin: left center;
-  transition: transform .75s var(--lodi-menu-ease), border-radius .75s var(--lodi-menu-ease),
-              box-shadow .75s var(--lodi-menu-ease), filter .75s ease;
-  will-change: transform;
-  background: var(--bg);
-}
+header nav { display: none !important; }
 
 .lodi-3d-toggle {
   min-width: 82px;
@@ -34,187 +19,183 @@ header nav {
   cursor: pointer;
   transition: background .25s, color .25s, border-color .25s;
 }
+.lodi-3d-toggle:hover { background: var(--gold); color: var(--ink); }
+.lodi-3d-toggle-label { font-size: 11px; font-weight: 800; letter-spacing: 1.5px; }
+.lodi-3d-hamburger { width: 22px; height: 16px; display: flex; flex-direction: column; justify-content: space-between; }
+.lodi-3d-hamburger i { width: 22px; height: 2px; display: block; background: currentColor; transition: transform .3s var(--lodi-menu-ease), opacity .2s; transform-origin: center; }
+.lodi-3d-toggle.is-open .lodi-3d-hamburger i:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.lodi-3d-toggle.is-open .lodi-3d-hamburger i:nth-child(2) { opacity: 0; }
+.lodi-3d-toggle.is-open .lodi-3d-hamburger i:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
 
-.lodi-3d-toggle:hover {
-  background: var(--gold);
-  color: var(--ink);
-}
-
-.lodi-3d-toggle-label {
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 1.5px;
-}
-
-.lodi-3d-hamburger {
-  width: 22px;
-  height: 16px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-}
-
-.lodi-3d-hamburger i {
-  width: 22px;
-  height: 2px;
-  display: block;
-  background: currentColor;
-  transition: transform .45s var(--lodi-menu-ease), opacity .25s, width .45s var(--lodi-menu-ease);
-  transform-origin: center;
-}
-
-.lodi-3d-toggle.is-open .lodi-3d-hamburger i:nth-child(1) {
-  transform: translateY(7px) rotate(45deg);
-}
-
-.lodi-3d-toggle.is-open .lodi-3d-hamburger i:nth-child(2) {
-  opacity: 0;
-  transform: scaleX(0);
-}
-
-.lodi-3d-toggle.is-open .lodi-3d-hamburger i:nth-child(3) {
-  transform: translateY(-7px) rotate(-45deg);
-}
-
-.lodi-3d-menu {
+.lodi-3d-backdrop {
   position: fixed;
-  z-index: 9;
-  inset: 0 0 0 auto;
-  width: 440px;
-  padding: 112px 48px 36px;
-  background: #111114;
-  color: #fff;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  overflow-y: auto;
-  box-shadow: -20px 0 60px rgba(0, 0, 0, .18);
+  z-index: 10020;
+  inset: 0;
+  background: rgba(9, 20, 15, .66);
   opacity: 0;
-  transform: translateX(50px);
-  pointer-events: none;
-  transition: opacity .7s var(--lodi-menu-ease), transform .7s var(--lodi-menu-ease);
+  visibility: hidden;
+  transition: opacity .28s ease, visibility .28s ease;
 }
-
-.lodi-3d-status {
-  color: var(--gold-light);
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 2.2px;
-  text-transform: uppercase;
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-}
-
-.lodi-3d-status i {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--gold);
-  box-shadow: 0 0 14px rgba(201,162,39, .9);
-}
-
-.lodi-3d-links {
+.lodi-3d-menu {
+  --drawer-edge: left;
+  position: fixed;
+  z-index: 10021;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: min(410px, 91vw);
+  box-sizing: border-box;
+  padding: 30px 32px 24px;
+  background: repeating-linear-gradient(90deg, rgba(255,255,255,.025) 0 28px, transparent 28px 56px), linear-gradient(135deg, #183528, #122c21 58%, #1c392a);
+  color: #f4f0e6;
   display: flex;
   flex-direction: column;
-  margin: auto 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  box-shadow: 16px 0 50px rgba(0,0,0,.26);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateX(-105%);
+  transition: transform .42s var(--lodi-menu-ease), opacity .25s ease, visibility .25s ease;
 }
+.lodi-3d-menu[data-side="right"] { left: auto; right: 0; box-shadow: -16px 0 50px rgba(0,0,0,.26); transform: translateX(105%); }
+#lodi3dMenu { background: repeating-linear-gradient(90deg, rgba(255,255,255,.025) 0 28px, transparent 28px 56px), linear-gradient(135deg, #183528, #122c21 58%, #1c392a) !important; }
+#lodi3dMenu[data-side="right"] { left: auto; right: 0; }
+.lodi-3d-menu-head { min-height: 80px; display: flex; align-items: flex-start; justify-content: space-between; border-bottom: 1px solid rgba(238,222,178,.2); }
+#lodi3dMenu .lodi-3d-menu-head { position: relative; inset: auto; height: auto; min-height: 80px; overflow: visible; background: none; background-image: none; }
+#lodi3dMenu .lodi-3d-menu-head::before, #lodi3dMenu .lodi-3d-menu-head::after { content: none; animation: none; }
+.lodi-drawer-brand { display: flex; flex-direction: column; text-decoration: none; color: inherit; }
+.lodi-drawer-brand strong { font-family: var(--font-display, Impact, sans-serif); font-size: 32px; line-height: 1; font-style: italic; letter-spacing: -.4px; }
+.lodi-drawer-brand sup { color: #c89d3c; font: 700 10px/1 sans-serif; vertical-align: top; margin-left: 2px; }
+.lodi-drawer-brand span { margin-top: 8px; color: #c89d3c; font-size: 10px; font-weight: 800; letter-spacing: 2px; }
+.lodi-drawer-close { width: 40px; height: 40px; margin-top: 1px; border: 1px solid rgba(238,222,178,.34); border-radius: 50%; background: rgba(9,24,17,.45); color: #f4f0e6; font: 300 28px/1 sans-serif; cursor: pointer; transition: background .2s, color .2s; }
+.lodi-drawer-close:hover { background: #c89d3c; color: #17271e; }
 
-.lodi-3d-links a {
-  display: flex;
-  align-items: baseline;
-  gap: 16px;
-  padding: 8px 0;
-  color: #c7c4ba;
-  border-bottom: 1px solid rgba(255, 255, 255, .055);
-  transition: color .25s, transform .25s;
+.lodi-menu-direction { min-height: 44px; margin: 16px 0 20px; padding: 5px 8px 5px 12px; display: flex; align-items: center; justify-content: flex-end; gap: 6px; border: 1px solid rgba(238,222,178,.13); border-radius: 12px; background: rgba(5,20,13,.28); }
+.lodi-menu-direction > span { margin-right: auto; color: rgba(244,240,230,.66); font-size: 11px; font-weight: 700; }
+.lodi-menu-direction button { min-width: 44px; padding: 6px 10px; border: 0; border-radius: 9px; background: transparent; color: #d6d2c8; font-size: 12px; font-weight: 800; cursor: pointer; }
+.lodi-menu-direction button[aria-pressed="true"] { background: #c89d3c; color: #17271e; }
+
+.lodi-3d-links { display: flex; flex-direction: column; gap: 2px; margin: 0; }
+.lodi-3d-links a { min-height: 62px; box-sizing: border-box; display: grid; grid-template-columns: 28px minmax(0,1fr) auto; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid transparent; border-bottom-color: rgba(255,255,255,.07); border-radius: 0; color: #d4d1c7; text-decoration: none; transition: color .2s, background .2s, border-color .2s, padding .2s; }
+.lodi-3d-links a > span { color: #c89d3c; font: 700 12px/1 monospace; letter-spacing: .5px; }
+.lodi-3d-links a b { font-family: var(--font-display, Impact, sans-serif); font-size: 25px; line-height: 1.17; font-weight: 800; text-transform: uppercase; }
+.lodi-3d-links a > i { color: #c89d3c; font: 800 11px/1 monospace; font-style: normal; }
+.lodi-3d-links a:hover, .lodi-3d-links a.active { padding-left: 16px; border-color: rgba(200,157,60,.48); border-radius: 14px; background: rgba(200,157,60,.09); color: #fff; }
+
+.lodi-3d-menu-foot { margin-top: auto; padding-top: 22px; border-top: 1px solid rgba(238,222,178,.2); }
+.lodi-drawer-member { min-height: 72px; box-sizing: border-box; display: flex; align-items: center; gap: 11px; padding: 9px 10px; border: 1px solid rgba(200,157,60,.5); border-radius: 16px; background: rgba(8,31,21,.58); color: #f4f0e6; text-decoration: none; }
+.lodi-drawer-member img, .lodi-drawer-avatar { flex: 0 0 42px; width: 42px; height: 42px; object-fit: cover; border: 2px solid #c89d3c; border-radius: 50%; }
+.lodi-drawer-avatar { display: grid; place-items: center; color: #c89d3c; font-size: 24px; }
+.lodi-drawer-member > span:not(.lodi-drawer-avatar) { min-width: 0; display: flex; flex: 1; flex-direction: column; gap: 4px; }
+.lodi-drawer-member small { color: #c89d3c; font-size: 9px; font-weight: 900; letter-spacing: 1.5px; }
+.lodi-drawer-member b { overflow: hidden; color: #f4f0e6; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+.lodi-drawer-member > strong { flex: 0 0 auto; padding: 8px 10px; border-radius: 10px; background: #c89d3c; color: #17271e; font-size: 11px; }
+.lodi-drawer-footnote { display: flex; align-items: center; justify-content: space-between; margin-top: 14px; color: rgba(244,240,230,.62); font-size: 10px; font-weight: 800; letter-spacing: 1.3px; }
+.lodi-drawer-footnote i { color: #c89d3c; font-style: normal; }
+
+body.lodi-3d-open { overflow: hidden; }
+body.lodi-3d-open .lodi-3d-backdrop { opacity: 1; visibility: visible; }
+body.lodi-3d-open .lodi-3d-menu { opacity: 1; visibility: visible; pointer-events: auto; transform: translateX(0); }
+body.lodi-3d-open #lodi3dMenu[data-side="right"] { transform: translateX(0); }
+body.lodi-3d-open .lodi-3d-toggle { position: relative; z-index: 10022; }
+
+@media (max-width: 600px) {
+  .lodi-3d-menu { width: min(390px, 92vw); padding: 24px 22px 20px; }
+  .lodi-drawer-brand strong { font-size: 29px; }
+  .lodi-3d-links a { min-height: 58px; }
+  .lodi-3d-links a b { font-size: 22px; }
 }
-
-.lodi-3d-links a span {
-  color: var(--gold);
-  font-size: 11px;
-  font-family: monospace;
-}
-
-.lodi-3d-links a b {
-  font-size: 26px;
-  line-height: 1.35;
-  letter-spacing: .2px;
-}
-
-.lodi-3d-links a:hover,
-.lodi-3d-links a.active {
-  color: #fff;
-  transform: translateX(8px);
-}
-
-.lodi-3d-menu-foot {
-  display: flex;
-  gap: 18px;
-  padding-top: 18px;
-  border-top: 1px solid rgba(255, 255, 255, .08);
-}
-
-.lodi-3d-menu-foot a {
-  color: #a8a69f;
-  font-size: 13px;
-}
-
-.lodi-3d-menu-foot a:hover {
-  color: var(--gold);
-}
-
-body.lodi-3d-open {
-  overflow: hidden;
-}
-
-body.lodi-3d-open #lodi-page-viewport {
-  transform: translateX(-34%) rotateY(22deg) scale(.82);
-  border-radius: 0;
-  box-shadow: 0 35px 80px -15px rgba(0, 0, 0, .65);
-  filter: brightness(.85);
-  cursor: pointer;
-}
-
-body.lodi-3d-open .lodi-3d-menu {
-  opacity: 1;
-  transform: translateX(0);
-  pointer-events: auto;
-}
-
 @media (max-width: 800px) {
-  header .top {
-    gap: 8px;
-  }
-
-  .lodi-3d-toggle {
-    order: 3;
-    min-width: 52px;
-    width: 52px;
-  }
-
-  .lodi-3d-toggle-label {
-    display: none;
-  }
-
-  .lodi-3d-menu {
-    width: min(78vw, 320px);
-    padding: 92px 26px 24px;
-  }
-
-  .lodi-3d-links a b {
-    font-size: 21px;
-  }
-
-  body.lodi-3d-open #lodi-page-viewport {
-    transform: translateX(-62%) rotateY(26deg) scale(.76);
-  }
+  header .top { gap: 8px; }
+  .lodi-3d-toggle { order: 3; min-width: 52px; width: 52px; }
+  .lodi-3d-toggle-label { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lodi-3d-menu, .lodi-3d-backdrop, .lodi-3d-hamburger i { transition-duration: .01ms; }
 }
 
+/* Drawer presentation matching the supplied LODI menu sample. */
+#lodi-template-root .lodi-menu-trigger {
+  min-width: 0;
+  width: auto;
+  height: auto;
+  padding: 9px 16px;
+  gap: 10px;
+  border: 1px solid rgba(200,157,60,.35);
+  border-radius: 999px;
+  background: #162e21;
+  color: #f5f2eb;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .14em;
+}
+#lodi-template-root .lodi-menu-trigger:hover { background: #1f3f2e; border-color: #c89d3c; color: #f5f2eb; }
+#lodi-template-root .lodi-hamburger { width: 16px; height: auto; gap: 4px; }
+#lodi-template-root .lodi-hamburger span { display: block; width: 100%; height: 1.5px; background: #c89d3c; transition: transform .25s ease; }
+#lodi-template-root .lodi-menu-trigger:hover .lodi-hamburger span:last-child { transform: translateX(3px); }
+#lodi-template-root .lodi-menu-trigger.is-open .lodi-hamburger span:first-child { transform: translateY(2.75px) rotate(45deg); }
+#lodi-template-root .lodi-menu-trigger.is-open .lodi-hamburger span:last-child { transform: translateY(-2.75px) rotate(-45deg); }
+
+.lodi-drawer-backdrop { background: rgba(11,24,17,.6); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+#lodi3dMenu.lodi-drawer {
+  right: 0;
+  left: auto;
+  width: min(400px, 88vw);
+  height: 100dvh;
+  padding: 28px;
+  justify-content: space-between;
+  border: 0;
+  border-left: 1px solid rgba(200,157,60,.25);
+  background: #162e21 radial-gradient(rgba(200,157,60,.08) 1px, transparent 1px) 0 0 / 20px 20px repeat !important;
+  transform: translateX(100%);
+  transition: transform .4s cubic-bezier(.22,1,.36,1), opacity .25s ease, visibility .25s ease;
+}
+#lodi3dMenu.lodi-drawer[data-side="left"] { right: auto; left: 0; border-left: 0; border-right: 1px solid rgba(200,157,60,.25); transform: translateX(-100%); box-shadow: 16px 0 50px rgba(0,0,0,.26); }
+body.lodi-3d-open #lodi3dMenu.lodi-drawer,
+body.lodi-3d-open #lodi3dMenu.lodi-drawer[data-side="left"],
+body.lodi-3d-open #lodi3dMenu.lodi-drawer[data-side="right"] { transform: translateX(0); }
+#lodi3dMenu .lodi-drawer-header { min-height: 0; padding-bottom: 18px; align-items: center; border-bottom: 1px solid rgba(245,242,235,.12); }
+#lodi3dMenu .lodi-drawer-brand strong { font-size: 22px; letter-spacing: .04em; }
+#lodi3dMenu .lodi-drawer-brand span { margin-top: 3px; font-size: 10px; letter-spacing: .18em; }
+#lodi3dMenu .lodi-drawer-close { width: 36px; height: 36px; border: 1px solid rgba(245,242,235,.2); background: transparent; font-size: 14px; }
+#lodi3dMenu .lodi-drawer-close:hover { border-color: #c89d3c; background: #c89d3c; color: #162e21; transform: rotate(90deg); }
+#lodi3dMenu .lodi-menu-direction { margin: 16px 0 8px; }
+#lodi3dMenu .lodi-drawer-nav { gap: 4px; margin: auto 0; }
+#lodi3dMenu .lodi-drawer-link {
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 10px;
+  border: 0;
+  border-bottom: 1px solid rgba(245,242,235,.08);
+  border-radius: 0;
+  background: transparent;
+  color: rgba(245,242,235,.8);
+  opacity: 0;
+  transform: translateX(24px);
+  transition: color .25s ease, transform .35s cubic-bezier(.22,1,.36,1), opacity .3s ease, background .2s ease;
+}
+body.lodi-3d-open #lodi3dMenu .lodi-drawer-link { opacity: 1; transform: translateX(0); transition-delay: calc(var(--i) * .05s); }
+#lodi3dMenu .lodi-drawer-link:hover, #lodi3dMenu .lodi-drawer-link.active { padding-left: 18px; border-color: rgba(200,157,60,.4); border-radius: 12px; background: rgba(200,157,60,.07); color: #fff; }
+#lodi3dMenu .lodi-link-num { flex: 0 0 16px; font: 700 11px/1 'JetBrains Mono', monospace; color: #c89d3c; letter-spacing: .1em; }
+#lodi3dMenu .lodi-link-label { flex: 1; font-family: var(--rt-display, 'Barlow Condensed', Impact, sans-serif); font-size: 18px; font-weight: 800; font-style: normal; letter-spacing: .04em; }
+#lodi3dMenu .lodi-link-arrow { color: #c89d3c; font-size: 15px; opacity: .6; transition: transform .25s ease, opacity .25s ease; }
+#lodi3dMenu .lodi-drawer-link:hover .lodi-link-arrow { opacity: 1; transform: translate(3px,-3px); }
+#lodi3dMenu .lodi-link-badge { margin-left: auto; padding: 3px 8px; border: 0; border-radius: 999px; background: #c89d3c; color: #162e21; font-size: 10px; font-weight: 800; letter-spacing: .08em; }
+#lodi3dMenu .lodi-drawer-footer { padding-top: 16px; border-top: 1px solid rgba(245,242,235,.12); }
+#lodi3dMenu .lodi-drawer-member { min-height: 0; gap: 0; margin-bottom: 14px; padding: 14px 16px; border: 1px solid rgba(200,157,60,.3); border-radius: 12px; background: rgba(245,242,235,.06); }
+#lodi3dMenu .lodi-drawer-member img, #lodi3dMenu .lodi-drawer-member .lodi-drawer-avatar { display: none; }
+#lodi3dMenu .lodi-drawer-member > span:not(.lodi-drawer-avatar) { gap: 2px; }
+#lodi3dMenu .lodi-drawer-member small { font-size: 10px; letter-spacing: .14em; }
+#lodi3dMenu .lodi-drawer-member b { margin-top: 2px; font-size: 14px; }
+#lodi3dMenu .lodi-drawer-member > strong { padding: 7px 12px; border-radius: 8px; font-size: 12px; }
+#lodi3dMenu .lodi-drawer-footnote { margin-top: 0; font-size: 10px; letter-spacing: .14em; }
+@media (max-width: 800px) {
+  #lodi-template-root .lodi-menu-trigger { min-width: 52px; width: 52px; padding: 9px 16px; }
+}
 @media (prefers-reduced-motion: reduce) {
-  #lodi-page-viewport,
-  .lodi-3d-menu,
-  .lodi-3d-hamburger i {
-    transition-duration: .01ms;
-  }
+  body.lodi-3d-open #lodi3dMenu .lodi-drawer-link { transition-delay: 0s; }
 }

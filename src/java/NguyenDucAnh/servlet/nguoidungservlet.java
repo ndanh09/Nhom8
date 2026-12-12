@@ -153,6 +153,7 @@ public class nguoidungservlet extends HttpServlet {
         ArrayList<nguoidung> listsp = gomTheoTenSanPham(dao.sp());
 
         request.setAttribute("listsp", listsp);
+        request.setAttribute("topYeuThich", new YeuThichDAO().layTopHienThi());
 
         // Số lượng sản phẩm trong giỏ hàng, để badge giỏ hàng ở header luôn
         // hiển thị đúng số thật, đồng bộ với các trang khác.

@@ -1,0 +1,2500 @@
+body:has(#lodi-template-root) {
+  min-height: 100vh;
+  overflow-x: hidden;
+  background: #F5F2EB;
+  color: #1E2622;
+  font-family: 'Inter', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+#lodi-template-root {
+  display: flex;
+  min-height: 100vh;
+  flex-direction: column;
+  background: #F5F2EB;
+  color: #1E2622;
+  font: 16px/1.5 'Inter', sans-serif;
+}
+
+#lodi-template-root.lodi-page-enter {
+  animation: lodiPageEnter .24s ease-out both;
+}
+
+#lodi-template-root.lodi-page-leave {
+  opacity: 0;
+  transform: translateY(5px);
+  transition: opacity .14s ease, transform .14s ease;
+}
+
+@keyframes lodiPageEnter {
+  from { opacity: .65; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+#lodi-template-root .lodi-content-frame-view {
+  display: block;
+  width: 100%;
+  min-height: 70vh;
+  border: 0;
+  background: #F5F2EB;
+}
+
+body.lodi-content-frame,
+body.lodi-content-frame #lodi-template-root {
+  min-height: 0 !important;
+  height: auto !important;
+  overflow-x: hidden;
+}
+
+body.lodi-content-frame #lodi-template-root > .lodi-template-ticker,
+body.lodi-content-frame #lodi-template-root > .lodi-template-mobile-nav,
+body.lodi-content-frame #lodi-template-root > .lodi-template-meta,
+body.lodi-content-frame #lodi-template-root > #lodi3dMenu,
+body.lodi-content-frame #lodi-page-viewport > header,
+body.lodi-content-frame #lodi-page-viewport > footer {
+  display: none !important;
+}
+
+body.lodi-content-frame #lodi-page-stage,
+body.lodi-content-frame #lodi-page-viewport {
+  min-height: 0;
+  overflow: visible;
+  perspective: none;
+  transform: none !important;
+  filter: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #lodi-template-root.lodi-page-enter,
+  #lodi-template-root.lodi-page-leave {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+#lodi-template-root :is(button, input, select, textarea) {
+  font-family: inherit;
+}
+
+#lodi-template-root .v-border {
+  border: 1px solid rgba(35, 66, 52, .20);
+}
+
+#lodi-template-root .v-border-strong {
+  border: 1px solid rgba(35, 66, 52, .42);
+}
+
+#lodi-template-root .v-border-b {
+  border-bottom: 1px solid rgba(35, 66, 52, .16);
+}
+
+#lodi-template-root .v-border-t {
+  border-top: 1px solid rgba(35, 66, 52, .16);
+}
+
+#lodi-template-root .v-border-r {
+  border-right: 1px solid rgba(35, 66, 52, .16);
+}
+
+#lodi-template-root .v-card {
+  border: 1px solid rgba(35, 66, 52, .18);
+  border-radius: 10px;
+  background: #FAF8F4;
+  box-shadow: 0 2px 10px rgba(30, 38, 34, .035);
+}
+
+#lodi-template-root .v-card-parchment {
+  border: 1px solid rgba(35, 66, 52, .16);
+  border-radius: 10px;
+  background: #EDE8DD;
+}
+
+#lodi-template-root .v-btn {
+  border-radius: 7px;
+  transition: all .2s cubic-bezier(.22, 1, .36, 1);
+}
+
+#lodi-template-root .v-btn:active {
+  transform: scale(.985);
+}
+
+#lodi-template-root .v-input {
+  border: 1px solid rgba(35, 66, 52, .24);
+  border-radius: 7px;
+  background: #FAF8F4;
+  transition: border-color .2s ease, box-shadow .2s ease, background-color .2s ease;
+}
+
+#lodi-template-root .v-input:focus {
+  outline: none;
+  border-color: #234234;
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(35, 66, 52, .10);
+}
+
+#lodi-template-root .v-badge {
+  border-radius: 999px;
+}
+
+#lodi-template-root .font-display-italic {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-style: italic;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: -.01em;
+}
+
+#lodi-template-root .font-display-bold {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: -.01em;
+}
+
+#lodi-template-root :is(input[type="checkbox"], input[type="radio"]) {
+  accent-color: #234234;
+  cursor: pointer;
+}
+
+#lodi-template-root ::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+#lodi-template-root ::-webkit-scrollbar-track {
+  background: #F5F2EB;
+}
+
+#lodi-template-root ::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgba(35, 66, 52, .32);
+}
+
+#lodi-template-root ::-webkit-scrollbar-thumb:hover {
+  background: #234234;
+}
+
+#lodi-template-root .lodi-template-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  border-bottom: 1px solid rgba(35, 66, 52, .16);
+  background: rgba(245, 242, 235, .95);
+  backdrop-filter: blur(4px);
+}
+
+#lodi-template-root .lodi-template-header nav[aria-label="Điều hướng khách hàng"] {
+  display: none !important;
+  background: transparent !important;
+  border: 0 !important;
+}
+
+#lodi-template-root .lodi-template-header > div:first-of-type > nav[aria-label="Điều hướng khách hàng"] {
+  display: none !important;
+}
+
+#lodi-template-root .lodi-template-mobile-nav nav {
+  display: flex !important;
+  background: transparent !important;
+  border: 0 !important;
+}
+
+#lodi-template-root .lodi-template-header nav[aria-label="Điều hướng khách hàng"] a,
+#lodi-template-root .lodi-template-mobile-nav nav a {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 0;
+  border-bottom: 2px solid transparent;
+  color: #5E6862;
+  font-size: 13.5px;
+  font-weight: 500;
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: nowrap;
+  transition: color .18s ease, border-color .18s ease;
+}
+
+#lodi-template-root .lodi-template-header nav[aria-label="Điều hướng khách hàng"] a.font-semibold {
+  border-bottom-color: #234234;
+  color: #234234;
+}
+
+#lodi-template-root .lodi-template-header nav[aria-label="Điều hướng khách hàng"] a:hover,
+#lodi-template-root .lodi-template-mobile-nav nav a:hover {
+  color: #234234;
+}
+
+#lodi-template-root .lodi-template-mobile-nav nav a.is-active {
+  border-bottom-color: #234234;
+  color: #234234;
+  font-weight: 600;
+}
+
+#lodi-template-root .lodi-template-footer nav {
+  border: 0;
+  background: transparent;
+}
+
+#lodi-template-root .lodi-template-footer nav a {
+  display: inline-flex;
+  padding: 0;
+  border: 0;
+  color: rgba(245, 242, 235, .85);
+  font-size: 13px;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+#lodi-template-root .lodi-template-search {
+  display: flex;
+  position: relative;
+  flex: 0 1 400px;
+  width: 400px;
+  max-width: min(34vw, 400px);
+  min-width: 250px;
+  gap: 4px;
+  margin: 0;
+  padding: 4px;
+  border: 0;
+  border-radius: 17px;
+  background: transparent;
+}
+
+#lodi-template-root .lodi-template-search input {
+  flex: 1 1 auto;
+  width: 0;
+  min-width: 0;
+  padding: 8px 13px;
+  border: 0;
+  border-radius: 13px;
+  background: transparent;
+  color: #1E2622;
+  font: 400 13px/1.4 'Inter', sans-serif;
+}
+
+#lodi-template-root .lodi-template-search button {
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 12px;
+  background: #162E21;
+  color: #F5F2EB;
+  font: 600 13px/1.4 'Inter', sans-serif;
+  white-space: nowrap;
+}
+
+#lodi-template-root .lodi-template-search button:hover {
+  background: #234234;
+  color: #F5F2EB;
+}
+
+#lodi-template-root .lodi-template-search button::after {
+  content: ' ↗';
+}
+
+#lodi-template-root #searchResult {
+  top: calc(100% + 4px);
+  right: 0;
+  left: 0;
+  z-index: 60;
+  border: 1px solid rgba(35, 66, 52, .2);
+  border-radius: 7px;
+  background: #FAF8F4;
+  box-shadow: 0 8px 24px rgba(30, 38, 34, .12);
+}
+
+#lodi-template-root .lodi-template-mobile-nav {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+#lodi-template-root .lodi-template-mobile-nav.lg\:hidden {
+  display: flex !important;
+}
+
+#lodi-template-root .lodi-template-mobile-nav nav {
+  width: min(1380px, calc(100% - 48px));
+  margin: 0 auto;
+  justify-content: center;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  column-gap: 22px;
+}
+
+#lodi-template-root .lodi-template-cart {
+  display: inline-flex;
+  min-height: 38px;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 14px;
+  border: 1px solid #234234;
+  border-radius: 7px;
+  background: #234234;
+  color: #F5F2EB;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+#lodi-template-root .lodi-template-cart:hover {
+  background: #193126;
+  color: #fff;
+}
+
+#lodi-template-root .lodi-template-mobile-nav .lodi-3d-toggle {
+  display: none;
+}
+
+#lodi-template-root .lodi-template-header .lodi-3d-toggle {
+  display: inline-flex !important;
+  width: 38px;
+  min-width: 38px;
+  height: 38px;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  border: 1px solid rgba(35, 66, 52, .2);
+  border-radius: 7px;
+  background: rgba(237, 232, 221, .6);
+  color: #234234;
+}
+
+#lodi-template-root .lodi-template-header .lodi-3d-toggle-label {
+  display: none;
+}
+
+#lodi-template-root .lodi-template-header .lodi-3d-toggle .lodi-3d-hamburger,
+#lodi-template-root .lodi-template-header .lodi-3d-toggle .lodi-3d-hamburger i {
+  width: 18px;
+}
+
+#lodi-template-root .lodi-template-header .lodi-3d-toggle .lodi-3d-hamburger {
+  height: 14px;
+}
+
+#lodi-template-root .lodi-template-meta {
+  border-bottom: 1px solid rgba(35, 66, 52, .16);
+  background: rgba(237, 232, 221, .45);
+}
+
+#lodi-template-root .lodi-template-meta-inner {
+  display: flex;
+  justify-content: space-between;
+  width: min(1380px, calc(100% - 48px));
+  margin: 0 auto;
+  padding: 5px 0;
+  color: #5E6862;
+  font: 400 10px/1.5 'JetBrains Mono', monospace;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+#lodi-template-root .lodi-template-ticker {
+  padding: 8px 16px;
+  background: #234234;
+  color: rgba(245, 242, 235, .95);
+  font: 500 11px/1.5 'JetBrains Mono', monospace;
+  letter-spacing: .12em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+#lodi-template-root .lodi-template-footer {
+  margin-top: auto;
+  padding: 40px 0;
+  background-color: #142B20;
+  background-image: linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.018) 1px,transparent 1px);
+  background-size: 54px 54px;
+  color: #F5F2EB;
+}
+
+#lodi-template-root .lodi-footer-marquee {
+  height: 40px;
+  margin: -40px 0 32px;
+  overflow: hidden;
+  border-top: 1px solid rgba(200, 157, 60, .25);
+  border-bottom: 1px solid rgba(200, 157, 60, .25);
+  background: #162E21;
+}
+
+#lodi-template-root .lodi-footer-marquee-track {
+  display: flex;
+  width: max-content;
+  height: 100%;
+  animation: lodi-footer-marquee-scroll 32s linear infinite;
+  will-change: transform;
+}
+
+#lodi-template-root .lodi-footer-marquee-group {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 38px;
+  padding-right: 38px;
+  color: rgba(245, 242, 235, .82);
+  font: 700 12px/1 'Barlow Condensed', sans-serif;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+#lodi-template-root .lodi-footer-marquee-group i {
+  color: #C89D3C;
+  font-size: 11px;
+  font-style: normal;
+}
+
+#lodi-template-root .lodi-footer-marquee:hover .lodi-footer-marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes lodi-footer-marquee-scroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #lodi-template-root .lodi-footer-marquee-track { animation: none; }
+  #lodi-template-root .lodi-template-footer nav.lodi-footer-column > a::before { transition: none; }
+}
+
+#lodi-template-root .lodi-template-footer-inner {
+  display: grid;
+  grid-template-columns: minmax(250px,1.45fr) minmax(115px,.65fr) minmax(210px,1.05fr) minmax(250px,1.2fr);
+  width: min(1380px, calc(100% - 48px));
+  margin: 0 auto;
+  align-items: start;
+  gap: 38px;
+}
+
+#lodi-template-root .lodi-footer-brand { min-width: 0; }
+#lodi-template-root .lodi-footer-logo { display: block; width: 210px; max-width: 100%; max-height: 125px; height: auto; object-fit: contain; filter: brightness(1.55) drop-shadow(0 0 5px rgba(183,228,209,.22)); }
+#lodi-template-root .lodi-footer-wordmark { display: inline-block; color: #fff; font: italic 800 46px/.95 'Barlow Condensed',sans-serif; letter-spacing: -.035em; text-decoration: none; }
+#lodi-template-root .lodi-footer-wordmark sup { margin-left: 2px; color: #C89D3C; font: 700 13px/1 'Inter',sans-serif; vertical-align: super; }
+#lodi-template-root .lodi-footer-tagline { margin-top: 7px; color: #D29C32; font: 700 12px/1.5 'Inter',sans-serif; letter-spacing: .16em; }
+#lodi-template-root .lodi-footer-tagline i,
+#lodi-template-root .lodi-footer-contact-row i { color: #C89D3C; font-style: normal; }
+#lodi-template-root .lodi-footer-brand p { max-width: 470px; margin: 18px 0 22px; color: rgba(245,242,235,.85); font: 400 15px/1.55 'Inter',sans-serif; }
+#lodi-template-root .lodi-footer-authentic { display: flex; min-height: 42px; align-items: center; justify-content: center; gap: 8px; border: 1px solid rgba(200,157,60,.35); border-radius: 13px; color: #D5A63E; font: 700 11px/1.2 'JetBrains Mono',monospace; letter-spacing: .11em; }
+#lodi-template-root .lodi-footer-authentic span { font-size: 15px; }
+
+#lodi-template-root .lodi-template-footer .lodi-footer-column { display: flex; min-width: 0; flex-direction: column; align-items: flex-start; gap: 14px; }
+#lodi-template-root .lodi-template-footer .lodi-footer-column h2 { position: relative; margin: 3px 0 3px; padding-left: 18px; color: #fff; font: 800 19px/1.2 'Barlow Condensed',sans-serif; letter-spacing: .035em; text-transform: uppercase; }
+#lodi-template-root .lodi-template-footer .lodi-footer-column h2::before { position: absolute; top: .38em; left: 0; width: 8px; height: 8px; border-radius: 50%; background: #C89D3C; content: ''; }
+#lodi-template-root .lodi-template-footer .lodi-footer-column a { display: inline; min-height: 0; padding: 0; color: rgba(245,242,235,.88); font: 400 15px/1.45 'Inter',sans-serif; text-decoration: none; white-space: normal; }
+#lodi-template-root .lodi-template-footer .lodi-footer-column a:hover { color: #E3B44B; text-decoration: none; }
+#lodi-template-root .lodi-template-footer nav.lodi-footer-column > a { position: relative; transition: color .2s ease; }
+#lodi-template-root .lodi-template-footer nav.lodi-footer-column > a::before { position: absolute; top: 0; left: -14px; color: #C89D3C; content: '•'; opacity: 0; transform: translateX(-7px); transition: opacity .2s ease,transform .2s ease; }
+#lodi-template-root .lodi-template-footer nav.lodi-footer-column > a:hover::before,
+#lodi-template-root .lodi-template-footer nav.lodi-footer-column > a:focus-visible::before { opacity: 1; transform: translateX(0); }
+#lodi-template-root .lodi-template-footer .lodi-footer-column small { margin-left: 6px; padding: 4px 7px; border-radius: 4px; background: rgba(200,157,60,.2); color: #D9A634; font: 700 10px/1 'Inter',sans-serif; text-transform: uppercase; }
+#lodi-template-root .lodi-template-footer .lodi-footer-contact { gap: 13px; }
+#lodi-template-root .lodi-footer-contact-row { display: grid; grid-template-columns: 19px minmax(0,1fr); align-items: start; gap: 12px; color: rgba(245,242,235,.87); font: 400 13px/1.5 'Inter',sans-serif; }
+#lodi-template-root .lodi-footer-contact-row > svg { width: 19px; height: 19px; margin-top: 1px; fill: none; stroke: #C89D3C; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+#lodi-template-root .lodi-template-footer .lodi-footer-contact-row a { color: inherit; font-size: inherit; }
+#lodi-template-root .lodi-footer-socials { display: flex; gap: 12px; margin-top: 10px; }
+#lodi-template-root .lodi-template-footer .lodi-footer-socials a { display: grid; width: 44px; height: 44px; place-items: center; border: 1px solid rgba(245,242,235,.2); border-radius: 50%; color: #F5F2EB; transition: border-color .18s ease,color .18s ease,background .18s ease; }
+#lodi-template-root .lodi-template-footer .lodi-footer-socials a:hover { border-color: #C89D3C; background: rgba(200,157,60,.12); color: #E3B44B; text-decoration: none; }
+#lodi-template-root .lodi-footer-socials svg { width: 19px; height: 19px; fill: currentColor; }
+#lodi-template-root .lodi-footer-socials a:nth-child(2) svg { fill: none; stroke: currentColor; stroke-width: 1.8; }
+#lodi-template-root .lodi-footer-socials .lodi-footer-icon-fill { fill: currentColor; stroke: none; }
+#lodi-template-root .lodi-template-footer .lodi-footer-socials a:last-child { font: 700 17px/1 'Inter',sans-serif; }
+
+#lodi-template-root .lodi-template-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  color: rgba(245, 242, 235, .85);
+  font-size: 13px;
+}
+
+#lodi-template-root .lodi-template-footer a:hover {
+  text-decoration: underline;
+}
+
+#lodi-template-root .lodi-template-brand {
+  display: inline-flex;
+  align-items: flex-start;
+  color: #234234;
+}
+
+#lodi-template-root .lodi-template-logo {
+  display: block;
+  width: 140px;
+  max-width: 100%;
+  max-height: 66px;
+  height: auto;
+  object-fit: contain;
+}
+
+#lodi-template-root .lodi-template-brand-name {
+  font: italic 800 36px/.85 'Barlow Condensed', sans-serif;
+  letter-spacing: -.04em;
+}
+
+#lodi-template-root .lodi-template-brand-sport {
+  margin: 2px 0 0 4px;
+  color: #B8923A;
+  font: 800 10px/1 'Barlow Condensed', sans-serif;
+  letter-spacing: .08em;
+}
+
+#lodi-template-root .lodi-template-account-trigger {
+  display: inline-flex;
+  width: 38px;
+  height: 38px;
+  min-height: 38px;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  padding: 0;
+  border: 1px solid #C5A059;
+  border-radius: 11px;
+  background: rgba(237, 232, 221, .6);
+  color: #1E2622;
+  font: 500 13px/1.3 'Inter', sans-serif;
+}
+
+#lodi-template-root .lodi-template-user-icon {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  color: #234234;
+}
+
+#lodi-template-root .lodi-template-account-trigger img {
+  display: none;
+}
+
+#lodi-template-root .lodi-template-account-trigger > span:not(.sr-only) {
+  display: none;
+}
+
+#lodi-template-root .lodi-template-account-trigger .lodi-template-status {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #4A6B5D;
+}
+
+#lodi-template-root .lodi-template-header .user {
+  gap: 6px;
+}
+
+#lodi-template-root .lodi-template-actions {
+  gap: 4px !important;
+}
+
+#lodi-template-root .lodi-template-favorites {
+  display: inline-flex;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(35,66,52,.2);
+  border-radius: 11px;
+  background: rgba(237,232,221,.6);
+  color: #234234;
+  transition: border-color .18s ease,background .18s ease,color .18s ease;
+}
+
+#lodi-template-root .lodi-template-favorites svg { width: 19px; height: 19px; }
+#lodi-template-root .lodi-template-favorites:hover,
+#lodi-template-root .lodi-template-favorites.is-active { border-color: #C5A059; background: #F4ECD8; color: #7A2E33; }
+#lodi-template-root .lodi-template-favorites:focus-visible { outline: 2px solid #C5A059; outline-offset: 2px; }
+
+#lodi-template-root .lodi-template-bell:hover,
+#lodi-template-root .lodi-bell.open .lodi-template-bell,
+#lodi-template-root .lodi-template-bell:focus-visible,
+#lodi-template-root .lodi-template-bell.is-active,
+#lodi-template-root .lodi-template-account-trigger:hover,
+#lodi-template-root .lodi-avt.open .lodi-template-account-trigger,
+#lodi-template-root .lodi-template-account-trigger.is-active,
+#lodi-template-root .lodi-template-account-trigger:focus-visible {
+  border-color: #C5A059;
+  background: #F4ECD8;
+  color: #7A2E33;
+  box-shadow: none;
+}
+
+#lodi-template-root .lodi-avt,
+#lodi-template-root .lodi-bell {
+  margin-left: 0;
+}
+
+#lodi-template-root .lodi-template-header .user a {
+  display: inline-flex;
+  min-height: 38px;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  color: #1E2622;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+#lodi-template-root .lodi-template-header .user a[href*="dangky.jsp"],
+#lodi-template-root .lodi-template-header .user a[href*="giohangservlet"] {
+  color: #F5F2EB !important;
+}
+
+#lodi-template-root .lodi-template-header .user a[href*="giohangservlet"] {
+  padding: 8px 14px;
+  border: 1px solid #234234;
+  border-radius: 7px;
+  background: #234234;
+  font-weight: 600;
+}
+
+#lodi-template-root .lodi-template-header .user a[href*="giohangservlet"]:hover {
+  background: #193126;
+  color: #fff;
+}
+
+#lodi-template-root .lodi-template-bell {
+  display: inline-flex;
+  width: 38px;
+  height: 38px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(35, 66, 52, .2);
+  border-radius: 11px;
+  background: #FAF8F3;
+  color: #234234;
+}
+
+#lodi-template-root .lodi-template-bell svg {
+  width: 20px;
+  height: 20px;
+  display: block;
+}
+
+#lodi-template-root .lodi-bell.has-new .lodi-bell-n {
+  top: 4px;
+  right: 4px;
+  min-width: 9px;
+  width: 9px;
+  height: 9px;
+  padding: 0;
+  border: 1px solid #F5F2EB;
+  border-radius: 50%;
+  background: #D92D20;
+  color: transparent;
+  font-size: 0;
+  line-height: 0;
+}
+
+@media (max-width: 1023px) {
+  #lodi-template-root .lodi-template-header nav[aria-label="Điều hướng khách hàng"] {
+    display: none !important;
+  }
+
+  #lodi-template-root .lodi-template-mobile-nav { display: flex !important; }
+
+  #lodi-template-root .lodi-template-footer-inner {
+    grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+    gap: 32px 24px;
+  }
+}
+
+@media (min-width: 1024px) {
+  #lodi-template-root .lodi-template-header nav[aria-label="Điều hướng khách hàng"] {
+    display: flex !important;
+  }
+
+  #lodi-template-root .lodi-template-mobile-nav { display: flex !important; }
+
+  #lodi-template-root .lodi-template-header nav[aria-label="Điều hướng khách hàng"] {
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 640px) {
+  #lodi-template-root .lodi-template-meta-inner {
+    width: calc(100% - 32px);
+    gap: 12px;
+    font-size: 9px;
+  }
+
+  #lodi-template-root .lodi-template-footer-inner {
+    width: calc(100% - 32px);
+  }
+
+  #lodi-template-root .lodi-template-footer-inner {
+    grid-template-columns: 1fr;
+    gap: 30px;
+  }
+
+  #lodi-template-root .lodi-footer-brand p { max-width: 100%; }
+
+  #lodi-template-root .lodi-footer-wordmark { font-size: 40px; }
+
+  #lodi-template-root .lodi-template-footer-links {
+    gap: 14px;
+  }
+
+  #lodi-template-root .lodi-template-header .user a[href*="dangnhap.jsp"],
+  #lodi-template-root .lodi-template-header .user a[href*="dangky.jsp"],
+  #lodi-template-root .lodi-template-header .user .lodi-avt,
+  #lodi-template-root .lodi-template-header .lodi-bell {
+    display: none;
+  }
+
+  #lodi-template-root .lodi-template-search {
+    display: none;
+  }
+}
+
+@media (max-width: 360px) {
+  #lodi-template-root .lodi-template-header .user a[href*="giohangservlet"] {
+    display: none;
+  }
+}
+
+#lodi-template-root .lodi-product-page {
+  width: min(1380px, calc(100% - 48px));
+  max-width: 1380px;
+  min-height: 48vh;
+  margin: 0 auto;
+  padding: 24px 0 42px;
+}
+
+#lodi-template-root .lodi-product-page > .breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 18px;
+  color: #5E6862;
+  font: 400 11px/1.5 'JetBrains Mono', monospace;
+}
+
+#lodi-template-root .lodi-product-page > .breadcrumb a {
+  color: #234234;
+}
+
+#lodi-template-root .lodi-product-detail {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 32px;
+  margin: 0 0 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+#lodi-template-root .lodi-product-gallery .main-img {
+  overflow: hidden;
+  border: 1px solid rgba(35, 66, 52, .18);
+  border-radius: 10px;
+  background: #EDE8DD;
+}
+
+#lodi-template-root .lodi-product-gallery .main-img img {
+  width: 100%;
+  height: min(68vw, 560px);
+  min-height: 360px;
+  aspect-ratio: auto;
+  object-fit: contain;
+  mix-blend-mode: normal;
+}
+
+#lodi-template-root .lodi-product-gallery .thumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+#lodi-template-root .lodi-product-gallery .thumb-item {
+  width: 78px;
+  height: 78px;
+  overflow: hidden;
+  border: 2px solid rgba(35, 66, 52, .18);
+  border-radius: 7px;
+  background: #EDE8DD;
+  cursor: pointer;
+}
+
+#lodi-template-root .lodi-product-gallery .thumb-item.active {
+  border-color: #234234;
+}
+
+#lodi-template-root .lodi-product-gallery .thumb-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  mix-blend-mode: normal;
+}
+
+#lodi-template-root .lodi-product-information h1 {
+  margin: 0 0 10px;
+  color: #1E2622;
+  font: italic 800 clamp(38px, 5vw, 60px)/.95 'Barlow Condensed', sans-serif;
+  text-transform: uppercase;
+}
+
+#lodi-template-root .lodi-product-information .meta {
+  margin: 4px 0;
+  color: #5E6862;
+  font: 400 11px/1.55 'JetBrains Mono', monospace;
+}
+
+#lodi-template-root .lodi-product-information .price {
+  margin: 14px 0;
+  color: #1E2622;
+  font: 700 28px/1.2 'JetBrains Mono', monospace;
+}
+
+#lodi-template-root .lodi-product-information > ul {
+  display: none;
+  margin: 16px 0 20px;
+  padding-left: 20px;
+  color: #5E6862;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+#lodi-template-root .lodi-product-information .options {
+  margin: 12px 0;
+  color: #1E2622;
+}
+
+#lodi-template-root .lodi-product-information .options b {
+  min-width: 0;
+  color: #1E2622;
+  font-size: 12px;
+}
+
+#lodi-template-root .lodi-product-information .size-options {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+
+#lodi-template-root .lodi-product-information .size-options .size-btn {
+  min-width: 0;
+  min-height: 34px;
+  padding: 7px 9px;
+  border: 1px solid rgba(35, 66, 52, .2);
+  border-radius: 7px;
+  background: #EDE8DD;
+  color: #1E2622;
+  font: 600 12px 'JetBrains Mono', monospace;
+}
+
+#lodi-template-root .lodi-product-information .size-options .size-btn.active {
+  border-color: #234234;
+  background: #234234;
+  color: #F5F2EB;
+}
+
+#lodi-template-root .lodi-product-information .size-options .size-btn.unavailable {
+  opacity: .42;
+  cursor: not-allowed;
+}
+
+#lodi-template-root .lodi-product-information .qtybox {
+  display: inline-flex;
+  overflow: hidden;
+  border: 1px solid rgba(35, 66, 52, .2);
+  border-radius: 7px;
+  background: #FAF8F4;
+  vertical-align: middle;
+}
+
+#lodi-template-root .lodi-product-information .qtybox button,
+#lodi-template-root .lodi-product-information .qtybox input {
+  min-width: 40px;
+  height: 38px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #1E2622;
+}
+
+#lodi-template-root .lodi-product-information .qtybox input {
+  width: 48px;
+  border-right: 1px solid rgba(35, 66, 52, .14);
+  border-left: 1px solid rgba(35, 66, 52, .14);
+  text-align: center;
+}
+
+body:has(#mainImg) #lodi-template-root .lodi-product-detail {
+  margin: 0 0 18px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+body:has(#mainImg) #lodi-template-root .lodi-product-page > .detail {
+  outline: 0;
+}
+
+body:has(#mainImg) #lodi-template-root .lodi-product-page > .detail ~ #danhgia {
+  margin-top: 0;
+}
+
+body:has(#mainImg) #lodi-template-root .lodi-product-gallery .main-img {
+  border: 1px solid rgba(35, 66, 52, .18);
+  border-radius: 10px;
+  background: #EDE8DD;
+}
+
+body:has(#mainImg) #lodi-template-root .lodi-product-gallery .main-img img {
+  height: min(68vw, 560px);
+  min-height: 360px;
+  aspect-ratio: auto;
+  object-fit: contain;
+  mix-blend-mode: normal;
+}
+
+#lodi-template-root .lodi-detail-print-ui {
+  margin: 12px 0;
+  padding: 14px 16px;
+  border: 1px solid rgba(35, 66, 52, .16);
+  border-radius: 10px;
+  background: #EDE8DD;
+}
+
+#lodi-template-root .lodi-detail-print-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #1E2622;
+  font: 800 17px/1.1 'Barlow Condensed', sans-serif;
+  cursor: pointer;
+}
+
+#lodi-template-root .lodi-detail-print-ui > p {
+  margin: 5px 0 9px;
+  color: #5E6862;
+  font-size: 11px;
+}
+
+#lodi-template-root .lodi-detail-print-ui fieldset {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(70px, 1fr);
+  gap: 10px;
+  min-width: 0;
+  margin: 0 0 10px;
+  padding: 0;
+  border: 0;
+}
+
+#lodi-template-root .lodi-detail-print-ui fieldset:disabled {
+  opacity: .55;
+}
+
+#lodi-template-root .lodi-detail-print-ui fieldset label {
+  display: grid;
+  gap: 5px;
+  color: #5E6862;
+  font: 500 10px 'JetBrains Mono', monospace;
+  text-transform: uppercase;
+}
+
+#lodi-template-root .lodi-detail-print-ui fieldset input {
+  width: 100%;
+  min-height: 34px;
+  padding: 6px 9px;
+  border: 1px solid rgba(35, 66, 52, .2);
+  border-radius: 7px;
+  background: #FAF8F4;
+  color: #1E2622;
+  font: 500 12px 'Inter', sans-serif;
+}
+
+#lodi-template-root .lodi-detail-print-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(35, 66, 52, .16);
+  color: #5E6862;
+  font-size: 10px;
+}
+
+#lodi-template-root .lodi-detail-print-foot a {
+  color: #234234;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+#lodi-template-root .lodi-detail-total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 14px 0;
+  padding: 12px 0;
+  border-top: 1px solid rgba(35, 66, 52, .16);
+  color: #5E6862;
+  font: 500 11px 'JetBrains Mono', monospace;
+}
+
+#lodi-template-root .lodi-detail-total strong {
+  color: #1E2622;
+  font-size: 22px;
+}
+
+#lodi-template-root .lodi-product-page .desc,
+#lodi-template-root .lodi-product-page .related {
+  margin: 26px 0;
+}
+
+#lodi-template-root .lodi-product-page .desc {
+  padding: 22px;
+  border: 1px solid rgba(35, 66, 52, .18);
+  border-radius: 10px;
+  background: #FAF8F4;
+}
+
+#lodi-template-root .lodi-product-page .desc h2,
+#lodi-template-root .lodi-product-page .related .section-title {
+  color: #234234;
+}
+
+/* Shared compact purchase layout for jerseys and accessories. */
+body:has(#mainImg) #lodi-template-root .lodi-accessory-detail {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 32px;
+  margin: 0 0 18px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+body:has(#mainImg) #lodi-template-root .lodi-accessory-detail .main-img {
+  border: 1px solid rgba(35, 66, 52, .18);
+  border-radius: 10px;
+  background: #EDE8DD;
+}
+
+body:has(#mainImg) #lodi-template-root .lodi-accessory-detail .main-img img {
+  height: min(68vw, 560px);
+  min-height: 360px;
+  object-fit: contain;
+  mix-blend-mode: normal;
+}
+
+#lodi-template-root .lodi-accessory-detail .lodi-accessory-meta-list {
+  display: none;
+}
+
+#lodi-template-root .lodi-accessory-detail > .lodi-product-information > p:last-of-type {
+  margin-top: 8px;
+}
+
+#lodi-template-root .lodi-accessory-detail > .lodi-product-information > p:has(#btnAddCart) {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px !important;
+}
+
+#lodi-template-root .lodi-accessory-detail > .lodi-product-information > p:has(#btnAddCart) .btn {
+  flex: 1;
+  min-height: 42px;
+  margin: 0;
+}
+
+#lodi-template-root .lodi-accessory-detail > .lodi-product-information > .options:has(#qtyInput) {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 10px 0 6px;
+  font-size: 12px;
+}
+
+#lodi-template-root .lodi-accessory-detail .qtybox button,
+#lodi-template-root .lodi-accessory-detail .qtybox input {
+  min-width: 34px;
+  height: 32px;
+  font-size: 12px;
+}
+
+#lodi-template-root .lodi-accessory-detail .qtybox input {
+  width: 40px;
+}
+
+body:has(#mainImg) #lodi-template-root #danhgia {
+  margin-top: 0;
+}
+
+/* Final compact sizing overrides shared by every customer product detail page. */
+#lodi-template-root .lodi-product-information .size-options .size-btn {
+  min-height: 32px;
+  padding: 6px 8px;
+  font-size: 11px;
+}
+
+#lodi-template-root .lodi-detail-print-ui {
+  margin: 10px 0;
+  padding: 12px 14px;
+}
+
+#lodi-template-root .lodi-detail-print-toggle {
+  gap: 8px;
+  font-size: 16px;
+}
+
+#lodi-template-root .lodi-detail-print-ui > p {
+  margin: 4px 0 8px;
+  font-size: 10px;
+}
+
+#lodi-template-root .lodi-detail-print-ui fieldset select,
+#lodi-template-root .lodi-detail-print-ui fieldset input {
+  min-height: 32px;
+  padding: 5px 8px;
+  font-size: 11px;
+}
+
+#lodi-template-root .lodi-product-information > .options:has(#qtyInput) {
+  margin: 8px 0 5px;
+  font-size: 11px;
+}
+
+#lodi-template-root .lodi-product-information .qtybox button,
+#lodi-template-root .lodi-product-information .qtybox input {
+  min-width: 32px;
+  height: 30px;
+  font-size: 11px;
+}
+
+#lodi-template-root .lodi-product-information .qtybox input {
+  width: 36px;
+}
+
+/* Final purchase styling shared by customer jersey and accessory pages. */
+#lodi-template-root .lodi-product-information .size-options .size-btn {
+  min-height: 36px;
+  padding: 7px 9px;
+  font-size: 12px;
+}
+
+#lodi-template-root .lodi-detail-print-ui {
+  margin: 12px 0;
+  padding: 14px 16px;
+}
+
+#lodi-template-root .lodi-detail-print-toggle {
+  font-size: 18px;
+}
+
+#lodi-template-root .lodi-detail-print-ui fieldset select,
+#lodi-template-root .lodi-detail-print-ui fieldset input {
+  min-height: 34px;
+  font-size: 12px;
+}
+
+#lodi-template-root .lodi-product-information > .options:has(#qtyInput) {
+  margin: 8px 0 5px;
+  font-size: 14px;
+}
+
+#lodi-template-root .lodi-product-information .qtybox button,
+#lodi-template-root .lodi-product-information .qtybox input {
+  min-width: 36px;
+  height: 36px;
+  font-size: 14px;
+}
+
+#lodi-template-root .lodi-product-information .qtybox input {
+  width: 42px;
+}
+
+#lodi-template-root .lodi-detail-total {
+  justify-content: flex-end;
+  gap: 12px;
+  margin: 2px 0 8px;
+  padding: 4px 0;
+  border-top: 0;
+  font-size: 12px;
+}
+
+#lodi-template-root .lodi-detail-total strong {
+  font-size: 25px;
+}
+
+#lodi-template-root .lodi-product-actions #btnAddCart,
+#lodi-template-root .lodi-product-actions #btnBuyNow {
+  border: 1px solid #234234;
+  border-radius: 8px;
+  background: #234234;
+  color: #F5F2EB;
+}
+
+#lodi-template-root .lodi-product-actions #btnBuyNow {
+  border-color: #7A2E33;
+}
+
+/* Purchase controls tuned for the shared jersey and accessory detail pages. */
+#lodi-template-root .lodi-product-information .size-options .size-btn {
+  min-height: 36px;
+  padding: 7px 9px;
+  font-size: 12px;
+}
+
+#lodi-template-root .lodi-detail-print-ui {
+  margin: 12px 0;
+  padding: 14px 16px;
+}
+
+#lodi-template-root .lodi-detail-print-toggle {
+  font-size: 18px;
+}
+
+#lodi-template-root .lodi-detail-print-ui fieldset select,
+#lodi-template-root .lodi-detail-print-ui fieldset input {
+  min-height: 34px;
+  font-size: 12px;
+}
+
+#lodi-template-root .lodi-product-information > .options:has(#qtyInput) {
+  margin: 8px 0 5px;
+  font-size: 14px;
+}
+
+#lodi-template-root .lodi-product-information .qtybox button,
+#lodi-template-root .lodi-product-information .qtybox input {
+  min-width: 36px;
+  height: 36px;
+  font-size: 14px;
+}
+
+#lodi-template-root .lodi-product-information .qtybox input {
+  width: 42px;
+}
+
+#lodi-template-root .lodi-detail-total {
+  justify-content: flex-end;
+  gap: 12px;
+  margin: 2px 0 8px;
+  padding: 4px 0;
+  border-top: 0;
+  font-size: 12px;
+}
+
+#lodi-template-root .lodi-detail-total strong {
+  font-size: 25px;
+}
+
+#lodi-template-root .lodi-product-actions #btnAddCart,
+#lodi-template-root .lodi-product-actions #btnBuyNow {
+  border: 1px solid #234234;
+  border-radius: 8px;
+  background: #234234;
+  color: #F5F2EB;
+}
+
+#lodi-template-root .lodi-product-actions #btnBuyNow {
+  border-color: #7A2E33;
+}
+
+@media (max-width: 800px) {
+  #lodi-template-root .lodi-product-page {
+    width: calc(100% - 32px);
+    padding-top: 18px;
+  }
+
+  #lodi-template-root .lodi-product-detail {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+
+  #lodi-template-root .lodi-product-gallery .main-img img {
+    height: min(118vw, 560px);
+    min-height: 300px;
+  }
+
+  body:has(#mainImg) #lodi-template-root .lodi-product-gallery .main-img img {
+    height: min(118vw, 560px);
+    min-height: 300px;
+  }
+}
+
+#lodi-template-root .lodi-catalog-page {
+  width: min(1380px, calc(100% - 48px));
+  max-width: 1380px;
+  min-height: 48vh;
+  margin: 0 auto;
+  padding: 28px 0 42px;
+}
+
+#lodi-template-root .lodi-catalog-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 22px;
+}
+
+#lodi-template-root .lodi-catalog-kicker {
+  color: #5E6862;
+  font: 500 11px/1.5 'JetBrains Mono', monospace;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+#lodi-template-root .lodi-catalog-heading h1 {
+  margin-top: 4px;
+  color: #1E2622;
+  font: italic 800 clamp(32px, 4vw, 48px)/.98 'Barlow Condensed', sans-serif;
+  text-transform: uppercase;
+}
+
+#lodi-template-root .lodi-catalog-heading-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+#lodi-template-root .lodi-catalog-heading-actions > a:first-child {
+  padding: 9px 13px;
+  border: 1px solid rgba(35, 66, 52, .2);
+  border-radius: 7px;
+  background: #EDE8DD;
+  color: #1E2622;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+#lodi-template-root .lodi-catalog-heading-actions > a:first-child:hover {
+  background: #234234;
+  color: #F5F2EB;
+}
+
+#lodi-template-root .lodi-catalog-page .banner-sp {
+  margin: 0 0 22px;
+  border: 1px solid rgba(35, 66, 52, .18);
+  border-radius: 10px;
+  box-shadow: none;
+}
+
+#lodi-template-root .lodi-catalog-page .chips {
+  justify-content: flex-start;
+  gap: 0;
+  margin: 12px 0 16px;
+  padding: 8px 10px;
+  overflow-x: auto;
+  border: 1px solid rgba(35, 66, 52, .16);
+  border-radius: 8px;
+  background: #EDE8DD;
+  white-space: nowrap;
+}
+
+#lodi-template-root .lodi-catalog-page .chips a {
+  flex: 0 0 auto;
+  padding: 8px 15px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: #5E6862;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+#lodi-template-root .lodi-catalog-page .chips a:hover,
+#lodi-template-root .lodi-catalog-page .chips a.active {
+  border-color: #234234;
+  background: #234234;
+  color: #F5F2EB;
+}
+
+#lodi-template-root .lodi-catalog-page .product-sort-bar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  margin: 0 0 16px;
+  color: #5E6862;
+  font-size: 12px;
+}
+
+#lodi-template-root .lodi-catalog-page .product-sort-bar select {
+  min-height: 38px;
+  padding: 7px 30px 7px 11px;
+  border: 1px solid rgba(35, 66, 52, .2);
+  border-radius: 7px;
+  background: #FAF8F4;
+  color: #1E2622;
+  font: 500 12px 'Inter', sans-serif;
+}
+
+#lodi-template-root .lodi-catalog-page #productGrid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+}
+
+#lodi-template-root .lodi-catalog-page #productGrid .product-card {
+  border: 1px solid rgba(35, 66, 52, .18);
+  border-radius: 10px;
+  background: #FAF8F4;
+  box-shadow: 0 2px 10px rgba(30, 38, 34, .035);
+}
+
+#lodi-template-root .lodi-catalog-page #productGrid .thumb {
+  aspect-ratio: 3 / 4;
+  background: #EDE8DD;
+}
+
+#lodi-template-root .lodi-catalog-page #productGrid .thumb img {
+  mix-blend-mode: normal;
+  object-fit: cover;
+}
+
+#lodi-template-root .lodi-catalog-page #productGrid .info {
+  padding: 14px;
+}
+
+#lodi-template-root .lodi-catalog-page #productGrid .info h3 {
+  color: #1E2622;
+  font: italic 700 20px/1.05 'Barlow Condensed', sans-serif;
+}
+
+#lodi-template-root .lodi-catalog-page #productGrid .sub {
+  color: #5E6862;
+  font: 400 10px/1.5 'JetBrains Mono', monospace;
+}
+
+#lodi-template-root .lodi-catalog-page #productGrid .price {
+  color: #234234;
+  font-weight: 700;
+}
+
+#lodi-template-root .lodi-catalog-page #productGrid .btn {
+  border-radius: 7px;
+}
+
+@media (max-width: 900px) {
+  #lodi-template-root .lodi-catalog-page #productGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+}
+
+@media (max-width: 640px) {
+  #lodi-template-root .lodi-catalog-page {
+    width: calc(100% - 32px);
+    padding-top: 22px;
+  }
+
+  #lodi-template-root .lodi-catalog-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  #lodi-template-root .lodi-catalog-heading-actions {
+    flex-wrap: wrap;
+  }
+}
+
+/* Product detail purchase layout and live custom print form. */
+#lodi-template-root .lodi-product-page {
+  width: min(1380px, calc(100% - 32px));
+  padding-top: 12px;
+}
+
+#lodi-template-root .lodi-product-page > .breadcrumb {
+  margin: 0 0 16px;
+  color: #5E6862;
+  font: 400 11px/1.5 'JetBrains Mono', monospace;
+}
+
+#lodi-template-root .lodi-product-detail {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 32px;
+  align-items: start;
+}
+
+#lodi-template-root .lodi-product-gallery .main-img {
+  min-height: 480px;
+}
+
+#lodi-template-root .lodi-product-gallery .main-img img {
+  height: min(58vw, 560px);
+  min-height: 480px;
+  object-fit: contain;
+}
+
+#lodi-template-root .lodi-product-editorial-note {
+  margin-top: 18px;
+  padding: 20px 22px;
+  border: 1px solid rgba(35, 66, 52, .18);
+  border-radius: 10px;
+  background: #FAF8F4;
+  color: #1E2622;
+}
+
+#lodi-template-root .lodi-product-editorial-note h2 {
+  margin: 0 0 10px;
+  color: #234234;
+  font: italic 800 28px/1 'Barlow Condensed', sans-serif;
+  text-transform: uppercase;
+}
+
+#lodi-template-root .lodi-product-editorial-note p {
+  margin: 0;
+  color: #303A35;
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+#lodi-template-root .lodi-product-title-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+#lodi-template-root .lodi-product-title-row h1 {
+  flex: 1;
+  min-width: 0;
+  margin-bottom: 8px;
+}
+
+#lodi-template-root .lodi-product-title-row .fav-wide {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 6px;
+  margin-top: 7px;
+  padding: 5px 2px;
+  border: 0;
+  background: transparent;
+  color: #5E6862;
+  font-size: 14px;
+  line-height: 1.3;
+  white-space: nowrap;
+  width: max-content;
+  min-width: max-content;
+}
+
+#lodi-template-root .lodi-product-title-row .fav-wide .fav-text {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+#lodi-template-root .lodi-product-title-row .fav-icon {
+  font-size: 19px;
+}
+
+#lodi-template-root .lodi-product-information .price {
+  margin: 12px 0;
+  color: #234234;
+  font-size: clamp(25px, 2.7vw, 34px);
+}
+
+#lodi-template-root .lodi-detail-print-ui {
+  margin: 12px 0;
+  padding: 14px 16px;
+  border-color: rgba(35, 66, 52, .2);
+  border-radius: 10px;
+  background: #EDE8DD;
+}
+
+#lodi-template-root .lodi-detail-print-toggle {
+  font-size: 17px;
+}
+
+#lodi-template-root .lodi-detail-print-ui fieldset {
+  grid-template-columns: minmax(0, 2fr) minmax(100px, 1fr);
+  margin-left: 0;
+}
+
+#lodi-template-root .lodi-detail-print-ui fieldset label:first-child {
+  grid-column: auto;
+}
+
+#lodi-template-root .lodi-detail-print-ui > p {
+  margin-left: 0;
+}
+
+#lodi-template-root .lodi-detail-print-ui fieldset select,
+#lodi-template-root .lodi-detail-print-ui fieldset input {
+  width: 100%;
+  min-height: 34px;
+  padding: 6px 9px;
+  border: 1px solid rgba(35, 66, 52, .2);
+  border-radius: 7px;
+  background: #FAF8F4;
+  color: #1E2622;
+  font: 500 12px 'Inter', sans-serif;
+}
+
+#lodi-template-root .lodi-print-preview {
+  margin: 0 0 12px;
+  color: #7A2E33;
+  font: 600 12px 'JetBrains Mono', monospace;
+  letter-spacing: .06em;
+}
+
+#lodi-template-root .lodi-detail-print-foot {
+  padding-top: 9px;
+}
+
+#lodi-template-root .lodi-detail-total {
+  margin: 12px 0 14px;
+  padding: 12px 0;
+}
+
+#lodi-template-root .lodi-product-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+#lodi-template-root .lodi-product-information > .options:has(#qtyInput) {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 10px 0 6px;
+  font-size: 12px;
+}
+
+#lodi-template-root .lodi-product-information .qtybox button,
+#lodi-template-root .lodi-product-information .qtybox input {
+  min-width: 34px;
+  height: 32px;
+  font-size: 12px;
+}
+
+#lodi-template-root .lodi-product-information .qtybox input {
+  width: 40px;
+}
+
+#lodi-template-root .lodi-product-information > .options:has(#qtyInput) > b {
+  min-width: 0;
+  white-space: nowrap;
+}
+
+#lodi-template-root .lodi-product-actions .btn {
+  min-height: 46px;
+  margin: 0;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+#lodi-template-root .lodi-product-actions #btnAddCart {
+  border: 1px solid rgba(35, 66, 52, .2);
+  background: #F4ECD8;
+  color: #1E2622;
+}
+
+#lodi-template-root .lodi-product-actions #btnBuyNow {
+  border: 1px solid #7A2E33;
+  background: #7A2E33;
+  color: #FAF8F4;
+}
+
+#lodi-template-root .lodi-product-actions .btn:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+#lodi-template-root .lodi-product-secondary-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+#lodi-template-root .lodi-product-secondary-actions .btn {
+  padding: 6px 10px;
+  border-radius: 7px;
+  font-size: 11px;
+}
+
+@media (max-width: 900px) {
+  #lodi-template-root .lodi-product-detail,
+  #lodi-template-root .lodi-accessory-detail {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  #lodi-template-root .lodi-product-gallery .main-img,
+  #lodi-template-root .lodi-product-gallery .main-img img {
+    min-height: 320px;
+    height: min(85vw, 560px);
+  }
+}
+
+@media (max-width: 520px) {
+  #lodi-template-root .lodi-product-title-row h1 {
+    font-size: 36px;
+  }
+
+  #lodi-template-root .lodi-product-title-row .fav-wide .fav-text {
+    display: none;
+  }
+
+  #lodi-template-root .lodi-detail-print-ui {
+    padding: 14px;
+  }
+
+  #lodi-template-root .lodi-detail-print-ui fieldset {
+    grid-template-columns: minmax(0, 1fr) minmax(76px, .5fr);
+  }
+
+  #lodi-template-root .lodi-product-information .size-options {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  #lodi-template-root .lodi-print-preview {
+    margin-left: 0;
+  }
+
+  #lodi-template-root .lodi-detail-print-foot {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  #lodi-template-root .lodi-product-actions {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Final purchase styling shared by customer jersey and accessory pages. */
+#lodi-template-root .lodi-product-information .size-options .size-btn {
+  min-height: 36px;
+  padding: 7px 9px;
+  font-size: 12px;
+}
+
+#lodi-template-root .lodi-detail-print-ui {
+  margin: 12px 0;
+  padding: 14px 16px;
+}
+
+#lodi-template-root .lodi-detail-print-toggle {
+  font-size: 18px;
+}
+
+#lodi-template-root .lodi-detail-print-ui fieldset select,
+#lodi-template-root .lodi-detail-print-ui fieldset input {
+  min-height: 34px;
+  font-size: 12px;
+}
+
+#lodi-template-root .lodi-product-information > .options:has(#qtyInput) {
+  margin: 8px 0 5px;
+  font-size: 14px;
+}
+
+#lodi-template-root .lodi-product-information .qtybox button,
+#lodi-template-root .lodi-product-information .qtybox input {
+  min-width: 36px;
+  height: 36px;
+  font-size: 14px;
+}
+
+#lodi-template-root .lodi-product-information .qtybox input {
+  width: 42px;
+}
+
+#lodi-template-root .lodi-detail-total {
+  justify-content: flex-end;
+  gap: 12px;
+  margin: 2px 0 8px;
+  padding: 4px 0;
+  border-top: 0;
+  font-size: 12px;
+}
+
+#lodi-template-root .lodi-detail-total strong {
+  font-size: 25px;
+}
+
+#lodi-template-root .lodi-product-actions #btnAddCart,
+#lodi-template-root .lodi-product-actions #btnBuyNow {
+  border: 1px solid #234234;
+  border-radius: 8px;
+  background: #234234;
+  color: #F5F2EB;
+}
+
+#lodi-template-root .lodi-product-actions #btnBuyNow {
+  border-color: #7A2E33;
+}
+
+/* Keep purchase controls compact after all legacy customer styles load. */
+#lodi-template-root .lodi-product-information .size-options .size-btn {
+  min-height: 32px;
+  padding: 6px 8px;
+  font-size: 11px;
+}
+
+#lodi-template-root .lodi-detail-print-ui {
+  margin: 10px 0;
+  padding: 12px 14px;
+}
+
+#lodi-template-root .lodi-detail-print-toggle {
+  gap: 8px;
+  font-size: 16px;
+}
+
+#lodi-template-root .lodi-detail-print-ui > p {
+  margin: 4px 0 8px;
+  font-size: 10px;
+}
+
+#lodi-template-root .lodi-detail-print-ui fieldset select,
+#lodi-template-root .lodi-detail-print-ui fieldset input {
+  min-height: 32px;
+  padding: 5px 8px;
+  font-size: 11px;
+}
+
+#lodi-template-root .lodi-product-information > .options:has(#qtyInput) {
+  margin: 8px 0 5px;
+  font-size: 11px;
+}
+
+#lodi-template-root .lodi-product-information .qtybox button,
+#lodi-template-root .lodi-product-information .qtybox input {
+  min-width: 32px;
+  height: 30px;
+  font-size: 11px;
+}
+
+#lodi-template-root .lodi-product-information .qtybox input {
+  width: 36px;
+}
+
+/* Final purchase sizing and colors, after legacy styles. */
+#lodi-template-root .lodi-product-information .size-options .size-btn {
+  min-height: 36px;
+  padding: 7px 9px;
+  font-size: 12px;
+}
+#lodi-template-root .lodi-detail-print-ui {
+  margin: 12px 0;
+  padding: 14px 16px;
+}
+#lodi-template-root .lodi-detail-print-toggle { font-size: 18px; }
+#lodi-template-root .lodi-detail-print-ui fieldset select,
+#lodi-template-root .lodi-detail-print-ui fieldset input {
+  min-height: 34px;
+  font-size: 12px;
+}
+#lodi-template-root .lodi-product-information > .options:has(#qtyInput) {
+  margin: 8px 0 5px;
+  font-size: 14px;
+}
+#lodi-template-root .lodi-product-information .qtybox button,
+#lodi-template-root .lodi-product-information .qtybox input {
+  min-width: 36px;
+  height: 36px;
+  font-size: 14px;
+}
+#lodi-template-root .lodi-product-information .qtybox input { width: 42px; }
+#lodi-template-root .lodi-detail-total {
+  justify-content: flex-end;
+  gap: 12px;
+  margin: 2px 0 8px;
+  padding: 4px 0;
+  border-top: 0;
+  font-size: 12px;
+}
+#lodi-template-root .lodi-detail-total strong { font-size: 25px; }
+#lodi-template-root .lodi-product-actions #btnAddCart,
+#lodi-template-root .lodi-product-actions #btnBuyNow {
+  border: 1px solid #234234;
+  border-radius: 8px;
+  background: #234234;
+  color: #F5F2EB;
+}
+#lodi-template-root .lodi-product-actions #btnBuyNow { border-color: #7A2E33; }
+
+/* Product personalization and purchase summary follow the customer reference. */
+#lodi-template-root .lodi-detail-print-ui .lodi-print-style-hidden {
+  display: none !important;
+}
+#lodi-template-root .lodi-detail-print-ui fieldset {
+  grid-template-columns: minmax(0, 2fr) minmax(100px, 1fr);
+}
+#lodi-template-root .lodi-detail-print-toggle { font-size: 20px; }
+#lodi-template-root .lodi-detail-print-ui > p { font-size: 12px; }
+#lodi-template-root .lodi-detail-print-ui fieldset label { font-size: 12px; }
+#lodi-template-root .lodi-detail-print-ui fieldset select,
+#lodi-template-root .lodi-detail-print-ui fieldset input {
+  min-height: 36px;
+  font-size: 14px;
+}
+#lodi-template-root .lodi-print-preview { font-size: 14px; }
+#lodi-template-root .lodi-detail-print-foot { font-size: 12px; }
+#lodi-template-root .lodi-detail-print-foot a { font-size: 13px; }
+#lodi-template-root .lodi-product-quantity-total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 12px 0 16px;
+}
+#lodi-template-root .lodi-product-quantity-total > .options:has(#qtyInput) {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 0;
+  font-size: 14px;
+}
+#lodi-template-root .lodi-product-quantity-total > .options:has(#qtyInput) > b {
+  font-size: 14px;
+}
+#lodi-template-root .lodi-product-quantity-total .lodi-detail-total {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: 14px;
+}
+#lodi-template-root .lodi-product-quantity-total .lodi-detail-total strong {
+  font-size: 30px;
+}
+#lodi-template-root .lodi-product-actions #btnAddCart {
+  border: 1px solid rgba(35, 66, 52, .2);
+  background: #F4ECD8;
+  color: #1E2622;
+}
+#lodi-template-root .lodi-product-actions #btnBuyNow {
+  border: 1px solid #7A2E33;
+  background: #7A2E33;
+  color: #FAF8F4;
+}
+@media (max-width: 520px) {
+  #lodi-template-root .lodi-product-quantity-total {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
+  }
+  #lodi-template-root .lodi-product-quantity-total .lodi-detail-total {
+    align-self: flex-end;
+  }
+}
+
+/* Final refinements from the product detail reference. */
+#lodi-template-root .lodi-product-information .size-options .size-btn {
+  min-height: 36px;
+}
+#lodi-template-root .lodi-product-information .qtybox button {
+  width: 36px;
+  min-width: 36px;
+  height: 36px;
+}
+#lodi-template-root .lodi-product-quantity-total .lodi-detail-total strong {
+  font-size: 28px;
+}
+#lodi-template-root .lodi-product-actions #btnAddCart {
+  background: #F4ECD8;
+  color: #1E2622;
+}
+#lodi-template-root .lodi-product-actions #btnBuyNow {
+  background: #7A2E33;
+  color: #FAF8F4;
+}
+
+/* Override the retro theme's !important .detail button color rule. */
+body:has(.rt-topbar) #lodi-template-root .lodi-product-actions #btnAddCart {
+  background: #F4ECD8 !important;
+  border-color: rgba(35, 66, 52, .2) !important;
+  color: #1E2622 !important;
+}
+body:has(.rt-topbar) #lodi-template-root .lodi-product-actions #btnBuyNow {
+  background: #7A2E33 !important;
+  border-color: #7A2E33 !important;
+  color: #FAF8F4 !important;
+}
+
+/* Normalize the quantity control against legacy .options span spacing. */
+body:has(.rt-topbar) #lodi-template-root .lodi-product-information .qtybox {
+  display: inline-flex !important;
+  align-items: stretch !important;
+  gap: 0 !important;
+  width: max-content !important;
+  height: 38px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  border: 1px solid rgba(35, 66, 52, .2) !important;
+  border-radius: 7px !important;
+  background: #FAF8F4 !important;
+}
+body:has(.rt-topbar) #lodi-template-root .lodi-product-information .qtybox button {
+  display: grid !important;
+  place-items: center !important;
+  box-sizing: border-box !important;
+  width: 36px !important;
+  min-width: 36px !important;
+  height: 36px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: #1E2622 !important;
+}
+body:has(.rt-topbar) #lodi-template-root .lodi-product-information .qtybox input {
+  box-sizing: border-box !important;
+  width: 42px !important;
+  min-width: 42px !important;
+  height: 36px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-right: 1px solid rgba(35, 66, 52, .14) !important;
+  border-left: 1px solid rgba(35, 66, 52, .14) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: #1E2622 !important;
+}
+
+/* Product header hierarchy to match the reference product detail. */
+body:has(.rt-topbar) #lodi-template-root .lodi-product-information > .lodi-product-kicker {
+  margin: 0 0 8px;
+  color: #53615C;
+  font: 500 11px/1.4 'JetBrains Mono', monospace;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+body:has(.rt-topbar) #lodi-template-root .lodi-product-information .lodi-product-title-row h1 {
+  margin: 0 0 8px;
+  color: #1E2622 !important;
+  font: italic 900 clamp(42px, 5.1vw, 60px)/.96 'Barlow Condensed', sans-serif;
+  letter-spacing: -.025em;
+  text-transform: uppercase;
+}
+body:has(.rt-topbar) #lodi-template-root .lodi-product-rating-summary {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 20px;
+  margin: 2px 0 8px;
+  color: #34413D;
+  font: 400 13px/1.4 'Inter', sans-serif;
+}
+body:has(.rt-topbar) #lodi-template-root .lodi-rating-stars,
+body:has(.rt-topbar) #lodi-template-root .lodi-product-rating-summary strong {
+  color: #B8923A;
+}
+body:has(.rt-topbar) #lodi-template-root .lodi-rating-stars {
+  letter-spacing: -.04em;
+}
+body:has(.rt-topbar) #lodi-template-root .lodi-product-information > .meta {
+  margin: 3px 0;
+  color: #68716B;
+  font: 400 12px/1.5 'JetBrains Mono', monospace;
+}
+body:has(.rt-topbar) #lodi-template-root .lodi-product-information .price {
+  margin: 10px 0 12px;
+  color: #102638 !important;
+  font: 700 clamp(30px, 3vw, 38px)/1.15 'JetBrains Mono', monospace;
+}
+body:has(.rt-topbar) #lodi-template-root .lodi-product-information .price.is-flash {
+  color: #102638 !important;
+}
+body:has(.rt-topbar) #lodi-template-root .lodi-product-information .price .old-price {
+  margin-left: 9px;
+  color: #8A887E !important;
+  font-size: .68em;
+  font-weight: 400;
+  text-decoration: line-through;
+}
+body:has(.rt-topbar) #lodi-template-root .lodi-product-information .price .flash-pill {
+  margin-left: 9px;
+  padding: 3px 9px;
+  border-radius: 999px !important;
+  background: #F4ECD8 !important;
+  color: #1E2622 !important;
+  font-size: .55em;
+  font-weight: 700;
+  vertical-align: middle;
+}
+body:has(.rt-topbar) #lodi-template-root .lodi-product-information > .lodi-product-kicker {
+  margin-bottom: 3px;
+}
+body:has(.rt-topbar) #lodi-template-root .lodi-product-information .lodi-product-title-row h1 {
+  margin-bottom: 5px;
+}
+body:has(.rt-topbar) #lodi-template-root .lodi-product-information .price {
+  font-size: clamp(25px, 2.2vw, 30px);
+}
+body:has(.rt-topbar) #lodi-template-root .lodi-product-information .price .old-price {
+  font-size: .66em;
+}
+body:has(.rt-topbar) #lodi-template-root .lodi-product-information .price .flash-pill {
+  font-size: .52em;
+  padding: 3px 8px;
+}
+body:has(.rt-topbar) #lodi-template-root .lodi-product-information .price {
+  font-size: 40px;
+}
+body:has(.rt-topbar) #lodi-template-root .lodi-product-information .price {
+  font-size: 35px;
+}
+body:has(.rt-topbar) #lodi-template-root .lodi-product-information .price {
+  font-size: 30px;
+}
+body:has(.rt-topbar) #lodi-template-root .lodi-product-information .price .old-price {
+  font-size: .7em;
+  margin-left: 8px;
+}
+body:has(.rt-topbar) #lodi-template-root .lodi-product-information .price .flash-pill {
+  font-size: .55em;
+  padding: 3px 9px;
+  margin-left: 8px;
+}
+body:has(.rt-topbar) #lodi-template-root .lodi-product-information .price .old-price {
+  display: inline-block;
+  font-size: .58em;
+  vertical-align: middle;
+  margin-left: 8px;
+}
+body:has(.rt-topbar) #lodi-template-root .lodi-product-information .price .flash-pill {
+  vertical-align: middle;
+}
+
+/* Slightly wider product gallery with a narrower purchase information column. */
+body:has(.rt-topbar) #lodi-template-root .lodi-product-detail,
+body:has(.rt-topbar) #lodi-template-root .lodi-accessory-detail {
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr);
+}
+@media (max-width: 900px) {
+  body:has(.rt-topbar) #lodi-template-root .lodi-product-detail,
+  body:has(.rt-topbar) #lodi-template-root .lodi-accessory-detail {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Product catalog banners are image-only; keep carousel navigation for multiple images. */
+body:has(#productGrid) #lodi-template-root .banner.banner-sp {
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+body:has(#productGrid) #lodi-template-root .banner.banner-sp::after,
+body:has(#productGrid) #lodi-template-root .banner.banner-sp .slide::before {
+  display: none !important;
+  content: none !important;
+}
+body:has(#productGrid) #lodi-template-root .banner.banner-sp .caption {
+  display: none !important;
+}
+body:has(#productGrid) #lodi-template-root .banner.banner-sp .slide img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Match the assistant link to its neighboring accessory link on the catalog page. */
+body:has(#productGrid) #lodi-template-root :is(.lodi-catalog-heading-actions,.page-head-chat) .chat-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  margin: 0;
+  padding: 9px 13px;
+  border: 1px solid rgba(35, 66, 52, .2);
+  border-radius: 7px;
+  background: #EDE8DD;
+  color: #1E2622;
+  box-shadow: none;
+  font: 600 12px/1.4 'Inter', sans-serif;
+  letter-spacing: 0;
+  text-decoration: none;
+  transition: background .18s, color .18s, border-color .18s;
+}
+body:has(#productGrid) #lodi-template-root :is(.lodi-catalog-heading-actions,.page-head-chat) .chat-cta .dot {
+  display: none;
+}
+body:has(#productGrid) #lodi-template-root :is(.lodi-catalog-heading-actions,.page-head-chat) .chat-cta::after {
+  content: ' ↗';
+}
+body:has(#productGrid) #lodi-template-root :is(.lodi-catalog-heading-actions,.page-head-chat) .chat-cta:hover {
+  border-color: #234234;
+  background: #234234;
+  color: #F5F2EB;
+  transform: none;
+}
+body:has(#productGrid) #lodi-template-root :is(.lodi-catalog-heading-actions,.page-head-chat) .chat-cta {
+  gap: 9px;
+}
+body:has(#productGrid) #lodi-template-root :is(.lodi-catalog-heading-actions,.page-head-chat) .chat-cta .dot {
+  display: inline-block;
+  flex: 0 0 9px;
+  width: 9px;
+  height: 9px;
+  margin: 0;
+  border-radius: 50%;
+  background: #3CCF7A;
+  box-shadow: 0 0 0 3px rgba(60, 207, 122, .2);
+}
+#lodi-template-root #searchResult .search-item {
+  color: #1E2622 !important;
+  border-bottom-color: rgba(35, 66, 52, .12) !important;
+}
+#lodi-template-root #searchResult .search-item.is-empty {
+  color: #5E6862 !important;
+}
+#lodi-template-root #searchResult .search-item:hover:not(.is-empty) {
+  background: #EDE8DD !important;
+  color: #1E2622 !important;
+}
+#lodi-template-root #searchResult .search-item.is-empty:hover {
+  background: #FAF8F4 !important;
+  color: #5E6862 !important;
+}
+#lodi-template-root #searchResult .search-item.search-product {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 82px;
+  padding: 9px 12px;
+  color: #1E2622 !important;
+  text-align: left;
+}
+#lodi-template-root #searchResult .search-product-image {
+  flex: 0 0 62px;
+  width: 62px;
+  height: 62px;
+  object-fit: contain;
+  border: 1px solid rgba(35, 66, 52, .12);
+  border-radius: 4px;
+  background: #fff;
+}
+#lodi-template-root #searchResult .search-product-details {
+  display: grid;
+  min-width: 0;
+  gap: 5px;
+}
+#lodi-template-root #searchResult .search-product-name {
+  overflow: hidden;
+  color: #1E2622;
+  font: 600 13px/1.35 'Inter', sans-serif;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#lodi-template-root #searchResult .search-product-price {
+  color: #B42323;
+  font: 700 14px/1.3 'Inter', sans-serif;
+}
+#lodi-template-root #searchResult .search-product-price .old-price {
+  margin-left: 8px;
+  color: #817F76;
+  font-size: 11px;
+  font-weight: 400;
+  text-decoration: line-through;
+}
+#lodi-template-root #searchResult .search-product-price .flash-pill {
+  margin-left: 6px;
+  font-size: 10px;
+}
+#lodi-template-root #searchResult {
+  min-width: 380px;
+  max-width: min(520px, calc(100vw - 24px));
+}
+#lodi-template-root #searchResult .search-item.search-product {
+  min-height: 92px;
+  padding: 12px 15px;
+  gap: 14px;
+}
+#lodi-template-root #searchResult .search-product-image {
+  flex-basis: 72px;
+  width: 72px;
+  height: 72px;
+}
+#lodi-template-root #searchResult .search-product-details {
+  flex: 1 1 auto;
+  min-width: 0;
+  gap: 6px;
+}
+#lodi-template-root #searchResult .search-product-name {
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#lodi-template-root #searchResult .search-product-price {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  column-gap: 8px;
+  row-gap: 3px;
+  white-space: normal;
+}
+#lodi-template-root #searchResult .search-product-price .old-price,
+#lodi-template-root #searchResult .search-product-price .flash-pill {
+  margin-left: 0;
+}
+@media (max-width: 480px) {
+  #lodi-template-root #searchResult {
+    min-width: 0;
+    width: calc(100vw - 24px);
+    max-width: calc(100vw - 24px);
+  }
+}
+body:has(#lodi-template-root #searchInput:focus)::before {
+  content: '';
+  position: fixed;
+  z-index: 39;
+  inset: 0;
+  background: rgba(19, 27, 23, .28);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  pointer-events: none;
+}
+body:has(#lodi-template-root #searchInput:focus)::before {
+  inset: var(--lodi-header-bottom, 150px) 0 0;
+  background: rgba(19, 27, 23, .2);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+}
+body:has(#lodi-template-root #searchInput:focus) #lodi-template-root .lodi-template-header {
+  position: relative;
+  z-index: 50;
+}
+body:has(#lodi-template-root #searchInput:focus)::before {
+  inset: 0;
+}
+/* Blur only content below the fixed customer header while search is active. */
+body:has(#lodi-template-root #searchInput:focus)::before {
+  display: none !important;
+}
+body:has(#lodi-template-root #searchInput:focus) #lodi-template-root .lodi-template-header ~ :not(#allProductsData):not(#lodi3dMenu) {
+  filter: brightness(.72) blur(3px);
+  opacity: .68;
+  pointer-events: none;
+  user-select: none;
+  transition: filter .16s ease, opacity .16s ease;
+}
+#lodi-template-root #searchResult .search-suggestion-heading {
+  padding: 8px 14px 5px;
+  color: #A2352D;
+  font: 700 10px/1.2 'JetBrains Mono', monospace;
+  letter-spacing: .08em;
+}
+#lodi-template-root #searchResult .search-suggestion-divider {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 14px 5px;
+  color: #806512;
+  font: 700 10px/1.2 'JetBrains Mono', monospace;
+  letter-spacing: .08em;
+}
+#lodi-template-root #searchResult .search-suggestion-divider span {
+  height: 1px;
+  flex: 1 1 auto;
+  background: rgba(35, 66, 52, .22);
+}
+#lodi-template-root #searchResult .search-item.search-product {
+  width: 100%;
+  text-decoration: none;
+}
+#lodi-template-root #searchResult {
+  max-height: min(70vh, 560px);
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+body:has(#lodi-template-root #searchInput:focus) #lodi-template-root .lodi-template-search {
+  position: relative;
+  z-index: 51;
+}
+body:has(#lodi-template-root #searchInput:focus) #lodi-template-root #searchResult {
+  position: absolute;
+  z-index: 60;
+}
+#lodi-template-root #searchResult .search-suggestion-heading,
+#lodi-template-root #searchResult .search-suggestion-divider {
+  display: flex;
+}
+
+/* Customer account popover: member card, contact details and account shortcuts. */
+#lodi-template-root .lodi-avt-pop {
+  top: calc(100% + 13px);
+  right: -8px;
+  width: 330px;
+  max-width: min(330px, calc(100vw - 24px));
+  max-height: calc(100vh - 26px);
+  overflow: auto;
+  border: 1px solid rgba(197, 160, 89, .38);
+  border-radius: 18px;
+  background: #FAF8F3;
+  box-shadow: 0 18px 45px rgba(18, 31, 24, .23);
+}
+#lodi-template-root .lodi-avt-pop::before {
+  right: 21px;
+  background: #162E21;
+  border-color: rgba(197, 160, 89, .38);
+}
+#lodi-template-root .lodi-account-pop-hero {
+  display: flex;
+  min-height: 205px;
+  flex-direction: column;
+  box-sizing: border-box;
+  padding: 15px 18px 13px;
+  background-color: #162E21;
+  background-image: radial-gradient(circle at 85% 20%, rgba(197,160,89,.15), transparent 44%), repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0,rgba(255,255,255,.025) 26px,transparent 26px,transparent 52px);
+  color: #F5F2EB;
+}
+#lodi-template-root .lodi-account-pop-brand { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: #C5A059; font: 700 12px/1.3 'JetBrains Mono',monospace; letter-spacing: .12em; }
+#lodi-template-root .lodi-account-pop-brand i { display: inline-block; width: 7px; height: 7px; margin-right: 4px; border-radius: 50%; background: #C5A059; vertical-align: 1px; }
+#lodi-template-root .lodi-account-pop-brand span:last-child { color: rgba(245,242,235,.76); font-size: 9px; }
+#lodi-template-root .lodi-avt-pop .lodi-avt-head { gap: 13px; padding: 17px 0 16px; }
+#lodi-template-root .lodi-avt-pop .lodi-avt-head img { width: 60px; height: 60px; border: 2px solid #C5A059; background: #0F2117; }
+#lodi-template-root .lodi-avt-pop .lodi-avt-who b { color: #fff; font: 700 30px/1 'Barlow Condensed',sans-serif; text-transform: uppercase; }
+#lodi-template-root .lodi-avt-pop .lodi-avt-who span { margin-top: 4px; color: #E4E8E4; font: 500 13px/1.35 'Inter',sans-serif; }
+#lodi-template-root .lodi-avt-pop .lodi-avt-who small { display: inline-flex; margin-top: 6px; padding: 4px 8px; border: 1px solid rgba(197,160,89,.34); border-radius: 5px; background: rgba(197,160,89,.12); color: #E5CFA0; font: 700 9px/1.2 'JetBrains Mono',monospace; letter-spacing: .06em; }
+#lodi-template-root .lodi-account-points { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: auto; padding-top: 11px; border-top: 1px solid rgba(255,255,255,.13); }
+#lodi-template-root .lodi-account-points span { display: inline-flex; padding: 4px 8px; border: 1px solid rgba(197,160,89,.38); border-radius: 999px; background: rgba(197,160,89,.14); color: #E5CFA0; font: 700 10px/1.3 'JetBrains Mono',monospace; }
+#lodi-template-root .lodi-avt-pop .lodi-account-points a { min-height: 0; padding: 0; color: #E5CFA0; font: 500 11px/1.4 'Inter',sans-serif; text-decoration: underline; text-underline-offset: 3px; }
+#lodi-template-root .lodi-avt-pop .lodi-account-contact { display: grid; min-height: 64px; box-sizing: border-box; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; padding: 10px 13px; border-bottom: 1px solid rgba(35,66,52,.12); background: #F5F2EB; }
+#lodi-template-root .lodi-avt-pop .lodi-account-contact > div { display: grid; grid-template-columns: 30px minmax(0,1fr); align-items: center; gap: 7px; padding: 0; font-size: 12px; }
+#lodi-template-root .lodi-account-contact dt { display: grid; width: 30px; height: 30px; place-items: center; border: 1px solid rgba(35,66,52,.1); border-radius: 8px; background: #fff; color: #234234; font-size: 0; }
+#lodi-template-root .lodi-account-contact dt svg { width: 17px; height: 17px; }
+#lodi-template-root .lodi-account-contact dd { color: #17211B; font: 600 12px/1.4 'Inter',sans-serif; overflow-wrap: anywhere; }
+#lodi-template-root .lodi-account-contact dd.trong { color: #58665D; font-weight: 400; }
+#lodi-template-root .lodi-avt-pop .lodi-avt-act { gap: 2px; padding: 10px 14px 8px; }
+#lodi-template-root .lodi-avt-pop .lodi-account-profile-link { display: flex; min-height: 46px; align-items: center; gap: 8px; margin: 2px 0 6px; padding: 0 10px; border: 1px solid #162E21; border-radius: 11px; background: #162E21; color: #E5CFA0; font: 700 11px/1.3 'Inter',sans-serif; text-decoration: none; }
+#lodi-template-root .lodi-account-profile-link:hover { background: #224432; color: #F0D58F; }
+#lodi-template-root .lodi-account-link-icon { display: grid; width: 32px; height: 32px; flex: 0 0 32px; place-items: center; border-radius: 9px; background: rgba(197,160,89,.17); color: #C5A059; }
+#lodi-template-root .lodi-account-link-icon svg { width: 18px; height: 18px; }
+#lodi-template-root .lodi-avt-pop .lodi-account-profile-link b { margin-left: auto; color: #C5A059; font-size: 18px; }
+#lodi-template-root .lodi-avt-pop .lodi-account-menu-link { display: flex; min-height: 40px; align-items: center; gap: 10px; margin: 0; padding: 0 10px; border-radius: 8px; color: #1E2922; font: 600 11px/1.35 'Inter',sans-serif; text-decoration: none; }
+#lodi-template-root .lodi-account-menu-link:hover { background: #E9E4D9; color: #10251A; }
+#lodi-template-root .lodi-account-menu-link > svg { width: 17px; height: 17px; flex: 0 0 17px; color: #3E594A; }
+#lodi-template-root .lodi-account-menu-link > span { flex: 1; }
+#lodi-template-root .lodi-account-menu-link > b { display: grid; min-width: 27px; height: 27px; place-items: center; border-radius: 50%; background: #EFE6D2; color: #234234; font-size: 12px; }
+#lodi-template-root .lodi-avt-pop .lodi-account-pop-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; border-top: 1px solid rgba(35,66,52,.12); background: #F5F2EB; }
+#lodi-template-root .lodi-avt-pop .lodi-account-pop-foot a { display: inline-flex; min-height: 0; align-items: center; gap: 8px; margin: 0; color: #44544A; font: 600 12px/1.4 'Inter',sans-serif; text-decoration: none; }
+#lodi-template-root .lodi-avt-pop .lodi-account-pop-foot a:hover { color: #7A2E33; }
+#lodi-template-root .lodi-avt-pop .lodi-account-pop-foot a svg { width: 17px; height: 17px; }
+#lodi-template-root .lodi-account-pop-foot > span { color: #65716A; font: 500 9px/1.3 'JetBrains Mono',monospace; letter-spacing: .08em; }
+@media (max-width: 640px) {
+  #lodi-template-root .lodi-avt-pop { position: fixed; top: 80px; right: 12px; left: 12px; width: auto; max-width: none; max-height: calc(100vh - 96px); }
+  #lodi-template-root .lodi-avt-pop::before { right: 22px; }
+}
+
+/* Keep the two featured account links gold against the dark green member card. */
+#lodi-template-root .lodi-avt-pop .lodi-account-points > a,
+#lodi-template-root .lodi-avt-pop a.lodi-account-profile-link,
+#lodi-template-root .lodi-avt-pop a.lodi-account-profile-link:hover,
+#lodi-template-root .lodi-avt-pop a.lodi-account-profile-link:focus-visible {
+  color: #F0D58F !important;
+}

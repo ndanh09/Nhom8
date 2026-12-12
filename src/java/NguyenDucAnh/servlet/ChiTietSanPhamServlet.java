@@ -127,6 +127,7 @@ public class ChiTietSanPhamServlet extends HttpServlet {
 
         request.setAttribute("sp", sp);
         request.setAttribute("dsSize", dsSize);
+        request.setAttribute("dsKieuIn", new modeldao.InAnDAO().layKieuDangBan());
         request.setAttribute("variantsJson", variantsJson.toString());
         request.setAttribute("currentMaJson", util.JsonLiteral.quote(sp.getMasanpham()));
         request.setAttribute("fallbackImageJson", util.JsonLiteral.quote(

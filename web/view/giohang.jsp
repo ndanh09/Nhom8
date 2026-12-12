@@ -16,8 +16,9 @@
 <link rel="stylesheet" href="${pageContext.request.contextPath}/css/lodi-inan.css">
 <link rel="stylesheet" href="${pageContext.request.contextPath}/css/lodi-xem3d.css">
 <link rel="stylesheet" href="${pageContext.request.contextPath}/css/lodi-voucher.css">
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/lodi-customer-checkout.css">
 </head>
-<body>
+<body class="customer-cart-page">
 <jsp:include page="_lodi_header.jsp"><jsp:param name="active" value="giohang"/></jsp:include>
 <main class="container">
   <c:if test="${not empty sessionScope.toastMessage}">
@@ -28,10 +29,20 @@
     <c:remove var="toastType" scope="session"/>
   </c:if>
 
-  <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:18px;">
-    <h2 class="section-title" style="margin:0;">Giỏ hàng của bạn</h2>
+  <div class="cart-page-heading">
+    <div>
+      <h2 class="section-title">Chốt đơn. Lên đồ.</h2>
+      <p>Kiểm tra sản phẩm, thông tin in áo và ưu đãi trước khi thanh toán.</p>
+    </div>
     <a class="btn" href="${pageContext.request.contextPath}/view/bangsize.jsp" style="text-decoration:none;">📏 Bảng size &amp; hướng dẫn chọn size</a>
   </div>
+  <c:if test="${not empty listCart}">
+    <div class="cart-checkout-steps" aria-label="Các bước đặt hàng">
+      <span class="current"><b>01</b> Giỏ hàng</span>
+      <span><b>02</b> Thông tin &amp; thanh toán</span>
+      <span><b>03</b> Hoàn tất</span>
+    </div>
+  </c:if>
 
   <%-- Form ẩn: gửi danh sách magiohang đang được tích chọn khi khách bấm "Xóa sản phẩm đã chọn" --%>
   <form id="formXoaDaChon" action="${pageContext.request.contextPath}/giohangservlet" method="post" style="display:none;">
