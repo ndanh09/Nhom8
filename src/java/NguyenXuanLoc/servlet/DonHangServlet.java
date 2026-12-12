@@ -118,6 +118,38 @@ public class DonHangServlet extends HttpServlet {
         request.setAttribute("quaTangDuocNhan", quaTangDAO.layQuaTangApDung(soLuongMua, giaTriDonHang));
         request.setAttribute("shippingBaseFees", ShippingFeeCalculator.getBaseFees());
 
+        // ===== VOUCHER SẢN PHẨM (giống bảng chọn voucher ở giỏ hàng) =====
+        // Mã đủ điều kiện xếp trước (giảm nhiều nhất trước); mã chưa đủ điều kiện hiện mờ kèm "mua thêm ... để dùng".
+        final int tongGocHang = giaTriDonHang;
+        request.setAttribute("tongGoc", tongGocHang);
+        request.setAttribute("tienGiamSP", Math.max(0, tongGocHang - tongTien));
+        ArrayList<model.PhieuGiamGia> dsMaSanPham = pggDAO.getDanhSachMaGiamGiaKhaDung();
+        java.util.Map<String, Integer> giamSanPham = new java.util.HashMap<>();
+        java.util.Map<String, Integer> thieuSanPham = new java.util.HashMap<>();
+        for (model.PhieuGiamGia pg : dsMaSanPham) {
+            int thieu = Math.max(0, pg.getDieukien() - tongGocHang);
+            thieuSanPham.put(pg.getMagiamgia(), thieu);
+            giamSanPham.put(pg.getMagiamgia(), thieu == 0 ? Math.min(pggDAO.tinhTienGiam(pg, tongGocHang), tongGocHang) : 0);
+        }
+        dsMaSanPham.sort((a, b) -> {
+            boolean oa = thieuSanPham.get(a.getMagiamgia()) == 0, ob = thieuSanPham.get(b.getMagiamgia()) == 0;
+            if (oa != ob) {
+                return oa ? -1 : 1;
+            }
+            return Integer.compare(giamSanPham.get(b.getMagiamgia()), giamSanPham.get(a.getMagiamgia()));
+        });
+        request.setAttribute("dsMaSanPham", dsMaSanPham);
+        request.setAttribute("giamSanPham", giamSanPham);
+        request.setAttribute("thieuSanPham", thieuSanPham);
+        // Mã sản phẩm đang chọn (từ giỏ hàng hoặc vừa chọn ở trang này): kiểm tra lại, không còn dùng được thì bỏ
+        String maSPChon = (String) session.getAttribute("maGiamGia");
+        if (maSPChon != null && !maSPChon.trim().isEmpty()) {
+            model.PhieuGiamGia pgChon = pggDAO.kiemTraMa(maSPChon.trim());
+            if (pgChon != null && tongGocHang >= pgChon.getDieukien()) {
+                request.setAttribute("maSPChon", pgChon.getMagiamgia());
+            }
+        }
+
         // MÃ GIẢM GIÁ VẬN CHUYỂN (Lương Đức Anh): chỉ hiện ô nhập mã khi database đã chạy migration_magiamgia_vanchuyen.sql
         if (maVanChuyenDAO.coBang()) {
             request.setAttribute("choPhepMaVanChuyen", true);
@@ -190,8 +222,95 @@ public class DonHangServlet extends HttpServlet {
         Object khoa = KHOA_THANH_TOAN.computeIfAbsent(maKhachHang.trim().toLowerCase(), k -> new Object());
 
         synchronized (khoa) {
+            // Chọn / bỏ voucher sản phẩm ngay tại trang thanh toán (AJAX, không tải lại trang để khỏi mất thông tin đã nhập)
+            if ("apDungMaSP".equals(request.getParameter("action"))) {
+                apDungMaSanPham(request, response, session, maKhachHang);
+                return;
+            }
             xuLyDatHang(request, response, session, maKhachHang);
         }
+    }
+
+    private static String jsonEsc(String s) {
+        if (s == null) {
+            return "";
+        }
+        return s.replace("\\", "\\\\").replace("\"", "\\\"").replace("\r", " ").replace("\n", " ");
+    }
+
+    private static String vnd(int n) {
+        return String.format(java.util.Locale.forLanguageTag("vi-VN"), "%,d", n) + "đ";
+    }
+
+    // Áp dụng (hoặc bỏ nếu để trống) mã giảm giá SẢN PHẨM cho các sản phẩm đã chọn. Server kiểm tra lại toàn bộ,
+    // cập nhật session "maGiamGia" + "thanhTien" (DonHangServlet.xuLyDatHang đọc đúng 2 giá trị này khi đặt hàng).
+    private void apDungMaSanPham(HttpServletRequest request, HttpServletResponse response,
+            HttpSession session, String maKhachHang) throws IOException {
+
+        response.setContentType("application/json;charset=UTF-8");
+        ArrayList<GioHang> listCart = layDanhSachDaChon(session);
+        if (listCart.isEmpty()) {
+            response.getWriter().write("{\"ok\":false,\"thongbao\":\"Không có sản phẩm nào để áp mã, vui lòng quay lại giỏ hàng.\"}");
+            return;
+        }
+        int tongGoc = 0;
+        for (GioHang item : listCart) {
+            tongGoc += item.getGiaban() * item.getSoluong();
+        }
+        String ma = request.getParameter("magiamgia");
+        ma = ma == null ? "" : ma.trim();
+
+        model.PhieuGiamGia pgg = null;
+        int tienGiam = 0;
+        String loi = null;
+        if (!ma.isEmpty()) {
+            pgg = pggDAO.kiemTraMa(ma);
+            if (pgg == null) {
+                loi = "Mã giảm giá sản phẩm không tồn tại hoặc không còn dùng được (hết hạn, hết lượt hoặc bị tắt).";
+            } else if (tongGoc < pgg.getDieukien()) {
+                loi = "Mã " + pgg.getMagiamgia() + " áp dụng cho đơn từ " + vnd(pgg.getDieukien())
+                        + "; các sản phẩm đang chọn hiện là " + vnd(tongGoc) + ".";
+            } else {
+                tienGiam = Math.min(pggDAO.tinhTienGiam(pgg, tongGoc), tongGoc);
+            }
+        }
+        if (loi != null) {
+            response.getWriter().write("{\"ok\":false,\"thongbao\":\"" + jsonEsc(loi) + "\"}");   // giữ nguyên lựa chọn cũ
+            return;
+        }
+
+        int thanhTien = Math.max(0, tongGoc - tienGiam);
+        if (pgg != null) {
+            session.setAttribute("maGiamGia", pgg.getMagiamgia());
+        } else {
+            session.removeAttribute("maGiamGia");
+        }
+        session.setAttribute("totalCartPrice", tongGoc);
+        session.setAttribute("tienGiam", tienGiam);
+        session.setAttribute("thanhTien", thanhTien);
+
+        // Điểm thưởng tối đa dùng được phụ thuộc tổng tiền sau phiếu -> trả về để trình duyệt cập nhật
+        int diemToiDa = 0;
+        int tienGiamToiDa = 0;
+        try {
+            int soDu = DiemThuongDao.laySoDu(maKhachHang);
+            diemToiDa = DiemThuongDao.soDiemToiDaDung(soDu, thanhTien);
+            tienGiamToiDa = (int) DiemThuongDao.tinhTienGiam(diemToiDa);
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+        String tb = pgg == null ? "Đã bỏ mã giảm giá sản phẩm."
+                : "Đã áp dụng mã " + pgg.getMagiamgia() + ", giảm " + vnd(tienGiam) + ".";
+        response.getWriter().write("{\"ok\":true"
+                + ",\"ma\":\"" + jsonEsc(pgg == null ? "" : pgg.getMagiamgia()) + "\""
+                + ",\"giam\":" + tienGiam
+                + ",\"tongGoc\":" + tongGoc
+                + ",\"tamTinh\":" + thanhTien
+                + ",\"diemToiDa\":" + diemToiDa
+                + ",\"tienGiamToiDa\":" + tienGiamToiDa
+                + ",\"tienCoc\":" + model.ThanhToanOnline.tinhTienCoc(thanhTien)
+                + ",\"thongbao\":\"" + jsonEsc(tb) + "\"}");
     }
 
     private void xuLyDatHang(HttpServletRequest request, HttpServletResponse response,

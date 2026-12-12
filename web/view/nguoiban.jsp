@@ -242,6 +242,22 @@
                 -webkit-text-fill-color:#141414;
             }
 
+            /* Thanh đóng/mở form thêm sản phẩm */
+            .form-toggle{display:flex; align-items:center; justify-content:space-between; gap:16px; cursor:pointer; user-select:none;}
+            .form-toggle h2{margin:0;}
+            .form-toggle-btn{display:inline-flex; align-items:center; gap:8px; padding:10px 18px; border:1px solid #c9a227; background:#fff; color:#164a38; font-weight:700; font-size:12.5px; letter-spacing:0.5px; text-transform:uppercase; white-space:nowrap;}
+            .form-toggle:hover .form-toggle-btn, .form-toggle:focus-visible .form-toggle-btn{background:#164a38; color:#fff;}
+            .form-toggle-btn i{transition:transform .2s;}
+            .form-toggle.open .form-toggle-btn i{transform:rotate(180deg);}
+            #formBody{margin-top:25px; padding-top:25px; border-top:1px solid rgba(201,162,39,0.4);}
+            /* Bộ lọc danh sách sản phẩm */
+            .loc-bar{display:flex; flex-wrap:wrap; align-items:flex-end; gap:14px; margin-bottom:20px;}
+            .loc-bar .loc-item{display:flex; flex-direction:column; gap:6px;}
+            .loc-bar label{color:#7d7a70; font-weight:600; font-size:12px; letter-spacing:0.5px; text-transform:uppercase;}
+            .loc-bar input{height:44px; padding:0 15px; border-radius:0; border:1px solid rgba(201,162,39,0.4); background:#fff; color:#1c1b18; font-size:13.5px; outline:none;}
+            .loc-bar .loc-xoa{height:44px; padding:0 18px; border:1px solid #c9a227; background:#fff; color:#164a38; font-weight:700; font-size:12.5px; letter-spacing:0.5px; text-transform:uppercase; cursor:pointer;}
+            .loc-bar .loc-xoa:hover{background:#164a38; color:#fff;}
+
             form{
                 display:grid;
                 grid-template-columns:repeat(2, minmax(280px, 1fr));
@@ -658,7 +674,11 @@
                     <%-- Quản lý phụ kiện và Flash Sale nằm trong luồng Quản lý sản phẩm: chuyển qua lại giữa áo đấu, phụ kiện và Flash Sale --%>
                     <jsp:include page="_sp_tabs.jsp"><jsp:param name="active" value="sanpham"/><jsp:param name="modal" value="1"/></jsp:include>
                         <div class="form-section">
-                            <h2>Thông tin sản phẩm</h2>
+                            <%-- THANH ĐÓNG/MỞ: bấm để mở form thêm sản phẩm khi cần, không dùng thì thu gọn --%>
+                            <div class="form-toggle" id="formToggle" role="button" tabindex="0" aria-expanded="false" aria-controls="formBody">
+                                <h2>Thông tin sản phẩm</h2>
+                                <span class="form-toggle-btn"><span id="formToggleText">Thêm sản phẩm mới</span> <i class="fa-solid fa-chevron-down"></i></span>
+                            </div>
                         <c:if test="${not empty success || not empty error}">
                             <div style="padding:14px 20px; margin-bottom:25px; border-radius:0; font-size:14px; display:flex; align-items:center; gap:10px; ${not empty success ? 'background:rgba(46, 204, 113, 0.05); color:#2f7d4a; border:1px solid rgba(46, 204, 113, 0.4);' : 'background:rgba(231, 76, 60, 0.05); color:#b3261e; border:1px solid rgba(231, 76, 60, 0.4);'}">
                                 <i class="${not empty success ? 'fa-solid fa-circle-check' : 'fa-solid fa-circle-exclamation'}"></i>
@@ -668,6 +688,7 @@
                             <c:remove var="error" scope="session"/>
                         </c:if>
 
+                        <div id="formBody" style="display:none;">
                         <form id="productForm" action="nguoibanservlet" method="POST" enctype="multipart/form-data">
                             <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>">
                             <input type="hidden" id="formAction" name="action" value="add">
@@ -682,6 +703,7 @@
                             </div>
                             <div class="form-group"><label>Tên sản phẩm:</label><input type="text" id="tensanpham" name="tensanpham" required></div>
                             <script type="application/json" id="dataMaPhieu">${maPhieuJson}</script>
+                            <script type="application/json" id="dataBangNhap">${empty bangNhapJson ? '{}' : bangNhapJson}</script>
                             <div class="form-group">
                                 <label>Danh mục:</label>
                                 <select id="danhmuc" name="danhmuc" required>
@@ -696,6 +718,25 @@
                                 <input type="hidden" id="hinhanh_cu" name="hinhanh_cu">
                                 <input type="file" id="hinhanh" name="hinhanh" accept="image/*" onchange="previewImage(this)">
                                 <img id="formImgPreview" style="display:none;">
+                            </div>
+                            <%-- BẢNG NHẬP HÀNG của mã đang chọn: có bao nhiêu size, mỗi size nhập bao nhiêu sản phẩm, giá nhập gốc 1 sản phẩm (từ phiếu nhập Hoàn tất) --%>
+                            <div id="bangNhapWrap" style="grid-column:1 / span 2;">
+                                <label style="display:block; margin-bottom:8px;">Thông tin nhập hàng theo size:</label>
+                                <div id="bangNhapTrong" style="color:#7d7a70; font-size:13px; padding:12px 14px; border:1px dashed #d9d4c3;">Chọn mã sản phẩm để xem số size, số lượng nhập và giá nhập gốc của từng size.</div>
+                                <div id="bangNhapBox" style="display:none; overflow-x:auto;">
+                                    <table id="bangNhapTable" style="width:100%; border-collapse:collapse; background:#fff; font-size:14px;">
+                                        <thead>
+                                            <tr style="background:#164a38; color:#fff; text-align:left;">
+                                                <th style="padding:10px 14px;">Size</th>
+                                                <th style="padding:10px 14px; text-align:right;">Số lượng nhập</th>
+                                                <th style="padding:10px 14px; text-align:right;">Giá nhập gốc / 1 sản phẩm</th>
+                                                <th style="padding:10px 14px; text-align:right;">Thành tiền nhập</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="bangNhapBody"></tbody>
+                                        <tfoot id="bangNhapFoot"></tfoot>
+                                    </table>
+                                </div>
                             </div>
                             <div id="sizeSectionWrap" style="grid-column:1 / span 2; display:flex; flex-direction:column; gap:20px;">
                                 <div class="form-group" style="grid-column:auto;">
@@ -759,19 +800,33 @@
                                 <button type="button" class="btn-action btn-clear" onclick="resetForm()">Làm mới</button>
                             </div>
                         </form>
+                        </div>
                     </div>
 
                     <div class="list-section">
                         <h2>Danh sách sản phẩm</h2>
 
-                        <div style="margin-bottom:20px;">
-                            <input type="text" id="searchSanPham" placeholder="Tìm theo mã hoặc tên sản phẩm..."
-                                   oninput="locSanPham()"
-                                   style="width:100%; max-width:400px; height:44px; padding:0 15px; border-radius:0;
-                                   border:1px solid rgba(201,162,39,0.4); background:#ffffff; color:#1c1b18; font-size:13.5px; outline:none;">
+                        <div class="loc-bar">
+                            <div class="loc-item" style="flex:1 1 280px; max-width:400px;">
+                                <label for="searchSanPham">Tìm kiếm</label>
+                                <input type="text" id="searchSanPham" placeholder="Tìm theo mã hoặc tên sản phẩm..." oninput="locSanPham()">
+                            </div>
+                            <div class="loc-item">
+                                <label for="locTuNgay">Ngày bán từ</label>
+                                <input type="date" id="locTuNgay" onchange="locSanPham()">
+                            </div>
+                            <div class="loc-item">
+                                <label for="locDenNgay">Đến ngày</label>
+                                <input type="date" id="locDenNgay" onchange="locSanPham()">
+                            </div>
+                            <button type="button" class="loc-xoa" onclick="xoaLocNgay()">Xóa lọc ngày</button>
+                        </div>
+                        <div style="margin:-8px 0 14px; font-size:13px; color:#7d7a70;">
+                            <span id="locKetQua"></span>
+                            <span id="locNgayLoi" style="display:none; color:#b3261e; margin-left:10px;">&ldquo;Ngày bán từ&rdquo; phải trước hoặc bằng &ldquo;Đến ngày&rdquo;.</span>
                         </div>
 
-                        <table>
+                        <table id="bangSanPham">
                             <thead>
                                 <tr><th>Mã</th><th>Ảnh</th><th>Tên</th><th>Danh mục</th><th>Size hiện có</th><th>Giá</th><th>Tổng số lượng</th><th>Ngày bán</th><th>Trạng thái</th><th>Hành động</th></tr>
                             </thead>
@@ -785,7 +840,7 @@
                                         <td><c:out value="${p.dssize}"/> <span style="color:#7d7a70;">(${p.sosize} size)</span></td>
                                         <td><span class="format-price">${p.giasanpham}</span>đ</td>
                                         <td>${p.tongsoluong}</td>
-                                        <td class="format-date" data-date="${fn:escapeXml(p.ngayban)}"></td>
+                                        <td class="format-date" data-date="${fn:escapeXml(p.ngayban)}"><c:choose><c:when test="${fn:length(p.ngayban) ge 10}">${fn:escapeXml(fn:substring(p.ngayban, 8, 10))}/${fn:escapeXml(fn:substring(p.ngayban, 5, 7))}/${fn:escapeXml(fn:substring(p.ngayban, 0, 4))}</c:when><c:otherwise>Chưa cập nhật</c:otherwise></c:choose></td>
                                         <td>                                      
                                             <c:choose>
                                                 <c:when test="${p.trangthai == '1'}">
@@ -856,6 +911,26 @@
             const sizeCheckboxes = document.querySelectorAll('.size-cb');
             const soluongMacDinh = document.getElementById('soluongsanpham');
 
+            // ===== Thanh đóng/mở form thêm sản phẩm =====
+            const formToggle = document.getElementById('formToggle');
+            const formBody = document.getElementById('formBody');
+            function moForm(mo) {
+                formBody.style.display = mo ? '' : 'none';
+                formToggle.classList.toggle('open', mo);
+                formToggle.setAttribute('aria-expanded', mo ? 'true' : 'false');
+                document.getElementById('formToggleText').textContent = mo ? 'Đóng' : 'Thêm sản phẩm mới';
+            }
+            formToggle.addEventListener('click', function () {
+                moForm(formBody.style.display === 'none');
+            });
+            formToggle.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    moForm(formBody.style.display === 'none');
+                }
+            });
+            moForm(false);   // mặc định thu gọn
+
             // ===== Mã sản phẩm / size / số lượng lấy từ PHIẾU NHẬP HÀNG =====
             let DS_PHIEU = [];
             try {
@@ -871,10 +946,72 @@
                 maChon.appendChild(o);
             });
 
+            // ===== BẢNG NHẬP HÀNG theo mã gốc: size, số lượng nhập, giá nhập gốc 1 sản phẩm =====
+            let BANG_NHAP = {};
+            try {
+                BANG_NHAP = JSON.parse(document.getElementById('dataBangNhap').textContent) || {};
+            } catch (e) {
+                BANG_NHAP = {};
+            }
+            function dinhDangTien(n) {
+                return Math.round(n).toLocaleString('vi-VN') + ' \u0111';
+            }
+            function taoO(tag, text, css) {
+                const e = document.createElement(tag);
+                e.textContent = text;
+                e.style.cssText = css || '';
+                return e;
+            }
+            function veBangNhap(goc) {
+                const box = document.getElementById('bangNhapBox');
+                const trong = document.getElementById('bangNhapTrong');
+                const body = document.getElementById('bangNhapBody');
+                const foot = document.getElementById('bangNhapFoot');
+                body.innerHTML = '';
+                foot.innerHTML = '';
+                const m = goc ? BANG_NHAP[goc] : null;
+                if (!m || !m.sizes || !m.sizes.length) {
+                    box.style.display = 'none';
+                    trong.style.display = '';
+                    trong.textContent = goc
+                            ? 'Mã ' + goc + ' chưa có phiếu nhập hàng (Hoàn tất) nào.'
+                            : 'Chọn mã sản phẩm để xem số size, số lượng nhập và giá nhập gốc của từng size.';
+                    return;
+                }
+                const o = 'padding:10px 14px; border-bottom:1px solid #eee7d3;';
+                let tongSl = 0, tongTien = 0;
+                m.sizes.forEach(function (z) {
+                    const tr = document.createElement('tr');
+                    const giaTb = z.sl > 0 ? z.tien / z.sl : 0;
+                    tr.appendChild(taoO('td', 'Size ' + z.size, o + 'font-weight:700;'));
+                    tr.appendChild(taoO('td', z.sl.toLocaleString('vi-VN'), o + 'text-align:right;'));
+                    const tdGia = taoO('td', dinhDangTien(giaTb), o + 'text-align:right;');
+                    if (z.gmin !== z.gmax) {   // các lần nhập giá khác nhau -> hiện bình quân + khoảng giá
+                        const nho = taoO('div', 'bình quân (' + dinhDangTien(z.gmin) + ' \u2013 ' + dinhDangTien(z.gmax) + ')', 'font-size:11px; color:#7d7a70;');
+                        tdGia.appendChild(nho);
+                    }
+                    tr.appendChild(tdGia);
+                    tr.appendChild(taoO('td', dinhDangTien(z.tien), o + 'text-align:right;'));
+                    body.appendChild(tr);
+                    tongSl += z.sl;
+                    tongTien += z.tien;
+                });
+                const f = document.createElement('tr');
+                const t = 'padding:10px 14px; background:#f6f3e8; font-weight:700;';
+                f.appendChild(taoO('td', m.sizes.length + ' size', t));
+                f.appendChild(taoO('td', tongSl.toLocaleString('vi-VN'), t + 'text-align:right;'));
+                f.appendChild(taoO('td', '', t));
+                f.appendChild(taoO('td', dinhDangTien(tongTien), t + 'text-align:right;'));
+                foot.appendChild(f);
+                trong.style.display = 'none';
+                box.style.display = '';
+            }
+
             // Áp giới hạn của phiếu lên 6 dòng size: size không có trên phiếu bị khoá, số lượng tối đa = số lượng trên phiếu.
             function apDungPhieu() {
                 const m = DS_PHIEU.find(function (x) { return x.goc === maChon.value; });
                 document.getElementById('masanpham').value = m ? m.goc : '';
+                veBangNhap(m ? m.goc : '');
                 const ten = document.getElementById('tensanpham');
                 ten.value = m ? m.ten : '';
                 ten.readOnly = !!m;
@@ -935,6 +1072,7 @@
 
             function fillToForm(btn) {
                 const magoc = btn.getAttribute('data-magoc');
+                moForm(true);   // bấm "Sửa" thì tự mở form
 
                 document.getElementById('masanpham').value = magoc;
                 document.getElementById('masanpham').style.display = "block";
@@ -951,6 +1089,7 @@
                 document.getElementById('ngayban').value = btn.getAttribute('data-ngay');
                 document.getElementById('trangthai').value = btn.getAttribute('data-trangthai');
                 document.getElementById('formAction').value = "update";
+                veBangNhap(magoc);   // sửa sản phẩm: vẫn xem được bảng nhập hàng của mã này
 
                 document.getElementById('sizeSectionWrap').style.display = "none";
                 const note = document.getElementById('sizeEditNote');
@@ -1091,17 +1230,44 @@
                 });
             });
 
+            // Lọc danh sách sản phẩm theo từ khóa (mã/tên) và khoảng NGÀY BÁN (cột "Ngày bán", dữ liệu yyyy-MM-dd).
+            // Sản phẩm chưa có ngày bán bị ẩn khi đang lọc theo ngày.
             function locSanPham() {
                 const tuKhoa = document.getElementById('searchSanPham').value.trim().toLowerCase();
-                const rows = document.querySelectorAll('.list-section tbody tr');
-
+                const tu = document.getElementById('locTuNgay').value;
+                const den = document.getElementById('locDenNgay').value;
+                const loi = document.getElementById('locNgayLoi');
+                let locNgay = !!(tu || den);
+                if (tu && den && tu > den) {
+                    loi.style.display = '';
+                    locNgay = false;   // khoảng ngày sai: báo lỗi, tạm không lọc theo ngày
+                } else {
+                    loi.style.display = 'none';
+                }
+                const rows = document.querySelectorAll('#bangSanPham tbody tr');
+                let hien = 0;
                 rows.forEach(row => {
                     const ma = row.children[0].innerText.toLowerCase();
                     const ten = row.children[2].innerText.toLowerCase();
-                    const hienThi = ma.includes(tuKhoa) || ten.includes(tuKhoa);
+                    let hienThi = ma.includes(tuKhoa) || ten.includes(tuKhoa);
+                    if (hienThi && locNgay) {
+                        const d = (row.children[7].getAttribute('data-date') || '').substring(0, 10);
+                        hienThi = /^\d{4}-\d{2}-\d{2}$/.test(d) && (!tu || d >= tu) && (!den || d <= den);
+                    }
                     row.style.display = hienThi ? '' : 'none';
+                    if (hienThi) {
+                        hien++;
+                    }
                 });
+                document.getElementById('locKetQua').textContent = 'Hiển thị ' + hien + ' / ' + rows.length + ' sản phẩm';
             }
+
+            function xoaLocNgay() {
+                document.getElementById('locTuNgay').value = '';
+                document.getElementById('locDenNgay').value = '';
+                locSanPham();
+            }
+            document.addEventListener('DOMContentLoaded', locSanPham);
 
             // ===== Báo cáo doanh thu theo mẫu áo (nhúng) =====
             let bcSapXep = 'doanhthu';

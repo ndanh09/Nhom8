@@ -15,7 +15,7 @@ public class DiemThuongDao {
 
     public static final long TIEN_MOI_DIEM = 10000;
 
-    public static final long GIA_TRI_MOT_DIEM = 1000;
+    public static final long GIA_TRI_MOT_DIEM = 10;
 
     public static final String LOAI_CONG = "CONG";
     public static final String LOAI_TRU = "TRU";

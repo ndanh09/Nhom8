@@ -298,6 +298,59 @@ public class PhieuNhapDAO {
         return ds;
     }
 
+    // ------------------------------------------------------------ bảng nhập hàng theo mã (cho Quản lý sản phẩm)
+
+    /**
+     * BẢNG NHẬP HÀNG THEO MÃ GỐC (hiện ở form Quản lý sản phẩm): mỗi mã gốc có bao nhiêu size, mỗi size đã nhập
+     * bao nhiêu sản phẩm và giá nhập gốc 1 sản phẩm. Chỉ tính phiếu "Hoàn tất" (phiếu đã hủy không tính).
+     * Giá trị: Object[]{tenSanPham, LinkedHashMap<size, long[]{tongSoLuong, tongTienNhap, giaNhapThapNhat, giaNhapCaoNhat}>}
+     * (size xếp S, M, L, XL...). Giá nhập 1 sản phẩm = tongTienNhap / tongSoLuong (bình quân gia quyền nếu các lần nhập giá khác nhau).
+     */
+    public Map<String, Object[]> layBangNhapTheoGoc() {
+        Map<String, Object[]> kq = new LinkedHashMap<>();
+        String sql = "SELECT COALESCE(NULLIF(c.magoc, ''), c.masanpham) AS goc, c.kichco, MAX(c.tensanpham) AS ten, "
+                + "SUM(c.soluong) AS tong, SUM(CAST(c.soluong AS BIGINT) * c.gianhap) AS tien, "
+                + "MIN(c.gianhap) AS gmin, MAX(c.gianhap) AS gmax "
+                + "FROM phieunhap_chitiet c JOIN phieunhap p ON p.maphieunhap = c.maphieunhap "
+                + "WHERE p.trangthai = ? GROUP BY COALESCE(NULLIF(c.magoc, ''), c.masanpham), c.kichco ORDER BY goc";
+        try (Connection con = dbconnect.getConnection()) {
+            if (con == null) {
+                return kq;
+            }
+            try (PreparedStatement ps = con.prepareStatement(sql)) {
+                ps.setString(1, HOAN_TAT);
+                try (ResultSet rs = ps.executeQuery()) {
+                    while (rs.next()) {
+                        String goc = rs.getString("goc");
+                        Object[] o = kq.get(goc);
+                        if (o == null) {
+                            o = new Object[]{rs.getString("ten"), new LinkedHashMap<String, long[]>()};
+                            kq.put(goc, o);
+                        }
+                        @SuppressWarnings("unchecked")
+                        Map<String, long[]> sizes = (Map<String, long[]>) o[1];
+                        sizes.put(rs.getString("kichco"), new long[]{rs.getLong("tong"), rs.getLong("tien"),
+                            rs.getLong("gmin"), rs.getLong("gmax")});
+                    }
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();   // chưa có bảng phiếu nhập: bảng trống
+        }
+        for (Object[] o : kq.values()) {   // xếp size theo S, M, L, XL...
+            @SuppressWarnings("unchecked")
+            Map<String, long[]> m = (Map<String, long[]>) o[1];
+            List<String> ks = new ArrayList<>(m.keySet());
+            ks.sort(Comparator.comparingInt(PhieuNhapDAO::hangSize));
+            Map<String, long[]> sx = new LinkedHashMap<>();
+            for (String k : ks) {
+                sx.put(k, m.get(k));
+            }
+            o[1] = sx;
+        }
+        return kq;
+    }
+
     // ------------------------------------------------------------ lập phiếu
 
     /**

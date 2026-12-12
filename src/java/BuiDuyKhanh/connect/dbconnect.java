@@ -5,14 +5,17 @@ import java.sql.DriverManager;
 import java.sql.SQLException;
 import javax.naming.Context;
 import javax.naming.InitialContext;
-import javax.naming.NamingException;
 import javax.sql.DataSource;
 
-public final class dbconnect {
-    public static final String HOSTNAME = settingOrDefault("DB_HOST", "localhost");
-    public static final String PORT = settingOrDefault("DB_PORT", "1433");
-    public static final String DBNAME = settingOrDefault("DB_NAME", "datn");
+public class dbconnect {
+    public static final String HOSTNAME = "localhost";
+    public static final String PORT = "1433";
+    public static final String DBNAME = "datn";
+    public static final String USERNAME = "sa";
+    public static final String PASSWORD = "123";
 
+    // Pool kết nối do Tomcat quản lý (khai báo trong web/META-INF/context.xml, tên jdbc/datn).
+    // Mở kết nối SQL Server mới mỗi lần gọi rất chậm; dùng pool thì chỉ lần đầu mới chậm.
     private static volatile DataSource pool;
     private static volatile boolean poolDaThu;
 
@@ -23,9 +26,8 @@ public final class dbconnect {
                     try {
                         Context env = (Context) new InitialContext().lookup("java:comp/env");
                         pool = (DataSource) env.lookup("jdbc/datn");
-                    } catch (NamingException | ClassCastException e) {
-                        System.err.println("JNDI datasource jdbc/datn unavailable; using a direct connection: " + e.getMessage());
-                        pool = null;
+                    } catch (Exception e) {
+                        pool = null;   // không có pool (chạy ngoài Tomcat) -> dùng DriverManager như cũ
                     }
                     poolDaThu = true;
                 }
@@ -34,46 +36,36 @@ public final class dbconnect {
         return pool;
     }
 
+    /**
+     * Get connection to MSSQL Server
+     *
+     * @return Connection
+     */
     public static Connection getConnection() {
         DataSource ds = pool();
         if (ds != null) {
             try {
                 return ds.getConnection();
             } catch (SQLException e) {
-                System.err.println("JNDI datasource connection failed; trying a direct connection: " + e.getMessage());
+                e.printStackTrace(System.out);   // pool lỗi -> thử kết nối trực tiếp bên dưới
             }
         }
 
-        String username = requiredSetting("DB_USERNAME");
-        String password = requiredSetting("DB_PASSWORD");
+        // Create a variable for the connection string.
         String connectionUrl = "jdbc:sqlserver://" + HOSTNAME + ":" + PORT + ";"
                 + "databaseName=" + DBNAME + ";encrypt=false";
+
         try {
             Class.forName("com.microsoft.sqlserver.jdbc.SQLServerDriver");
-            return DriverManager.getConnection(connectionUrl, username, password);
-        } catch (ClassNotFoundException | SQLException e) {
-            throw new IllegalStateException("Unable to connect to the configured SQL Server database.", e);
+            return DriverManager.getConnection(connectionUrl, USERNAME, PASSWORD);
+        } // Handle any errors that may have occurred.
+        catch (ClassNotFoundException | SQLException e) {
+            e.printStackTrace(System.out);
         }
-    }
-
-    private static String settingOrDefault(String name, String defaultValue) {
-        String value = System.getenv(name);
-        return value == null || value.isBlank() ? defaultValue : value;
-    }
-
-    private static String requiredSetting(String name) {
-        String value = System.getenv(name);
-        if (value == null || value.isBlank()) {
-            throw new IllegalStateException("Required environment variable " + name + " is not set.");
-        }
-        return value;
+        return null;
     }
 
     public static void main(String[] args) {
-        try (Connection connection = getConnection()) {
-            System.out.println(connection);
-        } catch (SQLException e) {
-            throw new IllegalStateException("Unable to close the SQL Server connection.", e);
-        }
+        System.out.println(getConnection());
     }
 }

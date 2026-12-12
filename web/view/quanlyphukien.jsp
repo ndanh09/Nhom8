@@ -618,6 +618,16 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
                        background:#ffffff; color:#1c1b18; font-size:13.5px; outline:none;}
             .toolbar input[type=text]{flex:1; min-width:220px; max-width:380px;}
             .toolbar .btn-action{flex:none; height:44px; padding:0 22px; display:inline-flex; align-items:center; text-decoration:none;}
+            .toolbar .loc-ngay{display:flex; align-items:center; gap:8px; color:#7d7a70; font-size:12px; font-weight:600; letter-spacing:0.5px; text-transform:uppercase;}
+            .toolbar input[type=date]{height:44px; padding:0 12px; border-radius:0; border:1px solid rgba(201,162,39,0.4); background:#ffffff; color:#1c1b18; font-size:13.5px; outline:none;}
+            /* Thanh đóng/mở form thêm phụ kiện */
+            .form-toggle{display:flex; align-items:center; justify-content:space-between; gap:16px; cursor:pointer; user-select:none;}
+            .form-toggle h2{margin:0;}
+            .form-toggle-btn{display:inline-flex; align-items:center; gap:8px; padding:10px 18px; border:1px solid #c9a227; background:#fff; color:#164a38; font-weight:700; font-size:12.5px; letter-spacing:0.5px; text-transform:uppercase; white-space:nowrap;}
+            .form-toggle:hover .form-toggle-btn, .form-toggle:focus-visible .form-toggle-btn{background:#164a38; color:#fff;}
+            .form-toggle-btn i{transition:transform .2s;}
+            .form-toggle.open .form-toggle-btn i{transform:rotate(180deg);}
+            #formBody{margin-top:25px; padding-top:25px; border-top:1px solid rgba(201,162,39,0.4);}
             .table-wrap{overflow-x:auto;}
             .act-cell{display:flex; flex-wrap:wrap; justify-content:center; gap:6px;}
             .low-stock{color:#b26a00; font-weight:700;}
@@ -680,7 +690,12 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
                     </div>
 
                     <div class="form-section" id="formSection">
-                        <h2 id="formTitle">Thông tin phụ kiện</h2>
+                        <%-- THANH ĐÓNG/MỞ: bấm để mở form thêm phụ kiện khi cần, không dùng thì thu gọn --%>
+                        <div class="form-toggle" id="formToggle" role="button" tabindex="0" aria-expanded="false" aria-controls="formBody">
+                            <h2 id="formTitle">Thông tin phụ kiện</h2>
+                            <span class="form-toggle-btn"><span id="formToggleText">Thêm phụ kiện mới</span> <i class="fa-solid fa-chevron-down"></i></span>
+                        </div>
+                        <div id="formBody" style="display:none;">
                         <form id="productForm" action="${pageContext.request.contextPath}/quanlyphukien" method="POST" enctype="multipart/form-data">
                             <input type="hidden" id="formAction" name="action" value="add">
                             <div class="form-group">
@@ -741,6 +756,7 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
                                 <button type="button" class="btn-action btn-clear" onclick="resetForm()">Làm mới</button>
                             </div>
                         </form>
+                        </div>
                     </div>
 
                     <div class="list-section">
@@ -761,12 +777,19 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
                                 <option value="2" ${ftt == '2' ? 'selected' : ''}>Hết hàng</option>
                                 <option value="0" ${ftt == '0' ? 'selected' : ''}>Ngừng bán</option>
                             </select>
+                            <label class="loc-ngay">Ngày bán từ <input type="date" name="tu" id="locTuNgay" value="${fn:escapeXml(param.tu)}" onchange="locNgayBan()"></label>
+                            <label class="loc-ngay">đến <input type="date" name="den" id="locDenNgay" value="${fn:escapeXml(param.den)}" onchange="locNgayBan()"></label>
+                            <button type="button" class="btn-action btn-clear" onclick="xoaLocNgay()">Xóa lọc ngày</button>
                             <button type="submit" class="btn-action btn-them">Lọc</button>
                             <a class="btn-action btn-clear" href="${pageContext.request.contextPath}/quanlyphukien">Xóa lọc</a>
                         </form>
+                        <div style="margin:-8px 0 14px; font-size:13px; color:#7d7a70;">
+                            <span id="locKetQua"></span>
+                            <span id="locNgayLoi" style="display:none; color:#b3261e; margin-left:10px;">&ldquo;Ngày bán từ&rdquo; phải trước hoặc bằng &ldquo;đến&rdquo;.</span>
+                        </div>
 
                         <div class="table-wrap">
-                            <table>
+                            <table id="bangPhuKien">
                                 <thead>
                                     <tr><th>Mã</th><th>Ảnh</th><th>Tên</th><th>Loại</th><th>Thương hiệu</th><th>Giá</th><th>Tồn kho</th><th>Đã bán</th><th>Ngày bán</th><th>Trạng thái</th><th>Hành động</th></tr>
                                 </thead>
@@ -870,12 +893,72 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
         <script>
             var ctx = "${pageContext.request.contextPath}";
 
+            // ===== Thanh đóng/mở form thêm phụ kiện =====
+            var formToggle = document.getElementById('formToggle');
+            var formBody = document.getElementById('formBody');
+            function moForm(mo) {
+                formBody.style.display = mo ? '' : 'none';
+                formToggle.classList.toggle('open', mo);
+                formToggle.setAttribute('aria-expanded', mo ? 'true' : 'false');
+                document.getElementById('formToggleText').textContent = mo ? 'Đóng' : 'Thêm phụ kiện mới';
+            }
+            formToggle.addEventListener('click', function () {
+                moForm(formBody.style.display === 'none');
+            });
+            formToggle.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    moForm(formBody.style.display === 'none');
+                }
+            });
+            moForm(false);   // mặc định thu gọn
+
+            // ===== Lọc danh sách theo khoảng NGÀY BÁN (cột "Ngày bán", dữ liệu yyyy-MM-dd) =====
+            // Chạy ngay khi chọn ngày; ô ngày nằm trong form lọc nên bấm "Lọc" vẫn giữ lại khoảng ngày sau khi tải lại trang.
+            function locNgayBan() {
+                var tu = document.getElementById('locTuNgay').value;
+                var den = document.getElementById('locDenNgay').value;
+                var loi = document.getElementById('locNgayLoi');
+                var locNgay = !!(tu || den);
+                if (tu && den && tu > den) {
+                    loi.style.display = '';
+                    locNgay = false;   // khoảng ngày sai: báo lỗi, tạm không lọc theo ngày
+                } else {
+                    loi.style.display = 'none';
+                }
+                var rows = document.querySelectorAll('#bangPhuKien tbody tr');
+                var hien = 0, tong = 0;
+                rows.forEach(function (row) {
+                    var o = row.children[8];
+                    if (!o || !o.hasAttribute('data-date')) {
+                        return;   // dòng "Không có phụ kiện nào phù hợp"
+                    }
+                    tong++;
+                    var d = (o.getAttribute('data-date') || '').substring(0, 10);
+                    var ok = true;
+                    if (locNgay) {
+                        ok = /^\d{4}-\d{2}-\d{2}$/.test(d) && (!tu || d >= tu) && (!den || d <= den);
+                    }
+                    row.style.display = ok ? '' : 'none';
+                    if (ok) {
+                        hien++;
+                    }
+                });
+                document.getElementById('locKetQua').textContent = 'Hiển thị ' + hien + ' / ' + tong + ' phụ kiện';
+            }
+            function xoaLocNgay() {
+                document.getElementById('locTuNgay').value = '';
+                document.getElementById('locDenNgay').value = '';
+                locNgayBan();
+            }
+
             function dinhDangTien(n) {
                 return Number(n).toLocaleString("vi-VN");
             }
 
             function fillToForm(btn) {
                 var d = btn.dataset;
+                moForm(true);   // bấm "Sửa" thì tự mở form
                 document.getElementById('formAction').value = "update";
                 var ma = document.getElementById('masanpham');
                 ma.value = d.ma;
@@ -979,6 +1062,7 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
             });
 
             document.addEventListener("DOMContentLoaded", function () {
+                locNgayBan();
                 document.querySelectorAll('.format-date').forEach(function (el) {
                     var rawDate = el.getAttribute('data-date');
                     if (rawDate && rawDate.indexOf('-') >= 0) {

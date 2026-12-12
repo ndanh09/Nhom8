@@ -80,6 +80,32 @@ public class QuanLySizeServlet extends HttpServlet {
                 sizeThem.put(sz, toiDa);
             }
         }
+
+        // KHO CHƯA ĐĂNG BÁN: với từng size = tồn kho - số đang bán ở Quản lý sản phẩm. Gồm cả size đã có trong kho / phiếu nhập
+        // nhưng CHƯA được thêm lên bán. Mỗi phần tử: {đã nhập theo phiếu, tồn kho, đang bán, chưa đăng bán}.
+        Map<String, Integer> dangBanTheoMa = new LinkedHashMap<>();
+        for (nguoiban s : dsSize) {
+            dangBanTheoMa.put(s.getMasanpham(), s.getSoluongsanpham());
+        }
+        Map<String, int[]> khoChuaBan = new LinkedHashMap<>();
+        int tongChuaBan = 0;
+        for (String sz : TAT_CA_SIZE) {
+            String ma = magoc + "-" + sz;
+            int nhap = GioiHanNhapHang.tongDaNhap(ma);
+            int ton = GioiHanNhapHang.tonKho(ma);          // -1 nếu chưa có dòng kho
+            Integer dangBan = dangBanTheoMa.get(ma);
+            boolean coTrongKho = ton >= 0 || nhap > 0;
+            if (dangBan == null && !coTrongKho) {
+                continue;                                    // size này chưa từng có trong kho / phiếu / Quản lý sản phẩm
+            }
+            int tonThuc = ton >= 0 ? ton : Math.max(nhap, 0);
+            int ban = dangBan == null ? 0 : dangBan;
+            int chua = Math.max(0, tonThuc - ban);
+            khoChuaBan.put(sz, new int[]{Math.max(nhap, 0), tonThuc, ban, chua});
+            tongChuaBan += chua;
+        }
+        request.setAttribute("khochuaban", khoChuaBan);
+        request.setAttribute("tongchuaban", tongChuaBan);
         request.setAttribute("conthem", conThem);
         request.setAttribute("thongke", thongKe);
         request.setAttribute("sizethem", sizeThem);

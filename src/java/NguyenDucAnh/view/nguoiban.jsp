@@ -54,8 +54,8 @@
                 justify-content:space-between;
                 align-items:center;
                 padding:0 35px;
-                background:#0d0d0e;
-                border-bottom:2px solid #c9a24b;
+                background:#141414;
+                border-bottom:2px solid #c9a227;
                 box-shadow:0 4px 25px rgba(0, 0, 0, 0.4);
                 position:fixed;
                 top:0;
@@ -68,7 +68,7 @@
                 font-family:var(--font-head);
                 font-size:22px;
                 font-weight:700;
-                color:#ead594;
+                color:#e6c65a;
                 letter-spacing:2px;
                 text-transform:uppercase;
                 text-shadow:none;
@@ -80,17 +80,17 @@
                 gap:8px;
                 background:rgba(15, 15, 15, 0.85);
                 padding:8px 18px;
-                border-radius:20px;
-                color:#c9a24b;
+                border-radius:0;
+                color:#c9a227;
                 font-size:13px;
                 font-weight:600;
                 text-transform:uppercase;
-                border:1px solid rgba(201,162,75,0.4);
+                border:1px solid rgba(201,162,39,0.4);
                 box-shadow:inset 0 1px 3px rgba(0,0,0,0.5);
             }
 
             .header-admin i {
-                color:#c9a24b;
+                color:#c9a227;
                 font-size:15px;
             }
 
@@ -105,13 +105,13 @@
             .sidebar{
                 width:275px;
                 flex-shrink:0;
-                background-color:#0d0d0e;
+                background-color:#141414;
                 position:fixed;
                 top:70px;
                 left:0;
                 bottom:0;
                 z-index:999;
-                border-right:2px solid #c9a24b;
+                border-right:2px solid #c9a227;
                 display:flex;
                 flex-direction:column;
                 align-items:center;
@@ -123,11 +123,11 @@
                 width:5px;
             }
             .sidebar::-webkit-scrollbar-thumb {
-                background:#0d0d0e;
-                border-radius:10px;
+                background:#141414;
+                border-radius:0;
             }
             .sidebar::-webkit-scrollbar-thumb:hover {
-                background:#c9a24b;
+                background:#c9a227;
             }
 
             .sidebar-logo{
@@ -136,7 +136,7 @@
                 justify-content:center;
                 align-items:center;
                 padding:22px 15px;
-                border-bottom:2px solid #c9a24b;
+                border-bottom:2px solid #c9a227;
                 margin-bottom:15px;
                 background:rgba(255,255,255,0.01);
             }
@@ -144,7 +144,7 @@
             .sidebar-logo img{
                 max-width:130px;
                 transition:transform 0.3s ease;
-                filter:drop-shadow(0px 0px 10px rgba(201,162,75,0.4));
+                filter:drop-shadow(0px 0px 10px rgba(201,162,39,0.4));
             }
 
             .sidebar-logo img:hover{
@@ -166,7 +166,7 @@
                 align-items:center;
                 gap:14px;
                 padding:12px 16px;
-                border-radius:10px;
+                border-radius:0;
                 color:#a3a3a3;
                 text-decoration:none;
                 transition:all 0.25s ease-in-out;
@@ -176,34 +176,34 @@
             }
 
             .sidebar ul li a:hover{
-                background:rgba(201,162,75,0.08);
-                color:#ead594;
+                background:rgba(201,162,39,0.08);
+                color:#e6c65a;
                 transform:translateX(4px);
             }
 
             .sidebar ul li a:hover .icon {
-                color:#c9a24b;
-                text-shadow:0 0 10px rgba(201,162,75,0.5);
+                color:#c9a227;
+                text-shadow:0 0 10px rgba(201,162,39,0.5);
             }
 
             .sidebar ul li.active a{
-                background:linear-gradient(135deg, rgba(201,162,75,0.2), rgba(201,162,75,0.05));
+                background:linear-gradient(135deg, rgba(201,162,39,0.2), rgba(201,162,39,0.05));
                 color:#ffffff;
                 font-weight:600;
-                border:1px solid rgba(201,162,75,0.5);
+                border:1px solid rgba(201,162,39,0.5);
                 box-shadow:0 4px 15px rgba(0,0,0,0.3);
             }
 
             .sidebar ul li.active a .icon {
-                color:#c9a24b;
-                text-shadow:0 0 10px rgba(201,162,75,0.6);
+                color:#c9a227;
+                text-shadow:0 0 10px rgba(201,162,39,0.6);
             }
 
             .icon{
                 width:20px;
                 text-align:center;
                 font-size:15px;
-                color:#8a6a1c;
+                color:#164a38;
                 transition:color 0.25s ease;
                 flex-shrink:0;
             }
@@ -224,9 +224,9 @@
             .form-section,
             .list-section{
                 background-color:#f2efe4;
-                border-radius:12px;
+                border-radius:0;
                 padding:28px;
-                border:2px solid #c9a24b;
+                border:2px solid #c9a227;
                 box-shadow:0 8px 30px rgba(40,30,0,0.14);
             }
 
@@ -239,8 +239,24 @@
                 margin-bottom:25px;
                 background:none;
                 -webkit-background-clip:text;
-                -webkit-text-fill-color:#0d0d0e;
+                -webkit-text-fill-color:#141414;
             }
+
+            /* Thanh đóng/mở form thêm sản phẩm */
+            .form-toggle{display:flex; align-items:center; justify-content:space-between; gap:16px; cursor:pointer; user-select:none;}
+            .form-toggle h2{margin:0;}
+            .form-toggle-btn{display:inline-flex; align-items:center; gap:8px; padding:10px 18px; border:1px solid #c9a227; background:#fff; color:#164a38; font-weight:700; font-size:12.5px; letter-spacing:0.5px; text-transform:uppercase; white-space:nowrap;}
+            .form-toggle:hover .form-toggle-btn, .form-toggle:focus-visible .form-toggle-btn{background:#164a38; color:#fff;}
+            .form-toggle-btn i{transition:transform .2s;}
+            .form-toggle.open .form-toggle-btn i{transform:rotate(180deg);}
+            #formBody{margin-top:25px; padding-top:25px; border-top:1px solid rgba(201,162,39,0.4);}
+            /* Bộ lọc danh sách sản phẩm */
+            .loc-bar{display:flex; flex-wrap:wrap; align-items:flex-end; gap:14px; margin-bottom:20px;}
+            .loc-bar .loc-item{display:flex; flex-direction:column; gap:6px;}
+            .loc-bar label{color:#7d7a70; font-weight:600; font-size:12px; letter-spacing:0.5px; text-transform:uppercase;}
+            .loc-bar input{height:44px; padding:0 15px; border-radius:0; border:1px solid rgba(201,162,39,0.4); background:#fff; color:#1c1b18; font-size:13.5px; outline:none;}
+            .loc-bar .loc-xoa{height:44px; padding:0 18px; border:1px solid #c9a227; background:#fff; color:#164a38; font-weight:700; font-size:12.5px; letter-spacing:0.5px; text-transform:uppercase; cursor:pointer;}
+            .loc-bar .loc-xoa:hover{background:#164a38; color:#fff;}
 
             form{
                 display:grid;
@@ -266,8 +282,8 @@
             .form-group select{
                 height:44px;
                 padding:0 15px;
-                border-radius:8px;
-                border:1px solid rgba(201,162,75,0.4);
+                border-radius:0;
+                border:1px solid rgba(201,162,39,0.4);
                 background-color:#ebe6d6;
                 color:#1c1b18;
                 transition:all 0.3s ease;
@@ -278,8 +294,8 @@
             .form-group input:focus,
             .form-group select:focus{
                 outline:none;
-                border-color:#c9a24b;
-                box-shadow:0 0 0 3px rgba(201,162,75,0.15);
+                border-color:#c9a227;
+                box-shadow:0 0 0 3px rgba(201,162,39,0.15);
                 background-color:#ebe6d6;
             }
 
@@ -294,8 +310,8 @@
                 height:90px;
                 margin-top:10px;
                 object-fit:cover;
-                border-radius:8px;
-                border:2px solid rgba(201,162,75,0.4);
+                border-radius:0;
+                border:2px solid rgba(201,162,39,0.4);
             }
 
             .price-input{
@@ -312,7 +328,7 @@
                 top:50%;
                 right:18px;
                 transform:translateY(-50%);
-                color:#8a6a1c;
+                color:#164a38;
                 font-weight:700;
             }
 
@@ -334,14 +350,14 @@
                 align-items:center;
                 gap:14px;
                 padding:12px 16px;
-                border-radius:8px;
+                border-radius:0;
                 background:#f2efe4;
-                border:1px solid rgba(201,162,75,0.3);
+                border:1px solid rgba(201,162,39,0.3);
                 transition:all 0.3s ease;
             }
 
             .size-row:hover{
-                border-color:#c9a24b;
+                border-color:#c9a227;
                 transform:translateY(-2px);
                 box-shadow:0 8px 16px rgba(40,30,0,0.14);
             }
@@ -361,15 +377,15 @@
             .size-check-item input{
                 width:18px;
                 height:18px;
-                accent-color:#c9a24b;
+                accent-color:#c9a227;
                 cursor:pointer;
             }
 
             .size-qty-input{
                 flex:1;
                 height:38px;
-                border-radius:6px;
-                border:1px solid rgba(201,162,75,0.3);
+                border-radius:0;
+                border:1px solid rgba(201,162,39,0.3);
                 background:#ebe6d6;
                 color:#1c1b18;
                 padding:0 12px;
@@ -378,13 +394,13 @@
 
             .size-qty-input:focus{
                 outline:none;
-                border-color:#c9a24b;
+                border-color:#c9a227;
             }
 
             .btn-group{
                 display:flex;
                 gap:15px;
-                border-top:1px solid rgba(201,162,75,0.3);
+                border-top:1px solid rgba(201,162,39,0.3);
                 padding-top:20px;
                 margin-top:10px;
             }
@@ -392,7 +408,7 @@
             .btn-action{
                 flex:1;
                 border:none;
-                border-radius:8px;
+                border-radius:0;
                 padding:12px 24px;
                 font-size:12.5px;
                 font-weight:700;
@@ -404,11 +420,11 @@
 
             .btn-action:hover{
                 transform:translateY(-2px);
-                box-shadow:0 6px 20px rgba(201,162,75,0.3);
+                box-shadow:0 6px 20px rgba(201,162,39,0.3);
             }
 
             .btn-them{
-                background:linear-gradient(135deg, #c9a24b, #8a6a1c);
+                background:linear-gradient(135deg, #c9a227, #164a38);
                 color:#000000;
             }
 
@@ -418,12 +434,12 @@
 
             .btn-sua{
                 background:transparent;
-                color:#8a6a1c;
-                border:1px solid #c9a24b !important;
+                color:#164a38;
+                border:1px solid #c9a227 !important;
             }
 
             .btn-sua:hover{
-                background:rgba(201,162,75,0.1);
+                background:rgba(201,162,39,0.1);
             }
 
             .btn-clear{
@@ -449,11 +465,11 @@
                 position:sticky;
                 top:0;
                 z-index:5;
-                background-color:#0d0d0e;
-                color:#c9a24b;
+                background-color:#141414;
+                color:#c9a227;
                 padding:15px 18px;
-                border-bottom:2px solid #c9a24b;
-                border-right:1px solid rgba(201,162,75,0.2);
+                border-bottom:2px solid #c9a227;
+                border-right:1px solid rgba(201,162,39,0.2);
                 font-size:11.5px;
                 letter-spacing:0.5px;
                 text-transform:uppercase;
@@ -469,13 +485,13 @@
             }
 
             table tr:hover{
-                background-color:rgba(201,162,75,0.03);
+                background-color:rgba(201,162,39,0.03);
             }
 
             td{
                 padding:15px 18px;
-                border-bottom:1px solid rgba(201,162,75,0.2);
-                border-right:1px solid rgba(201,162,75,0.15);
+                border-bottom:1px solid rgba(201,162,39,0.2);
+                border-right:1px solid rgba(201,162,39,0.15);
                 text-align:center;
                 vertical-align:middle;
                 color:#1c1b18;
@@ -495,8 +511,8 @@
                 width:58px;
                 height:58px;
                 object-fit:cover;
-                border-radius:8px;
-                border:1px solid rgba(201,162,75,0.4);
+                border-radius:0;
+                border:1px solid rgba(201,162,39,0.4);
                 transition:transform 0.3s ease;
             }
 
@@ -506,7 +522,7 @@
 
             .btn-table{
                 border:none;
-                border-radius:6px;
+                border-radius:0;
                 padding:7px 14px;
                 font-size:11.5px;
                 font-weight:700;
@@ -543,15 +559,15 @@
             }
 
             .btn-table-size {
-                background:rgba(201,162,75,0.1);
-                color:#8a6a1c;
-                border:1px solid rgba(201,162,75,0.4);
+                background:rgba(201,162,39,0.1);
+                color:#164a38;
+                border:1px solid rgba(201,162,39,0.4);
             }
 
             .btn-table-size:hover {
-                background:#c9a24b;
+                background:#c9a227;
                 color:#000;
-                box-shadow:0 0 10px rgba(201,162,75,0.5);
+                box-shadow:0 0 10px rgba(201,162,39,0.5);
             }
 
             .badge{
@@ -560,7 +576,7 @@
                 justify-content:center;
                 min-width:90px;
                 padding:4px 10px;
-                border-radius:20px;
+                border-radius:0;
                 font-size:11px;
                 font-weight:700;
                 text-transform:uppercase;
@@ -590,16 +606,16 @@
             }
 
             ::-webkit-scrollbar-track{
-                background:#0d0d0e;
+                background:#141414;
             }
 
             ::-webkit-scrollbar-thumb{
-                background:#0d0d0e;
-                border-radius:10px;
+                background:#141414;
+                border-radius:0;
             }
 
             ::-webkit-scrollbar-thumb:hover{
-                background:#c9a24b;
+                background:#c9a227;
             }
 
             /* LODI: chữ trong ô chọn luôn đọc được, nền dịu mắt */
@@ -626,16 +642,16 @@
             }
             .sp-tabs a{
                 padding:10px 22px;
-                border-radius:8px;
-                border:1px solid rgba(201,162,75,0.5);
-                color:#8a6a1c;
+                border-radius:0;
+                border:1px solid rgba(201,162,39,0.5);
+                color:#164a38;
                 text-decoration:none;
                 font-weight:700;
                 font-size:13.5px;
                 background:transparent;
             }
             .sp-tabs a.on{
-                background:linear-gradient(135deg, #c9a24b, #8a6a1c);
+                background:linear-gradient(135deg, #c9a227, #164a38);
                 color:#000000;
                 border-color:transparent;
             }
@@ -658,9 +674,13 @@
                     <%-- Quản lý phụ kiện và Flash Sale nằm trong luồng Quản lý sản phẩm: chuyển qua lại giữa áo đấu, phụ kiện và Flash Sale --%>
                     <jsp:include page="_sp_tabs.jsp"><jsp:param name="active" value="sanpham"/><jsp:param name="modal" value="1"/></jsp:include>
                         <div class="form-section">
-                            <h2>Thông tin sản phẩm</h2>
+                            <%-- THANH ĐÓNG/MỞ: bấm để mở form thêm sản phẩm khi cần, không dùng thì thu gọn --%>
+                            <div class="form-toggle" id="formToggle" role="button" tabindex="0" aria-expanded="false" aria-controls="formBody">
+                                <h2>Thông tin sản phẩm</h2>
+                                <span class="form-toggle-btn"><span id="formToggleText">Thêm sản phẩm mới</span> <i class="fa-solid fa-chevron-down"></i></span>
+                            </div>
                         <c:if test="${not empty success || not empty error}">
-                            <div style="padding:14px 20px; margin-bottom:25px; border-radius:8px; font-size:14px; display:flex; align-items:center; gap:10px; ${not empty success ? 'background:rgba(46, 204, 113, 0.05); color:#2f7d4a; border:1px solid rgba(46, 204, 113, 0.4);' : 'background:rgba(231, 76, 60, 0.05); color:#b3261e; border:1px solid rgba(231, 76, 60, 0.4);'}">
+                            <div style="padding:14px 20px; margin-bottom:25px; border-radius:0; font-size:14px; display:flex; align-items:center; gap:10px; ${not empty success ? 'background:rgba(46, 204, 113, 0.05); color:#2f7d4a; border:1px solid rgba(46, 204, 113, 0.4);' : 'background:rgba(231, 76, 60, 0.05); color:#b3261e; border:1px solid rgba(231, 76, 60, 0.4);'}">
                                 <i class="${not empty success ? 'fa-solid fa-circle-check' : 'fa-solid fa-circle-exclamation'}"></i>
                                 <span><c:out value="${not empty success ? success : error}"/></span>
                             </div>
@@ -668,7 +688,8 @@
                             <c:remove var="error" scope="session"/>
                         </c:if>
 
-                        <form id="productForm" autocomplete="off" action="nguoibanservlet" method="POST" enctype="multipart/form-data">
+                        <div id="formBody" style="display:none;">
+                        <form id="productForm" action="nguoibanservlet" method="POST" enctype="multipart/form-data">
                             <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>">
                             <input type="hidden" id="formAction" name="action" value="add">
                             <input type="hidden" id="magoc" name="magoc" value="">
@@ -682,6 +703,7 @@
                             </div>
                             <div class="form-group"><label>Tên sản phẩm:</label><input type="text" id="tensanpham" name="tensanpham" required></div>
                             <script type="application/json" id="dataMaPhieu">${maPhieuJson}</script>
+                            <script type="application/json" id="dataBangNhap">${empty bangNhapJson ? '{}' : bangNhapJson}</script>
                             <div class="form-group">
                                 <label>Danh mục:</label>
                                 <select id="danhmuc" name="danhmuc" required>
@@ -697,10 +719,28 @@
                                 <input type="file" id="hinhanh" name="hinhanh" accept="image/*" onchange="previewImage(this)">
                                 <img id="formImgPreview" style="display:none;">
                             </div>
+                            <%-- BẢNG NHẬP HÀNG của mã đang chọn: có bao nhiêu size, mỗi size nhập bao nhiêu sản phẩm, giá nhập gốc 1 sản phẩm (từ phiếu nhập Hoàn tất) --%>
+                            <div id="bangNhapWrap" style="grid-column:1 / span 2;">
+                                <label style="display:block; margin-bottom:8px;">Thông tin nhập hàng theo size:</label>
+                                <div id="bangNhapTrong" style="color:#7d7a70; font-size:13px; padding:12px 14px; border:1px dashed #d9d4c3;">Chọn mã sản phẩm để xem số size, số lượng nhập và giá nhập gốc của từng size.</div>
+                                <div id="bangNhapBox" style="display:none; overflow-x:auto;">
+                                    <table id="bangNhapTable" style="width:100%; border-collapse:collapse; background:#fff; font-size:14px;">
+                                        <thead>
+                                            <tr style="background:#164a38; color:#fff; text-align:left;">
+                                                <th style="padding:10px 14px;">Size</th>
+                                                <th style="padding:10px 14px; text-align:right;">Số lượng nhập</th>
+                                                <th style="padding:10px 14px; text-align:right;">Giá nhập gốc / 1 sản phẩm</th>
+                                                <th style="padding:10px 14px; text-align:right;">Thành tiền nhập</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="bangNhapBody"></tbody>
+                                        <tfoot id="bangNhapFoot"></tfoot>
+                                    </table>
+                                </div>
+                            </div>
                             <div id="sizeSectionWrap" style="grid-column:1 / span 2; display:flex; flex-direction:column; gap:20px;">
                                 <div class="form-group" style="grid-column:auto;">
                                     <label id="kichcoLabel">Kích cỡ &amp; số lượng theo từng size:</label>
-                                    <div id="sizeHint" style="color:#7d7a70; font-size:12px; margin:4px 0 8px;">Chọn mã sản phẩm từ phiếu nhập để hiện các size và số lượng tối đa.</div>
                                     <div class="size-row-group" id="sizeCheckboxGroup">
                                         <div class="size-row" data-size-row="S">
                                             <label class="size-check-item"><input type="checkbox" class="size-cb" name="kichco" value="S"> Size S</label>
@@ -737,7 +777,7 @@
                             </div>
                             <div id="sizeEditNote" style="display:none; color:#7d7a70; font-size:13px; grid-column:1 / span 2; margin-top:-10px;">
                                 Đang sửa thông tin CHUNG của sản phẩm. Muốn sửa số lượng/thêm/xoá từng size, vào
-                                <a href="#" id="linkQuanLySize" style="color:#8a6a1c;">trang Quản lý size</a>.
+                                <a href="#" id="linkQuanLySize" style="color:#164a38;">trang Quản lý size</a>.
                             </div>
                             <div class="form-group">
                                 <label>Giá bán:</label>
@@ -760,19 +800,33 @@
                                 <button type="button" class="btn-action btn-clear" onclick="resetForm()">Làm mới</button>
                             </div>
                         </form>
+                        </div>
                     </div>
 
                     <div class="list-section">
                         <h2>Danh sách sản phẩm</h2>
 
-                        <div style="margin-bottom:20px;">
-                            <input type="text" id="searchSanPham" placeholder="Tìm theo mã hoặc tên sản phẩm..."
-                                   oninput="locSanPham()"
-                                   style="width:100%; max-width:400px; height:44px; padding:0 15px; border-radius:8px;
-                                   border:1px solid rgba(201,162,75,0.4); background:#ffffff; color:#1c1b18; font-size:13.5px; outline:none;">
+                        <div class="loc-bar">
+                            <div class="loc-item" style="flex:1 1 280px; max-width:400px;">
+                                <label for="searchSanPham">Tìm kiếm</label>
+                                <input type="text" id="searchSanPham" placeholder="Tìm theo mã hoặc tên sản phẩm..." oninput="locSanPham()">
+                            </div>
+                            <div class="loc-item">
+                                <label for="locTuNgay">Ngày bán từ</label>
+                                <input type="date" id="locTuNgay" onchange="locSanPham()">
+                            </div>
+                            <div class="loc-item">
+                                <label for="locDenNgay">Đến ngày</label>
+                                <input type="date" id="locDenNgay" onchange="locSanPham()">
+                            </div>
+                            <button type="button" class="loc-xoa" onclick="xoaLocNgay()">Xóa lọc ngày</button>
+                        </div>
+                        <div style="margin:-8px 0 14px; font-size:13px; color:#7d7a70;">
+                            <span id="locKetQua"></span>
+                            <span id="locNgayLoi" style="display:none; color:#b3261e; margin-left:10px;">&ldquo;Ngày bán từ&rdquo; phải trước hoặc bằng &ldquo;Đến ngày&rdquo;.</span>
                         </div>
 
-                        <table>
+                        <table id="bangSanPham">
                             <thead>
                                 <tr><th>Mã</th><th>Ảnh</th><th>Tên</th><th>Danh mục</th><th>Size hiện có</th><th>Giá</th><th>Tổng số lượng</th><th>Ngày bán</th><th>Trạng thái</th><th>Hành động</th></tr>
                             </thead>
@@ -786,7 +840,7 @@
                                         <td><c:out value="${p.dssize}"/> <span style="color:#7d7a70;">(${p.sosize} size)</span></td>
                                         <td><span class="format-price">${p.giasanpham}</span>đ</td>
                                         <td>${p.tongsoluong}</td>
-                                        <td class="format-date" data-date="${fn:escapeXml(p.ngayban)}"></td>
+                                        <td class="format-date" data-date="${fn:escapeXml(p.ngayban)}"><c:choose><c:when test="${fn:length(p.ngayban) ge 10}">${fn:escapeXml(fn:substring(p.ngayban, 8, 10))}/${fn:escapeXml(fn:substring(p.ngayban, 5, 7))}/${fn:escapeXml(fn:substring(p.ngayban, 0, 4))}</c:when><c:otherwise>Chưa cập nhật</c:otherwise></c:choose></td>
                                         <td>                                      
                                             <c:choose>
                                                 <c:when test="${p.trangthai == '1'}">
@@ -857,6 +911,26 @@
             const sizeCheckboxes = document.querySelectorAll('.size-cb');
             const soluongMacDinh = document.getElementById('soluongsanpham');
 
+            // ===== Thanh đóng/mở form thêm sản phẩm =====
+            const formToggle = document.getElementById('formToggle');
+            const formBody = document.getElementById('formBody');
+            function moForm(mo) {
+                formBody.style.display = mo ? '' : 'none';
+                formToggle.classList.toggle('open', mo);
+                formToggle.setAttribute('aria-expanded', mo ? 'true' : 'false');
+                document.getElementById('formToggleText').textContent = mo ? 'Đóng' : 'Thêm sản phẩm mới';
+            }
+            formToggle.addEventListener('click', function () {
+                moForm(formBody.style.display === 'none');
+            });
+            formToggle.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    moForm(formBody.style.display === 'none');
+                }
+            });
+            moForm(false);   // mặc định thu gọn
+
             // ===== Mã sản phẩm / size / số lượng lấy từ PHIẾU NHẬP HÀNG =====
             let DS_PHIEU = [];
             try {
@@ -872,10 +946,72 @@
                 maChon.appendChild(o);
             });
 
+            // ===== BẢNG NHẬP HÀNG theo mã gốc: size, số lượng nhập, giá nhập gốc 1 sản phẩm =====
+            let BANG_NHAP = {};
+            try {
+                BANG_NHAP = JSON.parse(document.getElementById('dataBangNhap').textContent) || {};
+            } catch (e) {
+                BANG_NHAP = {};
+            }
+            function dinhDangTien(n) {
+                return Math.round(n).toLocaleString('vi-VN') + ' \u0111';
+            }
+            function taoO(tag, text, css) {
+                const e = document.createElement(tag);
+                e.textContent = text;
+                e.style.cssText = css || '';
+                return e;
+            }
+            function veBangNhap(goc) {
+                const box = document.getElementById('bangNhapBox');
+                const trong = document.getElementById('bangNhapTrong');
+                const body = document.getElementById('bangNhapBody');
+                const foot = document.getElementById('bangNhapFoot');
+                body.innerHTML = '';
+                foot.innerHTML = '';
+                const m = goc ? BANG_NHAP[goc] : null;
+                if (!m || !m.sizes || !m.sizes.length) {
+                    box.style.display = 'none';
+                    trong.style.display = '';
+                    trong.textContent = goc
+                            ? 'Mã ' + goc + ' chưa có phiếu nhập hàng (Hoàn tất) nào.'
+                            : 'Chọn mã sản phẩm để xem số size, số lượng nhập và giá nhập gốc của từng size.';
+                    return;
+                }
+                const o = 'padding:10px 14px; border-bottom:1px solid #eee7d3;';
+                let tongSl = 0, tongTien = 0;
+                m.sizes.forEach(function (z) {
+                    const tr = document.createElement('tr');
+                    const giaTb = z.sl > 0 ? z.tien / z.sl : 0;
+                    tr.appendChild(taoO('td', 'Size ' + z.size, o + 'font-weight:700;'));
+                    tr.appendChild(taoO('td', z.sl.toLocaleString('vi-VN'), o + 'text-align:right;'));
+                    const tdGia = taoO('td', dinhDangTien(giaTb), o + 'text-align:right;');
+                    if (z.gmin !== z.gmax) {   // các lần nhập giá khác nhau -> hiện bình quân + khoảng giá
+                        const nho = taoO('div', 'bình quân (' + dinhDangTien(z.gmin) + ' \u2013 ' + dinhDangTien(z.gmax) + ')', 'font-size:11px; color:#7d7a70;');
+                        tdGia.appendChild(nho);
+                    }
+                    tr.appendChild(tdGia);
+                    tr.appendChild(taoO('td', dinhDangTien(z.tien), o + 'text-align:right;'));
+                    body.appendChild(tr);
+                    tongSl += z.sl;
+                    tongTien += z.tien;
+                });
+                const f = document.createElement('tr');
+                const t = 'padding:10px 14px; background:#f6f3e8; font-weight:700;';
+                f.appendChild(taoO('td', m.sizes.length + ' size', t));
+                f.appendChild(taoO('td', tongSl.toLocaleString('vi-VN'), t + 'text-align:right;'));
+                f.appendChild(taoO('td', '', t));
+                f.appendChild(taoO('td', dinhDangTien(tongTien), t + 'text-align:right;'));
+                foot.appendChild(f);
+                trong.style.display = 'none';
+                box.style.display = '';
+            }
+
             // Áp giới hạn của phiếu lên 6 dòng size: size không có trên phiếu bị khoá, số lượng tối đa = số lượng trên phiếu.
             function apDungPhieu() {
                 const m = DS_PHIEU.find(function (x) { return x.goc === maChon.value; });
                 document.getElementById('masanpham').value = m ? m.goc : '';
+                veBangNhap(m ? m.goc : '');
                 const ten = document.getElementById('tensanpham');
                 ten.value = m ? m.ten : '';
                 ten.readOnly = !!m;
@@ -895,46 +1031,15 @@
                         input.placeholder = 'Tối đa ' + toiDa + ' (theo phiếu)';
                     }
                     if (row) {
-                        // Size không có trên phiếu thì ẩn hẳn, chỉ hiện đúng các size của phiếu.
-                        row.style.display = (m && toiDa === null) ? 'none' : '';
-                        row.style.opacity = '1';
+                        row.style.opacity = (m && toiDa === null) ? '0.45' : '1';
                     }
                 });
-                const hint = document.getElementById('sizeHint');
-                if (hint) {
-                    if (m) {
-                        const ds = Object.keys(m.sizes).map(function (k) { return k + ': tối đa ' + m.sizes[k]; });
-                        hint.textContent = 'Phiếu nhập có ' + ds.length + ' size \u2014 ' + ds.join(' | ')
-                                + '. Được nhập bằng hoặc ít hơn số trên phiếu, không được vượt.';
-                    } else {
-                        hint.textContent = 'Chọn mã sản phẩm từ phiếu nhập để hiện các size và số lượng tối đa.';
-                    }
-                }
             }
             maChon.addEventListener('change', function () {
                 apDungPhieu();
                 document.getElementById('sizeError').style.display = "none";
             });
             apDungPhieu();
-
-            document.getElementById('productForm').addEventListener('submit', function (ev) {
-                if (document.getElementById('formAction').value !== 'add') {
-                    return;
-                }
-                let loi = '';
-                sizeCheckboxes.forEach(function (cb) {
-                    const inp = getQtyInput(cb.value);
-                    if (cb.checked && inp && inp.max !== '' && Number(inp.value) > Number(inp.max)) {
-                        loi += 'Size ' + cb.value + ' tối đa ' + inp.max + '. ';
-                    }
-                });
-                if (loi) {
-                    ev.preventDefault();
-                    const e = document.getElementById('sizeError');
-                    e.textContent = loi + 'Vui lòng nhập lại.';
-                    e.style.display = 'block';
-                }
-            });
 
             function getQtyInput(size) {
                 return document.querySelector(`.size-qty-input[data-size="${size}"]`);
@@ -967,6 +1072,7 @@
 
             function fillToForm(btn) {
                 const magoc = btn.getAttribute('data-magoc');
+                moForm(true);   // bấm "Sửa" thì tự mở form
 
                 document.getElementById('masanpham').value = magoc;
                 document.getElementById('masanpham').style.display = "block";
@@ -983,6 +1089,7 @@
                 document.getElementById('ngayban').value = btn.getAttribute('data-ngay');
                 document.getElementById('trangthai').value = btn.getAttribute('data-trangthai');
                 document.getElementById('formAction').value = "update";
+                veBangNhap(magoc);   // sửa sản phẩm: vẫn xem được bảng nhập hàng của mã này
 
                 document.getElementById('sizeSectionWrap').style.display = "none";
                 const note = document.getElementById('sizeEditNote');
@@ -1123,17 +1230,44 @@
                 });
             });
 
+            // Lọc danh sách sản phẩm theo từ khóa (mã/tên) và khoảng NGÀY BÁN (cột "Ngày bán", dữ liệu yyyy-MM-dd).
+            // Sản phẩm chưa có ngày bán bị ẩn khi đang lọc theo ngày.
             function locSanPham() {
                 const tuKhoa = document.getElementById('searchSanPham').value.trim().toLowerCase();
-                const rows = document.querySelectorAll('.list-section tbody tr');
-
+                const tu = document.getElementById('locTuNgay').value;
+                const den = document.getElementById('locDenNgay').value;
+                const loi = document.getElementById('locNgayLoi');
+                let locNgay = !!(tu || den);
+                if (tu && den && tu > den) {
+                    loi.style.display = '';
+                    locNgay = false;   // khoảng ngày sai: báo lỗi, tạm không lọc theo ngày
+                } else {
+                    loi.style.display = 'none';
+                }
+                const rows = document.querySelectorAll('#bangSanPham tbody tr');
+                let hien = 0;
                 rows.forEach(row => {
                     const ma = row.children[0].innerText.toLowerCase();
                     const ten = row.children[2].innerText.toLowerCase();
-                    const hienThi = ma.includes(tuKhoa) || ten.includes(tuKhoa);
+                    let hienThi = ma.includes(tuKhoa) || ten.includes(tuKhoa);
+                    if (hienThi && locNgay) {
+                        const d = (row.children[7].getAttribute('data-date') || '').substring(0, 10);
+                        hienThi = /^\d{4}-\d{2}-\d{2}$/.test(d) && (!tu || d >= tu) && (!den || d <= den);
+                    }
                     row.style.display = hienThi ? '' : 'none';
+                    if (hienThi) {
+                        hien++;
+                    }
                 });
+                document.getElementById('locKetQua').textContent = 'Hiển thị ' + hien + ' / ' + rows.length + ' sản phẩm';
             }
+
+            function xoaLocNgay() {
+                document.getElementById('locTuNgay').value = '';
+                document.getElementById('locDenNgay').value = '';
+                locSanPham();
+            }
+            document.addEventListener('DOMContentLoaded', locSanPham);
 
             // ===== Báo cáo doanh thu theo mẫu áo (nhúng) =====
             let bcSapXep = 'doanhthu';

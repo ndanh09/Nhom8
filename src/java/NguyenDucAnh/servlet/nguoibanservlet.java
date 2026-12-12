@@ -91,6 +91,30 @@ public class nguoibanservlet extends HttpServlet {
             mj.append("}}");
         }
         request.setAttribute("maPhieuJson", mj.append(']').toString());
+
+        // Bảng nhập hàng theo từng mã gốc: size, số lượng nhập, giá nhập gốc 1 sản phẩm (từ các phiếu nhập Hoàn tất).
+        StringBuilder bj = new StringBuilder("{");
+        for (Map.Entry<String, Object[]> e : new PhieuNhapDAO().layBangNhapTheoGoc().entrySet()) {
+            if (bj.length() > 1) {
+                bj.append(',');
+            }
+            bj.append(jsonStr(e.getKey())).append(":{\"ten\":").append(jsonStr((String) e.getValue()[0])).append(",\"sizes\":[");
+            @SuppressWarnings("unchecked")
+            Map<String, long[]> sizes = (Map<String, long[]>) e.getValue()[1];
+            boolean dau = true;
+            for (Map.Entry<String, long[]> sz : sizes.entrySet()) {
+                if (!dau) {
+                    bj.append(',');
+                }
+                dau = false;
+                long[] v = sz.getValue();
+                bj.append("{\"size\":").append(jsonStr(sz.getKey())).append(",\"sl\":").append(v[0])
+                        .append(",\"tien\":").append(v[1]).append(",\"gmin\":").append(v[2])
+                        .append(",\"gmax\":").append(v[3]).append('}');
+            }
+            bj.append("]}");
+        }
+        request.setAttribute("bangNhapJson", bj.append('}').toString());
         request.getRequestDispatcher("/view/nguoiban.jsp").forward(request, response);
     }
 

@@ -54,8 +54,8 @@
                 justify-content:space-between;
                 align-items:center;
                 padding:0 35px;
-                background:#0d0d0e;
-                border-bottom:2px solid #c9a24b;
+                background:#141414;
+                border-bottom:2px solid #c9a227;
                 box-shadow:0 4px 25px rgba(0, 0, 0, 0.4);
                 position:fixed;
                 top:0;
@@ -68,7 +68,7 @@
                 font-family:var(--font-head);
                 font-size:22px;
                 font-weight:700;
-                color:#ead594;
+                color:#e6c65a;
                 letter-spacing:2px;
                 text-transform:uppercase;
                 text-shadow:none;
@@ -80,17 +80,17 @@
                 gap:8px;
                 background:rgba(15, 15, 15, 0.85);
                 padding:8px 18px;
-                border-radius:20px;
-                color:#c9a24b;
+                border-radius:0;
+                color:#c9a227;
                 font-size:13px;
                 font-weight:600;
                 text-transform:uppercase;
-                border:1px solid rgba(201,162,75,0.4);
+                border:1px solid rgba(201,162,39,0.4);
                 box-shadow:inset 0 1px 3px rgba(0,0,0,0.5);
             }
 
             .header-admin i {
-                color:#c9a24b;
+                color:#c9a227;
                 font-size:15px;
             }
 
@@ -105,13 +105,13 @@
             .sidebar{
                 width:275px;
                 flex-shrink:0;
-                background-color:#0d0d0e;
+                background-color:#141414;
                 position:fixed;
                 top:70px;
                 left:0;
                 bottom:0;
                 z-index:999;
-                border-right:2px solid #c9a24b;
+                border-right:2px solid #c9a227;
                 display:flex;
                 flex-direction:column;
                 align-items:center;
@@ -120,8 +120,8 @@
             }
 
             .sidebar::-webkit-scrollbar { width:5px; }
-            .sidebar::-webkit-scrollbar-thumb { background:#0d0d0e; border-radius:10px; }
-            .sidebar::-webkit-scrollbar-thumb:hover { background:#c9a24b; }
+            .sidebar::-webkit-scrollbar-thumb { background:#141414; border-radius:0; }
+            .sidebar::-webkit-scrollbar-thumb:hover { background:#c9a227; }
 
             .sidebar-logo{
                 width:100%;
@@ -129,7 +129,7 @@
                 justify-content:center;
                 align-items:center;
                 padding:22px 15px;
-                border-bottom:2px solid #c9a24b;
+                border-bottom:2px solid #c9a227;
                 margin-bottom:15px;
                 background:rgba(255,255,255,0.01);
             }
@@ -137,7 +137,7 @@
             .sidebar-logo img{
                 max-width:130px;
                 transition:transform 0.3s ease;
-                filter:drop-shadow(0px 0px 10px rgba(201,162,75,0.4));
+                filter:drop-shadow(0px 0px 10px rgba(201,162,39,0.4));
             }
 
             .sidebar-logo img:hover{
@@ -159,7 +159,7 @@
                 align-items:center;
                 gap:14px;
                 padding:12px 16px;
-                border-radius:10px;
+                border-radius:0;
                 color:#a3a3a3;
                 text-decoration:none;
                 transition:all 0.25s ease-in-out;
@@ -169,34 +169,34 @@
             }
 
             .sidebar ul li a:hover{
-                background:rgba(201,162,75,0.08);
-                color:#ead594;
+                background:rgba(201,162,39,0.08);
+                color:#e6c65a;
                 transform:translateX(4px);
             }
 
             .sidebar ul li a:hover .icon {
-                color:#c9a24b;
-                text-shadow:0 0 10px rgba(201,162,75,0.5);
+                color:#c9a227;
+                text-shadow:0 0 10px rgba(201,162,39,0.5);
             }
 
             .sidebar ul li.active a{
-                background:linear-gradient(135deg, rgba(201,162,75,0.2), rgba(201,162,75,0.05));
+                background:linear-gradient(135deg, rgba(201,162,39,0.2), rgba(201,162,39,0.05));
                 color:#ffffff;
                 font-weight:600;
-                border:1px solid rgba(201,162,75,0.5);
+                border:1px solid rgba(201,162,39,0.5);
                 box-shadow:0 4px 15px rgba(0,0,0,0.3);
             }
 
             .sidebar ul li.active a .icon {
-                color:#c9a24b;
-                text-shadow:0 0 10px rgba(201,162,75,0.6);
+                color:#c9a227;
+                text-shadow:0 0 10px rgba(201,162,39,0.6);
             }
 
             .icon{
                 width:20px;
                 text-align:center;
                 font-size:15px;
-                color:#8a6a1c;
+                color:#164a38;
                 transition:color 0.25s ease;
                 flex-shrink:0;
             }
@@ -217,9 +217,9 @@
             .form-section,
             .list-section{
                 background-color:#f2efe4;
-                border-radius:12px;
+                border-radius:0;
                 padding:28px;
-                border:2px solid #c9a24b;
+                border:2px solid #c9a227;
                 box-shadow:0 8px 30px rgba(40,30,0,0.14);
             }
 
@@ -232,7 +232,7 @@
                 margin-bottom:25px;
                 background:none;
                 -webkit-background-clip:text;
-                -webkit-text-fill-color:#0d0d0e;
+                -webkit-text-fill-color:#141414;
             }
 
             form{
@@ -259,8 +259,8 @@
             .form-group select, .form-group textarea{
                 height:44px;
                 padding:0 15px;
-                border-radius:8px;
-                border:1px solid rgba(201,162,75,0.4);
+                border-radius:0;
+                border:1px solid rgba(201,162,39,0.4);
                 background-color:#ebe6d6;
                 color:#1c1b18;
                 transition:all 0.3s ease;
@@ -271,8 +271,8 @@
             .form-group input:focus,
             .form-group select:focus, .form-group textarea:focus{
                 outline:none;
-                border-color:#c9a24b;
-                box-shadow:0 0 0 3px rgba(201,162,75,0.15);
+                border-color:#c9a227;
+                box-shadow:0 0 0 3px rgba(201,162,39,0.15);
                 background-color:#ebe6d6;
             }
 
@@ -287,8 +287,8 @@
                 height:90px;
                 margin-top:10px;
                 object-fit:cover;
-                border-radius:8px;
-                border:2px solid rgba(201,162,75,0.4);
+                border-radius:0;
+                border:2px solid rgba(201,162,39,0.4);
             }
 
             .price-input{
@@ -305,7 +305,7 @@
                 top:50%;
                 right:18px;
                 transform:translateY(-50%);
-                color:#8a6a1c;
+                color:#164a38;
                 font-weight:700;
             }
 
@@ -327,14 +327,14 @@
                 align-items:center;
                 gap:14px;
                 padding:12px 16px;
-                border-radius:8px;
+                border-radius:0;
                 background:#f2efe4;
-                border:1px solid rgba(201,162,75,0.3);
+                border:1px solid rgba(201,162,39,0.3);
                 transition:all 0.3s ease;
             }
 
             .size-row:hover{
-                border-color:#c9a24b;
+                border-color:#c9a227;
                 transform:translateY(-2px);
                 box-shadow:0 8px 16px rgba(40,30,0,0.14);
             }
@@ -354,15 +354,15 @@
             .size-check-item input{
                 width:18px;
                 height:18px;
-                accent-color:#c9a24b;
+                accent-color:#c9a227;
                 cursor:pointer;
             }
 
             .size-qty-input{
                 flex:1;
                 height:38px;
-                border-radius:6px;
-                border:1px solid rgba(201,162,75,0.3);
+                border-radius:0;
+                border:1px solid rgba(201,162,39,0.3);
                 background:#ebe6d6;
                 color:#1c1b18;
                 padding:0 12px;
@@ -371,13 +371,13 @@
 
             .size-qty-input:focus{
                 outline:none;
-                border-color:#c9a24b;
+                border-color:#c9a227;
             }
 
             .btn-group{
                 display:flex;
                 gap:15px;
-                border-top:1px solid rgba(201,162,75,0.3);
+                border-top:1px solid rgba(201,162,39,0.3);
                 padding-top:20px;
                 margin-top:10px;
             }
@@ -385,7 +385,7 @@
             .btn-action{
                 flex:1;
                 border:none;
-                border-radius:8px;
+                border-radius:0;
                 padding:12px 24px;
                 font-size:12.5px;
                 font-weight:700;
@@ -397,11 +397,11 @@
 
             .btn-action:hover{
                 transform:translateY(-2px);
-                box-shadow:0 6px 20px rgba(201,162,75,0.3);
+                box-shadow:0 6px 20px rgba(201,162,39,0.3);
             }
 
             .btn-them{
-                background:linear-gradient(135deg, #c9a24b, #8a6a1c);
+                background:linear-gradient(135deg, #c9a227, #164a38);
                 color:#000000;
             }
 
@@ -411,12 +411,12 @@
 
             .btn-sua{
                 background:transparent;
-                color:#8a6a1c;
-                border:1px solid #c9a24b !important;
+                color:#164a38;
+                border:1px solid #c9a227 !important;
             }
 
             .btn-sua:hover{
-                background:rgba(201,162,75,0.1);
+                background:rgba(201,162,39,0.1);
             }
 
             .btn-clear{
@@ -442,11 +442,11 @@
                 position:sticky;
                 top:0;
                 z-index:5;
-                background-color:#0d0d0e;
-                color:#c9a24b;
+                background-color:#141414;
+                color:#c9a227;
                 padding:15px 18px;
-                border-bottom:2px solid #c9a24b;
-                border-right:1px solid rgba(201,162,75,0.2);
+                border-bottom:2px solid #c9a227;
+                border-right:1px solid rgba(201,162,39,0.2);
                 font-size:11.5px;
                 letter-spacing:0.5px;
                 text-transform:uppercase;
@@ -462,13 +462,13 @@
             }
 
             table tr:hover{
-                background-color:rgba(201,162,75,0.03);
+                background-color:rgba(201,162,39,0.03);
             }
 
             td{
                 padding:15px 18px;
-                border-bottom:1px solid rgba(201,162,75,0.2);
-                border-right:1px solid rgba(201,162,75,0.15);
+                border-bottom:1px solid rgba(201,162,39,0.2);
+                border-right:1px solid rgba(201,162,39,0.15);
                 text-align:center;
                 vertical-align:middle;
                 color:#1c1b18;
@@ -488,8 +488,8 @@
                 width:58px;
                 height:58px;
                 object-fit:cover;
-                border-radius:8px;
-                border:1px solid rgba(201,162,75,0.4);
+                border-radius:0;
+                border:1px solid rgba(201,162,39,0.4);
                 transition:transform 0.3s ease;
             }
 
@@ -499,7 +499,7 @@
 
             .btn-table{
                 border:none;
-                border-radius:6px;
+                border-radius:0;
                 padding:7px 14px;
                 font-size:11.5px;
                 font-weight:700;
@@ -536,15 +536,15 @@
             }
 
             .btn-table-size {
-                background:rgba(201,162,75,0.1);
-                color:#8a6a1c;
-                border:1px solid rgba(201,162,75,0.4);
+                background:rgba(201,162,39,0.1);
+                color:#164a38;
+                border:1px solid rgba(201,162,39,0.4);
             }
 
             .btn-table-size:hover {
-                background:#c9a24b;
+                background:#c9a227;
                 color:#000;
-                box-shadow:0 0 10px rgba(201,162,75,0.5);
+                box-shadow:0 0 10px rgba(201,162,39,0.5);
             }
 
             .badge{
@@ -553,7 +553,7 @@
                 justify-content:center;
                 min-width:90px;
                 padding:4px 10px;
-                border-radius:20px;
+                border-radius:0;
                 font-size:11px;
                 font-weight:700;
                 text-transform:uppercase;
@@ -583,16 +583,16 @@
             }
 
             ::-webkit-scrollbar-track{
-                background:#0d0d0e;
+                background:#141414;
             }
 
             ::-webkit-scrollbar-thumb{
-                background:#0d0d0e;
-                border-radius:10px;
+                background:#141414;
+                border-radius:0;
             }
 
             ::-webkit-scrollbar-thumb:hover{
-                background:#c9a24b;
+                background:#c9a227;
             }
         
 /* LODI: chữ trong ô chọn luôn đọc được, nền dịu mắt */
@@ -601,30 +601,40 @@ input,select,textarea{color:#1c1b18}
 input::placeholder,textarea::placeholder{color:#8f8b7d}
             .form-group textarea{height:auto; min-height:84px; padding:12px 15px; resize:vertical; font-family:inherit; font-size:13.5px;}
             .sp-tabs{display:flex; gap:8px; flex-wrap:wrap;}
-            .sp-tabs a{padding:10px 22px; border-radius:8px; border:1px solid rgba(201,162,75,0.5); color:#8a6a1c; text-decoration:none; font-weight:700; font-size:13.5px; background:transparent;}
-            .sp-tabs a.on{background:linear-gradient(135deg, #c9a24b, #8a6a1c); color:#000000; border-color:transparent;}
+            .sp-tabs a{padding:10px 22px; border-radius:0; border:1px solid rgba(201,162,39,0.5); color:#164a38; text-decoration:none; font-weight:700; font-size:13.5px; background:transparent;}
+            .sp-tabs a.on{background:linear-gradient(135deg, #c9a227, #164a38); color:#000000; border-color:transparent;}
             .stats{display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:16px;}
-            .stat-card{display:block; text-decoration:none; background-color:#f2efe4; border:2px solid #c9a24b; border-radius:12px;
+            .stat-card{display:block; text-decoration:none; background-color:#f2efe4; border:2px solid #c9a227; border-radius:0;
                        padding:16px 18px; color:#1c1b18; box-shadow:0 8px 30px rgba(40,30,0,0.14); transition:transform 0.2s ease;}
             a.stat-card:hover{transform:translateY(-2px);}
-            .stat-card.on{outline:3px solid rgba(201,162,75,0.55);}
+            .stat-card.on{outline:3px solid rgba(201,162,39,0.55);}
             .stat-card .num{display:block; font-size:30px; font-weight:800; line-height:1.1;}
             .stat-card .lbl{display:block; margin-top:6px; font-size:11.5px; font-weight:700; letter-spacing:0.5px; text-transform:uppercase; color:#7d7a70;}
             .stat-card.good .num{color:#2f7d4f;}
             .stat-card.warn .num{color:#b26a00;}
             .stat-card.bad .num{color:#b3261e;}
             .toolbar{display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:20px;}
-            .toolbar input[type=text], .toolbar select{height:44px; padding:0 14px; border-radius:8px; border:1px solid rgba(201,162,75,0.4);
+            .toolbar input[type=text], .toolbar select{height:44px; padding:0 14px; border-radius:0; border:1px solid rgba(201,162,39,0.4);
                        background:#ffffff; color:#1c1b18; font-size:13.5px; outline:none;}
             .toolbar input[type=text]{flex:1; min-width:220px; max-width:380px;}
             .toolbar .btn-action{flex:none; height:44px; padding:0 22px; display:inline-flex; align-items:center; text-decoration:none;}
+            .toolbar .loc-ngay{display:flex; align-items:center; gap:8px; color:#7d7a70; font-size:12px; font-weight:600; letter-spacing:0.5px; text-transform:uppercase;}
+            .toolbar input[type=date]{height:44px; padding:0 12px; border-radius:0; border:1px solid rgba(201,162,39,0.4); background:#ffffff; color:#1c1b18; font-size:13.5px; outline:none;}
+            /* Thanh đóng/mở form thêm phụ kiện */
+            .form-toggle{display:flex; align-items:center; justify-content:space-between; gap:16px; cursor:pointer; user-select:none;}
+            .form-toggle h2{margin:0;}
+            .form-toggle-btn{display:inline-flex; align-items:center; gap:8px; padding:10px 18px; border:1px solid #c9a227; background:#fff; color:#164a38; font-weight:700; font-size:12.5px; letter-spacing:0.5px; text-transform:uppercase; white-space:nowrap;}
+            .form-toggle:hover .form-toggle-btn, .form-toggle:focus-visible .form-toggle-btn{background:#164a38; color:#fff;}
+            .form-toggle-btn i{transition:transform .2s;}
+            .form-toggle.open .form-toggle-btn i{transform:rotate(180deg);}
+            #formBody{margin-top:25px; padding-top:25px; border-top:1px solid rgba(201,162,39,0.4);}
             .table-wrap{overflow-x:auto;}
             .act-cell{display:flex; flex-wrap:wrap; justify-content:center; gap:6px;}
             .low-stock{color:#b26a00; font-weight:700;}
             .out-stock{color:#b3261e; font-weight:700;}
             .modal-bg{position:fixed; inset:0; background:rgba(0,0,0,0.45); display:none; align-items:center; justify-content:center; z-index:3000;}
             .modal-bg.show{display:flex;}
-            .modal-box{background:#f2efe4; border:2px solid #c9a24b; border-radius:12px; padding:26px; width:min(420px, 92vw);
+            .modal-box{background:#f2efe4; border:2px solid #c9a227; border-radius:0; padding:26px; width:min(420px, 92vw);
                        box-shadow:0 12px 40px rgba(0,0,0,0.35);}
             .modal-box h3{font-family:var(--font-head); font-size:26px; color:#1c1b18; margin-bottom:6px;}
             .modal-box p{font-size:13px; color:#7d7a70; margin-bottom:16px;}
@@ -649,7 +659,7 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
                     <jsp:include page="_sp_tabs.jsp"><jsp:param name="active" value="phukien"/></jsp:include>
 
                     <c:if test="${not empty success || not empty error}">
-                        <div style="padding:14px 20px; border-radius:8px; font-size:14px; display:flex; align-items:center; gap:10px; ${not empty success ? 'background:rgba(46, 204, 113, 0.08); color:#2f7d4f; border:1px solid rgba(46, 204, 113, 0.35);' : 'background:rgba(239, 68, 68, 0.08); color:#b3261e; border:1px solid rgba(239, 68, 68, 0.35);'}">
+                        <div style="padding:14px 20px; border-radius:0; font-size:14px; display:flex; align-items:center; gap:10px; ${not empty success ? 'background:rgba(46, 204, 113, 0.08); color:#2f7d4f; border:1px solid rgba(46, 204, 113, 0.35);' : 'background:rgba(239, 68, 68, 0.08); color:#b3261e; border:1px solid rgba(239, 68, 68, 0.35);'}">
                             <i class="${not empty success ? 'fa-solid fa-circle-check' : 'fa-solid fa-circle-exclamation'}"></i>
                             <span><c:out value="${not empty success ? success : error}"/></span>
                         </div>
@@ -680,7 +690,12 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
                     </div>
 
                     <div class="form-section" id="formSection">
-                        <h2 id="formTitle">Thông tin phụ kiện</h2>
+                        <%-- THANH ĐÓNG/MỞ: bấm để mở form thêm phụ kiện khi cần, không dùng thì thu gọn --%>
+                        <div class="form-toggle" id="formToggle" role="button" tabindex="0" aria-expanded="false" aria-controls="formBody">
+                            <h2 id="formTitle">Thông tin phụ kiện</h2>
+                            <span class="form-toggle-btn"><span id="formToggleText">Thêm phụ kiện mới</span> <i class="fa-solid fa-chevron-down"></i></span>
+                        </div>
+                        <div id="formBody" style="display:none;">
                         <form id="productForm" action="${pageContext.request.contextPath}/quanlyphukien" method="POST" enctype="multipart/form-data">
                             <input type="hidden" id="formAction" name="action" value="add">
                             <div class="form-group">
@@ -741,6 +756,7 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
                                 <button type="button" class="btn-action btn-clear" onclick="resetForm()">Làm mới</button>
                             </div>
                         </form>
+                        </div>
                     </div>
 
                     <div class="list-section">
@@ -761,12 +777,19 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
                                 <option value="2" ${ftt == '2' ? 'selected' : ''}>Hết hàng</option>
                                 <option value="0" ${ftt == '0' ? 'selected' : ''}>Ngừng bán</option>
                             </select>
+                            <label class="loc-ngay">Ngày bán từ <input type="date" name="tu" id="locTuNgay" value="${fn:escapeXml(param.tu)}" onchange="locNgayBan()"></label>
+                            <label class="loc-ngay">đến <input type="date" name="den" id="locDenNgay" value="${fn:escapeXml(param.den)}" onchange="locNgayBan()"></label>
+                            <button type="button" class="btn-action btn-clear" onclick="xoaLocNgay()">Xóa lọc ngày</button>
                             <button type="submit" class="btn-action btn-them">Lọc</button>
                             <a class="btn-action btn-clear" href="${pageContext.request.contextPath}/quanlyphukien">Xóa lọc</a>
                         </form>
+                        <div style="margin:-8px 0 14px; font-size:13px; color:#7d7a70;">
+                            <span id="locKetQua"></span>
+                            <span id="locNgayLoi" style="display:none; color:#b3261e; margin-left:10px;">&ldquo;Ngày bán từ&rdquo; phải trước hoặc bằng &ldquo;đến&rdquo;.</span>
+                        </div>
 
                         <div class="table-wrap">
-                            <table>
+                            <table id="bangPhuKien">
                                 <thead>
                                     <tr><th>Mã</th><th>Ảnh</th><th>Tên</th><th>Loại</th><th>Thương hiệu</th><th>Giá</th><th>Tồn kho</th><th>Đã bán</th><th>Ngày bán</th><th>Trạng thái</th><th>Hành động</th></tr>
                                 </thead>
@@ -870,12 +893,72 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
         <script>
             var ctx = "${pageContext.request.contextPath}";
 
+            // ===== Thanh đóng/mở form thêm phụ kiện =====
+            var formToggle = document.getElementById('formToggle');
+            var formBody = document.getElementById('formBody');
+            function moForm(mo) {
+                formBody.style.display = mo ? '' : 'none';
+                formToggle.classList.toggle('open', mo);
+                formToggle.setAttribute('aria-expanded', mo ? 'true' : 'false');
+                document.getElementById('formToggleText').textContent = mo ? 'Đóng' : 'Thêm phụ kiện mới';
+            }
+            formToggle.addEventListener('click', function () {
+                moForm(formBody.style.display === 'none');
+            });
+            formToggle.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    moForm(formBody.style.display === 'none');
+                }
+            });
+            moForm(false);   // mặc định thu gọn
+
+            // ===== Lọc danh sách theo khoảng NGÀY BÁN (cột "Ngày bán", dữ liệu yyyy-MM-dd) =====
+            // Chạy ngay khi chọn ngày; ô ngày nằm trong form lọc nên bấm "Lọc" vẫn giữ lại khoảng ngày sau khi tải lại trang.
+            function locNgayBan() {
+                var tu = document.getElementById('locTuNgay').value;
+                var den = document.getElementById('locDenNgay').value;
+                var loi = document.getElementById('locNgayLoi');
+                var locNgay = !!(tu || den);
+                if (tu && den && tu > den) {
+                    loi.style.display = '';
+                    locNgay = false;   // khoảng ngày sai: báo lỗi, tạm không lọc theo ngày
+                } else {
+                    loi.style.display = 'none';
+                }
+                var rows = document.querySelectorAll('#bangPhuKien tbody tr');
+                var hien = 0, tong = 0;
+                rows.forEach(function (row) {
+                    var o = row.children[8];
+                    if (!o || !o.hasAttribute('data-date')) {
+                        return;   // dòng "Không có phụ kiện nào phù hợp"
+                    }
+                    tong++;
+                    var d = (o.getAttribute('data-date') || '').substring(0, 10);
+                    var ok = true;
+                    if (locNgay) {
+                        ok = /^\d{4}-\d{2}-\d{2}$/.test(d) && (!tu || d >= tu) && (!den || d <= den);
+                    }
+                    row.style.display = ok ? '' : 'none';
+                    if (ok) {
+                        hien++;
+                    }
+                });
+                document.getElementById('locKetQua').textContent = 'Hiển thị ' + hien + ' / ' + tong + ' phụ kiện';
+            }
+            function xoaLocNgay() {
+                document.getElementById('locTuNgay').value = '';
+                document.getElementById('locDenNgay').value = '';
+                locNgayBan();
+            }
+
             function dinhDangTien(n) {
                 return Number(n).toLocaleString("vi-VN");
             }
 
             function fillToForm(btn) {
                 var d = btn.dataset;
+                moForm(true);   // bấm "Sửa" thì tự mở form
                 document.getElementById('formAction').value = "update";
                 var ma = document.getElementById('masanpham');
                 ma.value = d.ma;
@@ -979,6 +1062,7 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
             });
 
             document.addEventListener("DOMContentLoaded", function () {
+                locNgayBan();
                 document.querySelectorAll('.format-date').forEach(function (el) {
                     var rawDate = el.getAttribute('data-date');
                     if (rawDate && rawDate.indexOf('-') >= 0) {

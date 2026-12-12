@@ -582,6 +582,43 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
                         </table>
                     </div>
 
+                    <%-- KHO CHƯA ĐĂNG BÁN: còn bao nhiêu sản phẩm của từng size nằm trong kho mà chưa được đăng lên Quản lý sản phẩm --%>
+                    <div class="list-section">
+                        <h2>Kho hàng chưa đăng bán</h2>
+                        <c:choose>
+                            <c:when test="${not empty khochuaban}">
+                                <table class="bang-size">
+                                    <thead>
+                                        <tr><th>Size</th><th>Đã nhập (theo phiếu)</th><th>Tồn kho</th><th>Đang đăng bán</th><th>Chưa đăng bán (còn trong kho)</th></tr>
+                                    </thead>
+                                    <tbody>
+                                        <c:forEach var="e" items="${khochuaban}">
+                                            <tr>
+                                                <td><b>${e.key}</b></td>
+                                                <td>${e.value[0]}</td>
+                                                <td>${e.value[1]}</td>
+                                                <td>${e.value[2]}</td>
+                                                <td>
+                                                    <c:choose>
+                                                        <c:when test="${e.value[3] > 0}"><b style="color:#164a38;">${e.value[3]}</b></c:when>
+                                                        <c:otherwise><span style="color:#7d7a70;">0</span></c:otherwise>
+                                                    </c:choose>
+                                                </td>
+                                            </tr>
+                                        </c:forEach>
+                                    </tbody>
+                                    <tfoot>
+                                        <tr><td colspan="4" style="text-align:right; font-weight:700; padding:12px 16px;">Tổng chưa đăng bán (tất cả size)</td><td style="font-weight:700; padding:12px 16px;">${tongchuaban}</td></tr>
+                                    </tfoot>
+                                </table>
+                                <p style="color:#7d7a70; font-size:12.5px; margin:10px 0 0;">Chưa đăng bán = tồn kho trừ số đang đăng bán ở Quản lý sản phẩm. Muốn đăng thêm, dùng mục "Thêm size mới" hoặc nút "Sửa" ở bảng trên (tối đa bằng số chưa đăng bán).</p>
+                            </c:when>
+                            <c:otherwise>
+                                <p style="color:#7d7a70; font-size:13.5px; margin:0;">Mã này chưa có hàng trong kho.</p>
+                            </c:otherwise>
+                        </c:choose>
+                    </div>
+
                     <div class="form-section" style="max-width:450px;">
                         <h2>Thêm size mới</h2>
                         <form id="addSizeForm" class="form-nho" action="${pageContext.request.contextPath}/quanlysizeservlet" method="POST">
@@ -676,4 +713,4 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
             });
         </script>
     </body>
-</html>
+</html>
