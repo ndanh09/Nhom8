@@ -76,6 +76,7 @@ public class LuongNhanVienBanHangAdminServlet extends HttpServlet {
         request.setAttribute("luongCoBan", LuongNhanVienBanHangDAO.LUONG_CO_BAN);
         request.setAttribute("tiLeHoaHong", LuongNhanVienBanHangDAO.TI_LE_HOA_HONG_PHAN_TRAM);
         request.setAttribute("tienPhatMoiBuoc", modeldao.CaLamDAO.TIEN_PHAT_MOI_BUOC);
+        request.setAttribute("luongMotNgay", modeldao.LuongNhanVienBanHangDAO.luongMotNgay());
 
         request.getRequestDispatcher("/view/luongnhanvienbanhang.jsp").forward(request, response);
     }

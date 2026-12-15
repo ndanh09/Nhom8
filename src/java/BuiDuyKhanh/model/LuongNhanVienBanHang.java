@@ -10,7 +10,8 @@ import java.util.Date;
  *   - hoahong: 10% trên tổng giá trị (giaban*soluong) các đơn được gán cho nhân viên
  *     và đã ở trạng thái "Đã nhận" (trangthai.tinhtrang = 2) trong tháng đó.
  *   - tienphat: tổng tiền phạt đi muộn trong tháng (cứ muộn 30 phút = 50.000đ), trừ vào lương.
- *   - tongluong = luongcoban + hoahong - tienphat.
+ *   - songayvang / tienvang: số ngày nghỉ làm (không chấm công) và tiền trừ = lương cố định / 26 x số ngày nghỉ.
+ *   - tongluong = luongcoban + hoahong - tienphat - tienvang.
  *
  * daChot = false: số liệu TẠM TÍNH real-time (chưa lưu DB), để admin xem trước khi "Chốt lương".
  * daChot = true : số liệu đã LƯU vào bảng luongnhanvienbanhang (đã chốt sổ).
@@ -27,6 +28,8 @@ public class LuongNhanVienBanHang {
     private long tonghoadon;
     private long hoahong;
     private long tienphat;
+    private int songayvang;     // số ngày nghỉ làm trong tháng
+    private long tienvang;      // tiền trừ do nghỉ làm
     private long tongluong;
     private String trangthai;   // Chưa chốt / Chưa thanh toán / Đã thanh toán
     private Date ngaychot;
@@ -65,6 +68,10 @@ public class LuongNhanVienBanHang {
 
     public long getTienphat() { return tienphat; }
     public void setTienphat(long tienphat) { this.tienphat = tienphat; }
+    public int getSongayvang() { return songayvang; }
+    public void setSongayvang(int songayvang) { this.songayvang = songayvang; }
+    public long getTienvang() { return tienvang; }
+    public void setTienvang(long tienvang) { this.tienvang = tienvang; }
 
     public long getTongluong() { return tongluong; }
     public void setTongluong(long tongluong) { this.tongluong = tongluong; }

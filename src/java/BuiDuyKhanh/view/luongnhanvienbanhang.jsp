@@ -141,7 +141,7 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
             <div class="quy-tac-box">
                 <i class="fa-solid fa-circle-info"></i> Quy tắc tính lương: <strong>lương cố định <fmt:formatNumber value="${luongCoBan}" pattern="#,###"/>đ / người / tháng</strong>,
                 cộng thêm <strong>hoa hồng ${tiLeHoaHong}%</strong> trên giá trị mỗi đơn <strong>được gán cho nhân viên</strong> và khách đã nhận hàng trong tháng.
-                Đơn mới đặt được hệ thống tự gán cho nhân viên đang trong ca; đơn chưa gán thì không ai được hoa hồng. <strong>Đi muộn cứ 30 phút bị trừ <fmt:formatNumber value="${tienPhatMoiBuoc}" pattern="#,###"/>đ</strong>
+                Đơn mới đặt được hệ thống tự gán cho nhân viên đang trong ca; đơn chưa gán thì không ai được hoa hồng. <strong>Đi muộn cứ 30 phút bị trừ <fmt:formatNumber value="${tienPhatMoiBuoc}" pattern="#,###"/>đ; nghỉ làm (không chấm công) bị trừ <fmt:formatNumber value="${luongMotNgay}" pattern="#,###"/>đ / ngày</strong>
                 (chấm công tự động khi nhân viên đăng nhập trong ca, xem mục <a href="${pageContext.request.contextPath}/quanlycalam" style="color:#8a6a1c;font-weight:700;">Quản lý ca làm</a>);
                 tiền phạt cộng dồn trong tháng và được trừ vào lương khi chốt. Có thể đổi người phụ trách ở bảng phía dưới; bấm <strong>"Chốt lương"</strong> để lưu cố định số liệu tháng đó,
                 sau đó bấm <strong>"Đã thanh toán"</strong> khi đã trả lương xong.
@@ -178,6 +178,7 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
                             <th>Lương cố định</th>
                             <th>Hoa hồng (${tiLeHoaHong}%)</th>
                             <th>Phạt đi muộn</th>
+                            <th>Nghỉ làm</th>
                             <th>Tổng lương</th>
                             <th>Trạng thái</th>
                             <th>Chức năng</th>
@@ -195,6 +196,12 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
                                     <c:choose>
                                         <c:when test="${l.tienphat > 0}"><span style="color:#b3261e;font-weight:700;">-<fmt:formatNumber value="${l.tienphat}" pattern="#,###"/>đ</span></c:when>
                                         <c:otherwise>0đ</c:otherwise>
+                                    </c:choose>
+                                </td>
+                                <td>
+                                    <c:choose>
+                                        <c:when test="${l.songayvang > 0}"><span style="color:#b3261e;font-weight:700;">${l.songayvang} ngày<br>-<fmt:formatNumber value="${l.tienvang}" pattern="#,###"/>đ</span></c:when>
+                                        <c:otherwise>0 ngày</c:otherwise>
                                     </c:choose>
                                 </td>
                                 <td><strong class="txt-gold"><fmt:formatNumber value="${l.tongluong}" pattern="#,###"/>đ</strong></td>
@@ -233,7 +240,7 @@ input::placeholder,textarea::placeholder{color:#8f8b7d}
                             </tr>
                         </c:forEach>
                         <c:if test="${empty dsLuong}">
-                            <tr class="empty-row"><td colspan="9">Chưa có nhân viên bán hàng nào trong tháng này.</td></tr>
+                            <tr class="empty-row"><td colspan="10">Chưa có nhân viên bán hàng nào trong tháng này.</td></tr>
                         </c:if>
                     </tbody>
                 </table>

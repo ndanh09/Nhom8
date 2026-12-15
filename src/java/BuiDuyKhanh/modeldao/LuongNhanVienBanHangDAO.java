@@ -22,7 +22,8 @@ import model.LuongNhanVienBanHang;
  *     Doanh thu và lương vận chuyển: giaban * soluong từng dòng sản phẩm.
  *   - Phạt đi muộn: cứ muộn đủ 30 phút bị trừ 50.000đ (xem CaLamDAO). Tiền phạt cộng dồn trong tháng
  *     và được trừ vào lương khi tổng kết tháng.
- *   - Tổng lương = Lương cố định + Hoa hồng - Phạt đi muộn (không âm).
+ *   - Nghỉ làm: ngày có xếp ca mà không chấm công ca nào bị trừ 1 ngày lương = Lương cố định / 26.
+ *   - Tổng lương = Lương cố định + Hoa hồng - Phạt đi muộn - Trừ nghỉ làm (không âm).
  *
  * Mốc tháng/năm lấy theo trangthai.ngaymua (ngày khách đặt).
  * Đơn chưa gán nhân viên thì không ai được hoa hồng.
@@ -33,6 +34,11 @@ public class LuongNhanVienBanHangDAO {
     public static final int TI_LE_HOA_HONG_PHAN_TRAM = 10;
 
     private final CaLamDAO caLamDao = new CaLamDAO();
+
+    /** Lương 1 ngày công = lương cố định / số ngày công chuẩn (làm tròn đến đồng). */
+    public static long luongMotNgay() {
+        return Math.round((double) LUONG_CO_BAN / CaLamDAO.NGAY_CONG_CHUAN);
+    }
 
     /** 10% làm tròn đến đồng, tính bằng số nguyên để không bị sai số số thực. */
     private static long tinhHoaHong(long tongHoaDon) {
@@ -45,9 +51,11 @@ public class LuongNhanVienBanHangDAO {
                 + "(SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'donhang' AND COLUMN_NAME = 'emailnhanvienbanhang') + "
                 + "(SELECT COUNT(*) FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = 'luongnhanvienbanhang') + "
                 + "(SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'luongnhanvienbanhang' AND COLUMN_NAME = 'tienphat') + "
+                + "(SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'luongnhanvienbanhang' AND COLUMN_NAME = 'tienvang') + "
+                + "(SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'luongnhanvienbanhang' AND COLUMN_NAME = 'songayvang') + "
                 + "(SELECT COUNT(*) FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = 'calam')";
         try (Connection con = dbconnect.getConnection(); PreparedStatement ps = con.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
-            return rs.next() && rs.getInt(1) >= 4;
+            return rs.next() && rs.getInt(1) >= 6;
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -88,9 +96,13 @@ public class LuongNhanVienBanHangDAO {
 
         long hoaHong = tinhHoaHong(l.getTonghoadon());
         long phat = caLamDao.tongPhatTheoThang(email, thang, nam);
+        int ngayVang = caLamDao.soNgayVangTheoThang(email, thang, nam);
+        long tienVang = ngayVang * luongMotNgay();
         l.setHoahong(hoaHong);
         l.setTienphat(phat);
-        l.setTongluong(Math.max(0L, LUONG_CO_BAN + hoaHong - phat));
+        l.setSongayvang(ngayVang);
+        l.setTienvang(tienVang);
+        l.setTongluong(Math.max(0L, LUONG_CO_BAN + hoaHong - phat - tienVang));
         return l;
     }
 
@@ -169,6 +181,8 @@ public class LuongNhanVienBanHangDAO {
         l.setTonghoadon(rs.getLong("tonghoadon"));
         l.setHoahong(rs.getLong("hoahong"));
         l.setTienphat(rs.getLong("tienphat"));
+        l.setSongayvang(rs.getInt("songayvang"));
+        l.setTienvang(rs.getLong("tienvang"));
         l.setTongluong(rs.getLong("tongluong"));
         l.setTrangthai(rs.getString("trangthai"));
         l.setNgaychot(rs.getTimestamp("ngaychot"));
@@ -207,8 +221,8 @@ public class LuongNhanVienBanHangDAO {
         }
         LuongNhanVienBanHang tinh = tinhLuongTheoThang(email, thang, nam);
         String sql = "INSERT INTO luongnhanvienbanhang "
-                + "(email, thang, nam, luongcoban, sodonhoanthanh, tonghoadon, hoahong, tienphat, tongluong, trangthai, ngaychot) "
-                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, N'Chưa thanh toán', GETDATE())";
+                + "(email, thang, nam, luongcoban, sodonhoanthanh, tonghoadon, hoahong, tienphat, songayvang, tienvang, tongluong, trangthai, ngaychot) "
+                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, N'Chưa thanh toán', GETDATE())";
         try (Connection con = dbconnect.getConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setString(1, email);
             ps.setInt(2, thang);
@@ -218,7 +232,9 @@ public class LuongNhanVienBanHangDAO {
             ps.setLong(6, tinh.getTonghoadon());
             ps.setLong(7, tinh.getHoahong());
             ps.setLong(8, tinh.getTienphat());
-            ps.setLong(9, tinh.getTongluong());
+            ps.setInt(9, tinh.getSongayvang());
+            ps.setLong(10, tinh.getTienvang());
+            ps.setLong(11, tinh.getTongluong());
             return ps.executeUpdate() > 0;
         } catch (Exception e) {
             e.printStackTrace();

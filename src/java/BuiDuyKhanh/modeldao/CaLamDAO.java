@@ -372,6 +372,33 @@ public class CaLamDAO {
 
     // ------------------------------------------------------------------ TỔNG HỢP / TIỀN PHẠT
 
+    /** Số ngày công chuẩn của 1 tháng, dùng để chia lương cố định ra lương 1 ngày (đổi số này nếu quy chế khác). */
+    public static final int NGAY_CONG_CHUAN = 26;
+
+    /**
+     * Số NGÀY NGHỈ LÀM của 1 nhân viên trong tháng: ngày có được xếp ca, mọi ca trong ngày đã kết thúc
+     * mà không ca nào được chấm công. Ngày chưa tới / ca còn đang diễn ra thì chưa tính là nghỉ.
+     */
+    public int soNgayVangTheoThang(String email, int thang, int nam) {
+        String sql = "SELECT COUNT(*) FROM (SELECT ngay FROM calam WHERE email = ? AND MONTH(ngay) = ? AND YEAR(ngay) = ? "
+                + "GROUP BY ngay HAVING COUNT(giovao) = 0 AND MAX(CASE WHEN gioketthuc > giobatdau "
+                + "THEN CAST(ngay AS DATETIME) + CAST(gioketthuc AS DATETIME) "
+                + "ELSE DATEADD(DAY, 1, CAST(ngay AS DATETIME)) + CAST(gioketthuc AS DATETIME) END) < GETDATE()) x";
+        try (Connection con = dbconnect.getConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setString(1, email);
+            ps.setInt(2, thang);
+            ps.setInt(3, nam);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getInt(1);
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return 0;
+    }
+
     /** Tổng tiền phạt đi muộn của 1 nhân viên trong tháng (dùng khi tính/chốt lương). */
     public long tongPhatTheoThang(String email, int thang, int nam) {
         String sql = "SELECT ISNULL(SUM(tienphat), 0) FROM calam WHERE email = ? AND MONTH(ngay) = ? AND YEAR(ngay) = ?";
